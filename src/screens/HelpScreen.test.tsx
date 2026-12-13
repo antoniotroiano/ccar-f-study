@@ -35,6 +35,14 @@ describe("help page", () => {
     expect(folded).not.toHaveAttribute("open");
   });
 
+  it("explains the flashcards and that nothing is saved", () => {
+    renderApp();
+    expect(screen.getByRole("heading", { name: "Flashcards", level: 2 })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Nothing is saved: closing the screen starts over/),
+    ).toBeInTheDocument();
+  });
+
   it("names the version of the app", () => {
     renderApp();
     expect(

@@ -166,6 +166,20 @@ export function HelpScreen() {
       </>,
     ],
     [
+      "Flashcards",
+      <>
+        <p>
+          The Flashcards button on the start page opens cards for plain facts, such as lists and
+          names. Pick a domain, read the question, press Show answer, then Again or Got it. Again
+          brings the card back later in the same session. Space or Enter shows the answer.
+        </p>
+        <p className="hint">
+          Nothing is saved: closing the screen starts over. The cards were written by AI from the
+          official docs and are not independently reviewed.
+        </p>
+      </>,
+    ],
+    [
       "Diagnostic and search",
       <ul>
         <li>

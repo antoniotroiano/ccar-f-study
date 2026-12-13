@@ -10,6 +10,7 @@ export type Route =
   | { name: "help" }
   | { name: "stats" }
   | { name: "diagnostic" }
+  | { name: "cards" }
   | { name: "learn"; taskId: string | null }; // the study notes, opened at one task statement when set
 
 export const HOME_ROUTE: Route = { name: "home" };
@@ -34,7 +35,13 @@ function safeDecode(text: string): string | null {
 // Unknown addresses, a catalog that does not exist, and routes that cannot be rebuilt all give home.
 export function routeFromHash(hash: string, catalogIds: string[]): Route {
   const [name = "", ...rest] = hash.replace(/^#/, "").split("/");
-  if (name === "search" || name === "help" || name === "stats" || name === "diagnostic") {
+  if (
+    name === "search" ||
+    name === "help" ||
+    name === "stats" ||
+    name === "diagnostic" ||
+    name === "cards"
+  ) {
     return { name };
   }
   if (name === "learn") {

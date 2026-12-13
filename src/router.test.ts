@@ -10,6 +10,7 @@ describe("routeToHash", () => {
     expect(routeToHash({ name: "help" })).toBe("#help");
     expect(routeToHash({ name: "stats" })).toBe("#stats");
     expect(routeToHash({ name: "diagnostic" })).toBe("#diagnostic");
+    expect(routeToHash({ name: "cards" })).toBe("#cards");
   });
 
   it("adds the task statement to the study notes address", () => {
@@ -39,6 +40,11 @@ describe("routeFromHash", () => {
     expect(routeFromHash("#learn", IDS)).toEqual({ name: "learn", taskId: null });
     expect(routeFromHash("#learn/1.2", IDS)).toEqual({ name: "learn", taskId: "1.2" });
     expect(routeFromHash("#learn/%E0%A4%A", IDS)).toEqual({ name: "learn", taskId: null });
+  });
+
+  it("reads the flashcards and round-trips them", () => {
+    expect(routeFromHash("#cards", IDS)).toEqual({ name: "cards" });
+    expect(routeFromHash(routeToHash({ name: "cards" }), IDS)).toEqual({ name: "cards" });
   });
 
   it("round-trips a catalog id with special characters", () => {

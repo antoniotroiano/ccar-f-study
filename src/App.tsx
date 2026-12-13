@@ -9,6 +9,7 @@ import { useHashRouter } from "./hooks/use-hash-router";
 import { useUpdateBar } from "./hooks/use-update-bar";
 import { CatalogScreen } from "./screens/CatalogScreen";
 import { DiagnosticScreen } from "./screens/DiagnosticScreen";
+import { FlashcardsScreen } from "./screens/FlashcardsScreen";
 import { ExamResultScreen } from "./screens/ExamResultScreen";
 import { ExamScreen } from "./screens/ExamScreen";
 import { HelpScreen } from "./screens/HelpScreen";
@@ -47,6 +48,8 @@ function Screen() {
       return <StatsScreen />;
     case "diagnostic":
       return <DiagnosticScreen />;
+    case "cards":
+      return <FlashcardsScreen />;
   }
 }
 

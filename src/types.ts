@@ -32,6 +32,16 @@ export interface Question {
   scenario?: string; // scenario id
 }
 
+/* A fact card for the flashcards screen. Nothing about a card is stored, so ids only need to be unique. */
+export interface Flashcard {
+  id: string; // stable, for example "fc-d1-001"
+  domain: Domain;
+  front: string;
+  back: string;
+  source: string; // file name in the docs cache the fact comes from
+  taskId?: string; // task statement, for example "1.3"
+}
+
 export interface Catalog {
   id: string;
   title: string;

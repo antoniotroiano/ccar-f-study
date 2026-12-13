@@ -160,6 +160,13 @@ export function HomeScreen() {
           <button
             className="button secondary"
             type="button"
+            onClick={() => navigate({ name: "cards" })}
+          >
+            Flashcards
+          </button>
+          <button
+            className="button secondary"
+            type="button"
             onClick={() => navigate({ name: "stats" })}
           >
             Statistics
