@@ -240,3 +240,27 @@ export interface BackupFile {
     importedCatalogs: Record<string, unknown>;
   };
 }
+
+/* Exam scoring */
+export interface ExamPace {
+  averageMs: number;
+  slowest: { number: number; ms: number; marked: boolean }[];
+  markedMs: number;
+  markedCount: number;
+}
+
+export interface ExamScore {
+  total: number;
+  correct: number;
+  wrong: number;
+  unanswered: number;
+  percent: number;
+  isAbovePass: boolean;
+  perDomain: Partial<Record<Domain, { correct: number; total: number }>>;
+  wrongQuestions: { question: RoundQuestion; selected: number[] | null }[];
+  timedOut: boolean;
+  wasPaused: boolean;
+  mode: ExamMode;
+  pace: ExamPace;
+  durationSeconds: number;
+}
