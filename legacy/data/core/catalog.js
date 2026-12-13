@@ -2,7 +2,7 @@
    The questions live in data/core/d1.js … d5.js (one file per exam domain), loaded after this file.
    Every question is written against one task statement of the official Exam Guide;
    source.quote is a verbatim excerpt of it (PDF ligatures and line breaks normalized).
-   Style and difficulty follow docs/question-style-guide.md. Check with: node tools/check-catalog.js data/core */
+   Style and difficulty follow docs/katalog/question-style-guide.md. Check with: node tools/check-catalog.js data/core */
 (function () {
   const EXAM_GUIDE_URL = "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf";
 

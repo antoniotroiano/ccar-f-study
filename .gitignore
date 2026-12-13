@@ -16,6 +16,6 @@
 # tools/check-catalog.js reads its sources from docs/official/ when they are there.
 docs/
 
-# Internal planning notes of the project (they name the employer, so they are not published)
-cca-f-study-app-project-plan.md
-cca-f-study-app-build-brief-step*.md
+# Build output and dependencies
+node_modules/
+dist/
