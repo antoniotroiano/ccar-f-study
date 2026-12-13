@@ -6,6 +6,19 @@ While the version starts with `0.`, the app is in its early phase: `minor` for n
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
 
+## 0.4.0 (2026-12-13)
+
+**New**
+
+- **Flashcards:** a new screen (`#cards`, button on the start page) with 32 cards for plain facts, such as the possible
+  `stop_reason` values, hook events, MCP scopes and batch limits. Pick a domain, flip a card, then press Again (the
+  card comes back later in the same session) or Got it. Progress is not saved: closing the screen starts over. The
+  cards were written by AI from the public docs and are not independently reviewed.
+
+**Behind the scenes**
+
+- `npm run check-catalog` also checks that every flashcard names a file of the cached docs.
+
 ## 0.3.0 (2026-12-13)
 
 A new technical base: the app is now written in TypeScript with React and built with Vite. No new features. Your saved
