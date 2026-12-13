@@ -56,7 +56,7 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
   - Test helpers (not part of the app): `test-helpers.ts`, `test-render.tsx`, `test-setup.ts`, `test-stubs/`.
 - `build/pwa.ts`: manifest and Workbox settings for `vite-plugin-pwa`. `vite.config.ts`, `vitest.config.ts`.
 - `public/icons/`: app icons. `tools/`: `bump-version.mjs`, `release-notes.mjs`, `check-catalog.test.ts`.
-- `.github/workflows/deploy.yml` (lint, typecheck, test, build, publish `dist/` to Pages) and `.github/dependabot.yml`
+- `.github/workflows/deploy.yml` (checks, then deploy and release for a new version) and `.github/dependabot.yml`
   (`npm` and `github-actions`, weekly).
 
 ## How the app works (short)
@@ -94,10 +94,15 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
 
 Version lives only in `package.json` (shown in the app through `src/version.ts`, and used as the service worker cache
 name `ccarf-<version>`). Raise it with `node tools/bump-version.mjs minor|patch` (also updates `package-lock.json`).
-Version `0.x` means early phase. Add a `CHANGELOG.md` entry (`## <version> (<date>)`), then the user commits and
-creates the GitHub release by hand (`node tools/release-notes.mjs` prints the text). Do not raise the version on your
-own while a release is still unpublished: collect changes in the open changelog entry.
+Version `0.x` means early phase. Add a `CHANGELOG.md` entry (`## <version> (<date>)`) in the same change. Do not raise
+the version on your own while a release is still unpublished: collect changes in the open changelog entry.
 
-Hosting is GitHub Pages with the source set to "GitHub Actions": a push to `main` builds and publishes. `base` is
-`/ccar-f-study/` (`build/pwa.ts`, `APP_BASE`). The README has no development section beyond how to start the app, on
-purpose: only the author works on this. A built-in catalog is a module in `src/data/` added to `BUILT_IN_CATALOGS`.
+**The release is automatic.** `.github/workflows/deploy.yml` checks every push and pull request (lint, typecheck, test,
+build). A push to `main` whose `package.json` version has no tag `v<version>` yet is also published to GitHub Pages and
+gets a GitHub release with that tag and the changelog entry as text (`node tools/release-notes.mjs` prints the same).
+A push to `main` without a new version changes nothing on the live site. A new version without a changelog entry fails
+the run before anything is published. The user does the merge; Pages must have the source "GitHub Actions".
+
+Hosting is GitHub Pages. `base` is `/ccar-f-study/` (`build/pwa.ts`, `APP_BASE`). The README has no development section
+beyond how to start the app, on purpose: only the author works on this. A built-in catalog is a module in `src/data/`
+added to `BUILT_IN_CATALOGS`.
