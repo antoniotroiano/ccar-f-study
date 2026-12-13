@@ -5,10 +5,12 @@ import { ExamSetup } from "../components/ExamSetup";
 import { BackLink, Choice, DomainStatus, SwitchRow, WeakBadge, Bar } from "../components/parts";
 import { CONFIG, DOMAIN_NAMES, TASK_MIN_ANSWERS } from "../config";
 import { useApp } from "../context";
+import { LEARN } from "../data/learn";
 import { SCENARIO_PREFIX, TASK_PREFIX } from "../focus";
 import { availableQuestionCount } from "../learning";
 import { useStartRound } from "../hooks/use-start-round";
 import { mistakeCountFor, pausedRoundOf } from "../round-flow";
+import { noteDomainOf } from "../search";
 import { computeStats } from "../stats";
 import { repeatWrongEnabled, resetCatalogProgress, loadBackupInfo } from "../storage";
 import type { Catalog, RoundMode } from "../types";
@@ -311,6 +313,16 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                     <span className="task-safe">
                       {item.safe} of {item.questions} safe
                     </span>
+                    {noteDomainOf(item.id, LEARN) ? (
+                      <button
+                        className="button ghost task-note"
+                        type="button"
+                        aria-label={`Read the study note for task statement ${item.id}`}
+                        onClick={() => navigate({ name: "learn", taskId: item.id })}
+                      >
+                        Note
+                      </button>
+                    ) : null}
                     <button
                       className="button ghost task-practice"
                       type="button"

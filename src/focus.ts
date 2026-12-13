@@ -1,4 +1,4 @@
-import type { Question } from "./types";
+import type { Catalog, Question } from "./types";
 
 /* The focus of a round is one string: "all", a domain ("D1"), a scenario ("scenario:s3")
    or a task statement ("task:1.2"). */
@@ -29,4 +29,22 @@ export function matchesFilter(
     return question.scenario === filter.slice(SCENARIO_PREFIX.length);
   }
   return question.domain === filter;
+}
+
+// The built-in catalog with the most questions of a task statement (the core catalog), or null when none has any.
+// Imported catalogs and catalogs made from another one are left out: their questions are not the exam ones.
+export function catalogForTask(
+  taskId: string,
+  catalogs: Catalog[],
+  taskStatements: TaskStatements,
+): { catalog: Catalog; count: number } | null {
+  let best: { catalog: Catalog; count: number } | null = null;
+  for (const catalog of catalogs) {
+    if (catalog.imported || catalog.progressId) continue;
+    const count = catalog.questions.filter(
+      (question) => taskStatementOf(question, taskStatements) === taskId,
+    ).length;
+    if (count > (best?.count ?? 0)) best = { catalog, count };
+  }
+  return best;
 }

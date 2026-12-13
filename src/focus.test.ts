@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchesFilter, taskStatementOf } from "./focus";
-import { TEST_TASK_STATEMENTS, makeQuestion } from "./test-helpers";
+import { catalogForTask, matchesFilter, taskStatementOf } from "./focus";
+import { TEST_TASK_STATEMENTS, makeCatalog, makeQuestion } from "./test-helpers";
 
 describe("taskStatementOf", () => {
   it("prefers the taskStatement field", () => {
@@ -38,5 +38,29 @@ describe("matchesFilter", () => {
     expect(matchesFilter(question, "scenario:s1", TEST_TASK_STATEMENTS)).toBe(false);
     expect(matchesFilter(question, "task:1.1", TEST_TASK_STATEMENTS)).toBe(true);
     expect(matchesFilter(question, "task:1.2", TEST_TASK_STATEMENTS)).toBe(false);
+  });
+});
+
+describe("catalogForTask", () => {
+  const forTask = (id: string, taskStatement: string) => makeQuestion(id, { taskStatement });
+
+  it("returns the catalog with the most questions of the task statement", () => {
+    const small = makeCatalog([forTask("a", "1.1")], { id: "small" });
+    const big = makeCatalog([forTask("b", "1.1"), forTask("c", "1.1")], { id: "big" });
+    expect(catalogForTask("1.1", [small, big], TEST_TASK_STATEMENTS)).toEqual({
+      catalog: big,
+      count: 2,
+    });
+  });
+
+  it("returns null when no catalog has a question of the task statement", () => {
+    const catalog = makeCatalog([forTask("a", "1.1")]);
+    expect(catalogForTask("1.2", [catalog], TEST_TASK_STATEMENTS)).toBeNull();
+  });
+
+  it("skips imported catalogs and catalogs made from another one", () => {
+    const imported = makeCatalog([forTask("a", "1.1")], { id: "imported", imported: true });
+    const derived = makeCatalog([forTask("b", "1.1")], { id: "derived", progressId: "core" });
+    expect(catalogForTask("1.1", [imported, derived], TEST_TASK_STATEMENTS)).toBeNull();
   });
 });

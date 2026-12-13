@@ -1,11 +1,10 @@
 /* One wrong (or unanswered) question in a result, opened to the explanation. Used by round and exam results. */
 import { useApp } from "../context";
-import { LEARN } from "../data/learn";
 import { taskStatementOf } from "../focus";
 import { requiredSelections } from "../quiz";
-import { noteDomainOf } from "../search";
 import type { Catalog, RoundQuestion } from "../types";
 import { AnswerExplanation } from "./AnswerExplanation";
+import { NoteLink } from "./NoteLink";
 
 interface ReviewItemProps {
   catalog: Catalog;
@@ -14,22 +13,10 @@ interface ReviewItemProps {
 }
 
 // The round question has no task statement field, so the catalog question is looked up by id
-function NoteLink({ catalog, question }: { catalog: Catalog; question: RoundQuestion }) {
-  const { taskStatements, navigate } = useApp();
+function ReviewNoteLink({ catalog, question }: { catalog: Catalog; question: RoundQuestion }) {
+  const { taskStatements } = useApp();
   const source = catalog.questions.find((item) => item.id === question.id);
-  const taskId = source ? taskStatementOf(source, taskStatements) : null;
-  if (!taskId || !noteDomainOf(taskId, LEARN)) return null;
-  return (
-    <p>
-      <button
-        className="button ghost note-link"
-        type="button"
-        onClick={() => navigate({ name: "learn", taskId })}
-      >
-        Read the note for {taskId}
-      </button>
-    </p>
-  );
+  return <NoteLink taskId={source ? taskStatementOf(source, taskStatements) : null} />;
 }
 
 export function ReviewItem({ catalog, question, selected }: ReviewItemProps) {
@@ -53,7 +40,7 @@ export function ReviewItem({ catalog, question, selected }: ReviewItemProps) {
           selected={selected}
           showOptionText
         />
-        <NoteLink catalog={catalog} question={question} />
+        <ReviewNoteLink catalog={catalog} question={question} />
       </div>
     </details>
   );

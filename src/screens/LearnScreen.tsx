@@ -1,0 +1,214 @@
+/* Study notes: one domain at a time, with a note per task statement, "Which one when?" tables and a checklist
+   of small exercises. The checklist is stored in the browser (ccarf.practice.v1). */
+import { useMemo, useState } from "react";
+import { BackLink, Choice } from "../components/parts";
+import { DOMAINS, DOMAIN_NAMES, type Domain } from "../config";
+import { useApp } from "../context";
+import { LEARN } from "../data/learn";
+import { TASK_PREFIX, catalogForTask } from "../focus";
+import { useStartRound } from "../hooks/use-start-round";
+import { formatCheckedDate } from "../lib/format";
+import { noteDomainOf } from "../search";
+import { loadPractice, setPracticeDone } from "../storage";
+import type { StudyTable, StudyTopic } from "../types";
+
+const DEFAULT_DOMAIN: Domain = "D1";
+const STORAGE_FULL_MESSAGE = "Could not save. This browser has no storage space left.";
+
+function GuideTable({ guide }: { guide: StudyTable }) {
+  return (
+    <div className="guide-block">
+      <h3>{guide.title}</h3>
+      <div className="table-wrap">
+        <table className="guide-table">
+          <thead>
+            <tr>
+              {guide.headers.map((header) => (
+                <th scope="col" key={header}>
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {guide.rows.map((row) => (
+              <tr key={row.join("|")}>
+                {row.map((cell, index) =>
+                  index === 0 ? (
+                    <th scope="row" key={cell}>
+                      {cell}
+                    </th>
+                  ) : (
+                    <td key={`${index}-${cell}`}>{cell}</td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+interface TopicProps {
+  topic: StudyTopic;
+  isOpen: boolean;
+  questionCount: number;
+  onPractice: () => void;
+}
+
+function Topic({ topic, isOpen, questionCount, onPractice }: TopicProps) {
+  return (
+    <details className="learn-topic" id={`topic-${topic.id}`} open={isOpen || undefined}>
+      <summary>
+        <span className="chip">{topic.id}</span>
+        <span>{topic.title}</span>
+      </summary>
+      <ul>
+        {topic.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      {topic.current ? (
+        <p className="notice learn-current">
+          <strong>Current state.</strong> {topic.current}
+        </p>
+      ) : null}
+      <h3 className="learn-sub">Exam traps</h3>
+      <p className="hint">Answers that sound right but are not:</p>
+      <ul className="trap-list">
+        {topic.traps.map((trap) => (
+          <li key={trap.wrong}>
+            <strong>{trap.wrong}</strong> {trap.why}
+          </li>
+        ))}
+      </ul>
+      {topic.docs.length > 0 ? (
+        <p className="hint">
+          Read more:{" "}
+          {topic.docs.map((doc, index) => (
+            <span key={doc.url}>
+              {index > 0 ? " · " : null}
+              <a
+                href={(doc.url ?? "").replace(/\.md$/, "")}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {doc.label}
+              </a>
+            </span>
+          ))}
+        </p>
+      ) : null}
+      <div className="button-row">
+        <button
+          className="button secondary"
+          type="button"
+          disabled={questionCount === 0}
+          onClick={onPractice}
+        >
+          Practice {topic.id}
+          {questionCount > 0 ? ` (${questionCount} questions)` : ""}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+export function LearnScreen({ taskId }: { taskId: string | null }) {
+  const { state, taskStatements, navigate } = useApp();
+  const startRound = useStartRound();
+  const [domain, setDomain] = useState<Domain>(
+    () => (taskId ? noteDomainOf(taskId, LEARN) : null) ?? DEFAULT_DOMAIN,
+  );
+  const [practice, setPractice] = useState(loadPractice);
+  const notes = LEARN[domain];
+
+  const counts = useMemo(() => {
+    const result: Record<string, number> = {};
+    for (const topic of notes.topics) {
+      const found = catalogForTask(topic.id, state.catalogs, taskStatements);
+      if (found) result[topic.id] = found.count;
+    }
+    return result;
+  }, [notes, state.catalogs, taskStatements]);
+
+  function practiceTopic(id: string) {
+    const found = catalogForTask(id, state.catalogs, taskStatements);
+    if (found) startRound(found.catalog, TASK_PREFIX + id, state.settings.length, "mixed");
+  }
+
+  // The page is not drawn from storage again: a failed save leaves the box as it was
+  function togglePractice(id: string, isDone: boolean) {
+    if (!setPracticeDone(id, isDone)) {
+      window.alert(STORAGE_FULL_MESSAGE);
+      return;
+    }
+    setPractice(loadPractice());
+  }
+
+  const doneCount = notes.practice.filter((item) => practice[item.id] !== undefined).length;
+
+  return (
+    <section className="screen">
+      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <h1 className="page-title">Study notes</h1>
+      <div className="choice-group" role="group" aria-label="Domain">
+        {DOMAINS.map((item) => (
+          <Choice
+            key={item}
+            label={item}
+            isSelected={item === domain}
+            onSelect={() => setDomain(item)}
+          />
+        ))}
+      </div>
+      <h2>
+        {domain} · {DOMAIN_NAMES[domain]}
+      </h2>
+      <p className="hint">
+        Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)}, with
+        a link for every topic. They are not independently reviewed and they do not replace the Exam
+        Guide or the docs. Check anything you doubt at the source.
+      </p>
+      <h2>Task statements</h2>
+      {notes.topics.map((topic) => (
+        <Topic
+          key={topic.id}
+          topic={topic}
+          isOpen={topic.id === taskId}
+          questionCount={counts[topic.id] ?? 0}
+          onPractice={() => practiceTopic(topic.id)}
+        />
+      ))}
+      <h2>Which one when?</h2>
+      {notes.guides.map((guide) => (
+        <GuideTable guide={guide} key={guide.title} />
+      ))}
+      <h2>Build it once</h2>
+      <p className="hint">
+        The exam asks for decisions in a practical setting. Doing each of these once makes the
+        questions easier.{" "}
+        <strong id="practice-count">
+          {doneCount} of {notes.practice.length} done
+        </strong>
+        .
+      </p>
+      <ul className="practice-list">
+        {notes.practice.map((item) => (
+          <li key={item.id}>
+            <label className="practice-item">
+              <input
+                type="checkbox"
+                checked={practice[item.id] !== undefined}
+                onChange={(event) => togglePractice(item.id, event.target.checked)}
+              />
+              <span>{item.text}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
