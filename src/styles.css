@@ -2296,6 +2296,46 @@ code {
   margin: 6px 0;
 }
 
+/* Study notes: deep dive, build it, practice question. Text stays at a readable line width. */
+.learn-extra {
+  margin: 12px 0;
+  max-width: 68ch;
+}
+.learn-extra summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.learn-extra-heading {
+  margin: 14px 0 4px;
+  font-size: 1rem;
+}
+.learn-extra-build,
+.learn-topic .options {
+  max-width: 68ch;
+}
+.build-steps {
+  padding-left: 22px;
+}
+.build-steps li {
+  margin: 12px 0;
+}
+.build-steps p {
+  margin: 4px 0;
+}
+.build-steps summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.topic-question-text {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
 /* Diagnostic: cards per domain (result and Diagnostic page) */
 .diagnostic-list {
   margin: 0 0 8px;

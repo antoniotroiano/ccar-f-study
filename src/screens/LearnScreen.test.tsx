@@ -120,3 +120,80 @@ describe("study notes", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 });
+
+describe("study notes: extras and practice question", () => {
+  const TOPIC_CATALOG = makeCatalog(
+    [
+      makeQuestion("t-1", { taskStatement: "1.1" }),
+      makeQuestion("t-2", { taskStatement: "1.1", correct: [0, 1] }),
+    ],
+    { id: "topic", title: "Topic catalog" },
+  );
+
+  function openTopics() {
+    window.history.replaceState(null, "", "/#learn/1.1");
+    renderApp([TOPIC_CATALOG]);
+  }
+
+  it("shows deep dive and build exercise only for a topic that has them", () => {
+    openTopics();
+    const first = document.getElementById("topic-1.1")!;
+    expect(within(first).getByText("Deep dive")).toBeInTheDocument();
+    expect(within(first).getByRole("heading", { name: "Build it" })).toBeInTheDocument();
+    const second = document.getElementById("topic-1.2")!;
+    expect(within(second).queryByText("Deep dive")).not.toBeInTheDocument();
+    expect(within(second).queryByRole("heading", { name: "Build it" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the deep dive and the hints closed at first", () => {
+    openTopics();
+    const first = document.getElementById("topic-1.1")!;
+    expect(within(first).getByText("Deep dive").closest("details")).not.toHaveAttribute("open");
+    for (const hint of within(first).getAllByText("Show hint")) {
+      expect(hint.closest("details")).not.toHaveAttribute("open");
+    }
+  });
+
+  it("shows the question block only for a topic with questions", () => {
+    openTopics();
+    expect(
+      within(document.getElementById("topic-1.1")!).getByRole("button", {
+        name: "Show a question",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(document.getElementById("topic-1.3")!).queryByRole("button", {
+        name: "Show a question",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("answers a question, explains it and saves nothing", () => {
+    openTopics();
+    const before = JSON.stringify({ ...localStorage });
+    const first = document.getElementById("topic-1.1")!;
+    fireEvent.click(within(first).getByRole("button", { name: "Show a question" }));
+    const options = first.querySelectorAll<HTMLButtonElement>("button.option");
+    expect(options).toHaveLength(4);
+    // either question is shown: pick options until it is answered
+    const isSelectTwo = first.querySelector(".select-hint") !== null;
+    fireEvent.click(options[0]!);
+    if (isSelectTwo) {
+      fireEvent.click(options[1]!);
+      fireEvent.click(within(first).getByRole("button", { name: "Check answer" }));
+    }
+    expect(first.querySelector(".verdict")).toBeInTheDocument();
+    expect(within(first).getByText(/Why .* correct/)).toBeInTheDocument();
+    expect(JSON.stringify({ ...localStorage })).toBe(before);
+  });
+
+  it("offers another question and keeps the first one answered until then", () => {
+    openTopics();
+    const first = document.getElementById("topic-1.1")!;
+    fireEvent.click(within(first).getByRole("button", { name: "Show a question" }));
+    const firstText = first.querySelector(".topic-question-text")!.textContent;
+    fireEvent.click(within(first).getByRole("button", { name: "Next question" }));
+    expect(first.querySelector(".topic-question-text")!.textContent).not.toBe(firstText);
+    expect(first.querySelector(".verdict")).not.toBeInTheDocument();
+  });
+});

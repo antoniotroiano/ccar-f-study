@@ -2,7 +2,8 @@
    All words of the search text must appear (in any order, any case) in the same note or question. */
 import { DOMAINS } from "./config";
 import type { Domain } from "./config";
-import type { Catalog, Question } from "./types";
+import { LEARN_EXTRA } from "./data/learn-extra";
+import type { Catalog, Question, TopicExtras } from "./types";
 
 export const SEARCH_MIN_LENGTH = 2;
 export const SEARCH_MAX_QUESTIONS = 30;
@@ -31,12 +32,30 @@ export function noteDomainOf(taskId: string, notes: SearchableNotes): Domain | n
   return hasTopic ? domain : null;
 }
 
-function noteText(topic: SearchableTopic): string {
+function extrasText(extras: TopicExtras | undefined): string {
+  if (!extras) return "";
+  const deepDive = (extras.deepDive?.sections ?? []).flatMap((section) => [
+    section.heading,
+    ...section.paragraphs,
+  ]);
+  const buildIt = extras.buildIt;
+  const build = buildIt
+    ? [
+        buildIt.goal,
+        ...buildIt.outcomes,
+        ...buildIt.steps.flatMap((step) => [step.action, step.why, step.expected, step.hint]),
+      ]
+    : [];
+  return [...deepDive, ...build].join(" ");
+}
+
+function noteText(topic: SearchableTopic, extras: Record<string, TopicExtras>): string {
   return [
     topic.title,
     ...topic.points,
     ...topic.traps.map((trap) => `${trap.wrong} ${trap.why}`),
     topic.current ?? "",
+    extrasText(extras[topic.id]),
   ].join(" ");
 }
 
@@ -49,6 +68,7 @@ export function searchContent(
   query: string,
   notes: SearchableNotes,
   catalogs: Catalog[],
+  extras: Record<string, TopicExtras> = LEARN_EXTRA,
 ): SearchResults | null {
   if (query.trim().length < SEARCH_MIN_LENGTH) return null;
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -60,7 +80,8 @@ export function searchContent(
   const topics: SearchResults["topics"] = [];
   for (const domain of DOMAINS) {
     for (const topic of notes[domain]?.topics ?? []) {
-      if (matches(noteText(topic))) topics.push({ domain, id: topic.id, title: topic.title });
+      if (matches(noteText(topic, extras)))
+        topics.push({ domain, id: topic.id, title: topic.title });
     }
   }
 

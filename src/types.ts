@@ -293,6 +293,36 @@ export interface StudyTopic {
   traps: StudyTrap[];
 }
 
+/* Second level of a study note (see data/learn-extra.ts): only some task statements have it */
+export interface DeepDiveSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface DeepDive {
+  checked: string; // date (YYYY-MM-DD) of the docs the text was checked against
+  sections: DeepDiveSection[];
+}
+
+export interface BuildItStep {
+  action: string;
+  why: string;
+  expected: string; // what the learner should see when the step worked
+  hint: string; // a nudge, not the solution
+}
+
+export interface BuildIt {
+  goal: string;
+  minutes: number;
+  outcomes: string[];
+  steps: BuildItStep[];
+}
+
+export interface TopicExtras {
+  deepDive?: DeepDive;
+  buildIt?: BuildIt;
+}
+
 export interface StudyTable {
   title: string;
   headers: string[];

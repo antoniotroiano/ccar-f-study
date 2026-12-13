@@ -41,7 +41,7 @@ describe("searchContent", () => {
   });
 
   it("starts searching at two characters", () => {
-    expect(searchContent("ab", NOTES, [CATALOG])).toEqual({
+    expect(searchContent("ab", NOTES, [CATALOG], {})).toEqual({
       topics: [],
       questions: [],
       moreQuestions: 0,
@@ -122,5 +122,48 @@ describe("noteDomainOf", () => {
   it("returns null when the domain has no such note", () => {
     expect(noteDomainOf("3.9", NOTES)).toBeNull();
     expect(noteDomainOf("2.1", NOTES)).toBeNull();
+  });
+});
+
+describe("searchContent with deep dives and build exercises", () => {
+  const EXTRAS = {
+    "1.2": {
+      deepDive: {
+        checked: "2026-12-13",
+        sections: [{ heading: "Fan-out", paragraphs: ["Quokka agents report to one lead"] }],
+      },
+      buildIt: {
+        goal: "Wire a lead to two workers",
+        minutes: 30,
+        outcomes: ["Explain handoffs"],
+        steps: [
+          { action: "Start a worker", why: "Isolation", expected: "Zebra output", hint: "Narwhal" },
+        ],
+      },
+    },
+  };
+
+  it("finds a word that only appears in a deep dive", () => {
+    const result = searchContent("quokka", NOTES, [], EXTRAS);
+    expect(result?.topics.map((topic) => topic.id)).toEqual(["1.2"]);
+  });
+
+  it("finds words of the build exercise, goal, outcomes and steps", () => {
+    for (const word of ["workers", "handoffs", "zebra", "narwhal"]) {
+      expect(searchContent(word, NOTES, [], EXTRAS)?.topics.map((topic) => topic.id)).toEqual([
+        "1.2",
+      ]);
+    }
+  });
+
+  it("still needs all words in the same note", () => {
+    expect(searchContent("quokka loops", NOTES, [], EXTRAS)?.topics).toHaveLength(0);
+  });
+
+  it("changes nothing for a note without extras", () => {
+    expect(searchContent("quokka", NOTES, [], {})?.topics).toHaveLength(0);
+    expect(searchContent("end_turn", NOTES, [], EXTRAS)?.topics.map((topic) => topic.id)).toEqual([
+      "1.1",
+    ]);
   });
 });

@@ -14,6 +14,13 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   `stop_reason` values, hook events, MCP scopes and batch limits. Pick a domain, flip a card, then press Again (the
   card comes back later in the same session) or Got it. Progress is not saved: closing the screen starts over. The
   cards were written by AI from the public docs and are not independently reviewed.
+- **Deeper study notes (pilot):** the notes for 1.1 (agentic loops), 2.1 (tool interfaces) and 3.1 (CLAUDE.md) now have a
+  collapsible **Deep dive** and a **Build it** exercise with steps, hints and what you should see. The other task
+  statements keep their short notes. The new texts were written by AI from the public docs and are not independently
+  reviewed.
+- **Try a question:** every study note with questions has a question of its own task statement. Answer it, read the
+  explanation, press Next question for another one. Nothing is saved: no progress, no boxes, no statistics.
+- **Search** also finds words in the deep dives and Build it exercises.
 
 **Behind the scenes**
 

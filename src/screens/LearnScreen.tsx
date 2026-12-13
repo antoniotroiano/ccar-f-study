@@ -1,16 +1,18 @@
 /* Study notes: one domain at a time, with a note per task statement, "Which one when?" tables and a checklist
    of small exercises. The checklist is stored in the browser (ccarf.practice.v1). */
 import { useMemo, useState } from "react";
+import { TopicQuestion } from "../components/TopicQuestion";
 import { BackLink, Choice } from "../components/parts";
 import { DOMAINS, DOMAIN_NAMES, type Domain } from "../config";
 import { useApp } from "../context";
 import { LEARN } from "../data/learn";
+import { extrasOf } from "../data/learn-extra";
 import { TASK_PREFIX, catalogForTask } from "../focus";
 import { useStartRound } from "../hooks/use-start-round";
 import { formatCheckedDate } from "../lib/format";
 import { noteDomainOf } from "../search";
 import { loadPractice, setPracticeDone } from "../storage";
-import type { StudyTable, StudyTopic } from "../types";
+import type { BuildIt, DeepDive, StudyTable, StudyTopic } from "../types";
 
 const DEFAULT_DOMAIN: Domain = "D1";
 const STORAGE_FULL_MESSAGE = "Could not save. This browser has no storage space left.";
@@ -51,6 +53,55 @@ function GuideTable({ guide }: { guide: StudyTable }) {
   );
 }
 
+function DeepDiveBlock({ deepDive }: { deepDive: DeepDive }) {
+  return (
+    <details className="learn-extra">
+      <summary>Deep dive</summary>
+      {deepDive.sections.map((section) => (
+        <div key={section.heading}>
+          <h4 className="learn-extra-heading">{section.heading}</h4>
+          {section.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      ))}
+      <p className="hint">Checked against the docs of {formatCheckedDate(deepDive.checked)}.</p>
+    </details>
+  );
+}
+
+function BuildItBlock({ buildIt }: { buildIt: BuildIt }) {
+  return (
+    <div className="learn-extra-build">
+      <h3 className="learn-sub">Build it</h3>
+      <p>{buildIt.goal}</p>
+      <p className="hint">About {buildIt.minutes} minutes. After this you can:</p>
+      <ul>
+        {buildIt.outcomes.map((outcome) => (
+          <li key={outcome}>{outcome}</li>
+        ))}
+      </ul>
+      <ol className="build-steps">
+        {buildIt.steps.map((step) => (
+          <li key={step.action}>
+            <p>{step.action}</p>
+            <p className="hint">
+              <strong>Why:</strong> {step.why}
+            </p>
+            <p className="hint">
+              <strong>You should see:</strong> {step.expected}
+            </p>
+            <details>
+              <summary>Show hint</summary>
+              <p>{step.hint}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 interface TopicProps {
   topic: StudyTopic;
   isOpen: boolean;
@@ -59,6 +110,7 @@ interface TopicProps {
 }
 
 function Topic({ topic, isOpen, questionCount, onPractice }: TopicProps) {
+  const extras = extrasOf(topic.id);
   return (
     <details className="learn-topic" id={`topic-${topic.id}`} open={isOpen || undefined}>
       <summary>
@@ -84,6 +136,9 @@ function Topic({ topic, isOpen, questionCount, onPractice }: TopicProps) {
           </li>
         ))}
       </ul>
+      {extras?.deepDive ? <DeepDiveBlock deepDive={extras.deepDive} /> : null}
+      {extras?.buildIt ? <BuildItBlock buildIt={extras.buildIt} /> : null}
+      {questionCount > 0 ? <TopicQuestion taskId={topic.id} /> : null}
       {topic.docs.length > 0 ? (
         <p className="hint">
           Read more:{" "}
