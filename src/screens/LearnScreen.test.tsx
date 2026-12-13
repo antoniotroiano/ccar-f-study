@@ -5,6 +5,18 @@ import { KEY_PRACTICE } from "../storage";
 import { makeCatalog, makeQuestion } from "../test-helpers";
 import { clickButton, renderApp } from "../test-render";
 
+// Topic 1.2 stands for "a topic without extras". The real data fills every topic over time,
+// so the lookup is narrowed here to keep this test independent of the content.
+const TOPIC_WITHOUT_EXTRAS = "1.2";
+vi.mock("../data/learn-extra", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../data/learn-extra")>();
+  return {
+    ...original,
+    extrasOf: (taskId: string) =>
+      taskId === TOPIC_WITHOUT_EXTRAS ? undefined : original.extrasOf(taskId),
+  };
+});
+
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/");

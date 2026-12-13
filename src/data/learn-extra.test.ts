@@ -66,7 +66,6 @@ describe("study note extras", () => {
   it("returns the extras of a task statement, and undefined for none", () => {
     const [firstId] = entries[0]!;
     expect(extrasOf(firstId)).toBe(LEARN_EXTRA[firstId]);
-    expect(extrasOf("1.3")).toBeUndefined();
     expect(extrasOf("9.9")).toBeUndefined();
     expect(extrasOf("")).toBeUndefined();
     expect(extrasOf("toString")).toBeUndefined();
