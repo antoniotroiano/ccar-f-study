@@ -1,0 +1,101 @@
+name: Check, deploy and release
+
+# Every push and pull request is checked. Only a push to main with a version in package.json that has no tag yet
+# is published to GitHub Pages and gets a GitHub release (tag v<version>, text from CHANGELOG.md).
+# A push without a new version changes nothing on the live site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch; a newer push replaces a running one, but never a deploy that is already running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      is_new: ${{ steps.check.outputs.is_new }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: check
+        run: |
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null 2>&1; then
+            echo "Version $version is already released."
+            echo "is_new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Version $version is new."
+            echo "is_new=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A new version needs its changelog entry, otherwise the run fails before anything is published.
+      - name: Changelog entry exists
+        if: steps.check.outputs.is_new == 'true' && github.event_name == 'push'
+        run: node tools/release-notes.mjs "${{ steps.check.outputs.version }}" --body > /dev/null
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+        if: needs.version.outputs.is_new == 'true' && github.event_name == 'push'
+      - uses: actions/upload-pages-artifact@v5
+        if: needs.version.outputs.is_new == 'true' && github.event_name == 'push'
+        with:
+          path: dist
+
+  deploy:
+    needs: [version, build]
+    if: needs.version.outputs.is_new == 'true' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # After a successful deploy, so a release never exists for a version that is not live.
+  release:
+    needs: [version, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node tools/release-notes.mjs "$VERSION" --body > notes.md
+          title=$(node tools/release-notes.mjs "$VERSION" --title)
+          gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md

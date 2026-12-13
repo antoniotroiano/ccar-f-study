@@ -1,0 +1,80 @@
+/* Search over the study notes and the question explanations. It only reads: nothing is answered or saved.
+   All words of the search text must appear (in any order, any case) in the same note or question. */
+import { DOMAINS } from "./config";
+import type { Domain } from "./config";
+import type { Catalog, Question } from "./types";
+
+export const SEARCH_MIN_LENGTH = 2;
+export const SEARCH_MAX_QUESTIONS = 30;
+
+/* The parts of a study note that are searched. The full note type comes with the study notes in a later step. */
+export interface SearchableTopic {
+  id: string;
+  title: string;
+  points: string[];
+  traps: { wrong: string; why: string }[];
+  current?: string | null;
+}
+
+export type SearchableNotes = Partial<Record<Domain, { topics: SearchableTopic[] }>>;
+
+export interface SearchResults {
+  topics: { domain: Domain; id: string; title: string }[];
+  questions: { catalog: Catalog; question: Question }[];
+  moreQuestions: number; // matches beyond the shown limit
+}
+
+// Domain of the study note for a task statement id ("3.2" -> "D3"), or null when there is no note
+export function noteDomainOf(taskId: string, notes: SearchableNotes): Domain | null {
+  const domain = `D${taskId.charAt(0)}` as Domain;
+  const hasTopic = notes[domain]?.topics.some((topic) => topic.id === taskId);
+  return hasTopic ? domain : null;
+}
+
+function noteText(topic: SearchableTopic): string {
+  return [
+    topic.title,
+    ...topic.points,
+    ...topic.traps.map((trap) => `${trap.wrong} ${trap.why}`),
+    topic.current ?? "",
+  ].join(" ");
+}
+
+function questionText(question: Question): string {
+  return [question.question, question.explanation ?? "", ...question.optionExplanations].join(" ");
+}
+
+// Returns null while the text is too short
+export function searchContent(
+  query: string,
+  notes: SearchableNotes,
+  catalogs: Catalog[],
+): SearchResults | null {
+  if (query.trim().length < SEARCH_MIN_LENGTH) return null;
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (text: string) => {
+    const lower = text.toLowerCase();
+    return words.every((word) => lower.includes(word));
+  };
+
+  const topics: SearchResults["topics"] = [];
+  for (const domain of DOMAINS) {
+    for (const topic of notes[domain]?.topics ?? []) {
+      if (matches(noteText(topic))) topics.push({ domain, id: topic.id, title: topic.title });
+    }
+  }
+
+  // catalogs made from another one hold the same question objects, so they are skipped
+  const questions: SearchResults["questions"] = [];
+  for (const catalog of catalogs) {
+    if (catalog.progressId) continue;
+    for (const question of catalog.questions) {
+      if (matches(questionText(question))) questions.push({ catalog, question });
+    }
+  }
+  return {
+    topics,
+    questions: questions.slice(0, SEARCH_MAX_QUESTIONS),
+    moreQuestions: Math.max(0, questions.length - SEARCH_MAX_QUESTIONS),
+  };
+}

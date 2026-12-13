@@ -1,0 +1,130 @@
+/* Small building blocks used on several screens. They use the class names of the old stylesheet. */
+import type { ReactNode } from "react";
+import { CONFIG } from "../config";
+import { formatRate } from "../lib/format";
+import type { DomainStats } from "../stats";
+import { Icon } from "./Icon";
+
+export function Bar({ percent }: { percent: number }) {
+  return (
+    <div className="bar">
+      <div className="bar-fill" style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
+
+const RING_RADIUS = 52;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+export function ScoreRing({ percent }: { percent: number }) {
+  const filled = (percent / 100) * RING_CIRCUMFERENCE;
+  return (
+    <div className="ring" role="img" aria-label={`Score ${percent} percent`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="ring-track" cx="60" cy="60" r={RING_RADIUS} />
+        <circle
+          className="ring-fill"
+          cx="60"
+          cy="60"
+          r={RING_RADIUS}
+          strokeDasharray={`${filled.toFixed(1)} ${RING_CIRCUMFERENCE.toFixed(1)}`}
+        />
+      </svg>
+      <span className="ring-value">{percent} %</span>
+    </div>
+  );
+}
+
+export function WeakBadge() {
+  return (
+    <span className="badge-weak">
+      <Icon name="warning" />
+      Weak area
+    </span>
+  );
+}
+
+export function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button className="back-link" type="button" onClick={onClick}>
+      <Icon name="back" />
+      {label}
+    </button>
+  );
+}
+
+interface ChoiceProps {
+  label: string;
+  isSelected: boolean;
+  onSelect: () => void;
+}
+
+export function Choice({ label, isSelected, onSelect }: ChoiceProps) {
+  return (
+    <button className="choice" type="button" aria-pressed={isSelected} onClick={onSelect}>
+      {label}
+    </button>
+  );
+}
+
+interface SwitchRowProps {
+  id: string;
+  label: string;
+  isOn: boolean;
+  onToggle: () => void;
+  children: ReactNode; // the explanation under the label
+}
+
+export function SwitchRow({ id, label, isOn, onToggle, children }: SwitchRowProps) {
+  return (
+    <div className="switch-row">
+      <button
+        className="switch"
+        type="button"
+        role="switch"
+        aria-checked={isOn}
+        aria-labelledby={id}
+        onClick={onToggle}
+      >
+        <span className="switch-knob" />
+      </button>
+      <div>
+        <p className="switch-label" id={id}>
+          {label}
+          <span className="switch-state" aria-hidden="true">
+            {" "}
+            · {isOn ? "on" : "off"}
+          </span>
+        </p>
+        <p className="hint">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+export function DomainStatus({ domains }: { domains: DomainStats[] }) {
+  if (domains.length === 0) return null;
+  return (
+    <>
+      <h2>Your domains</h2>
+      <p className="hint">
+        Rate of your last {CONFIG.LAST_ANSWERS_WINDOW} answers per domain. Weak area: below{" "}
+        {CONFIG.WEAK_THRESHOLD} % with at least {CONFIG.MIN_ANSWERS} answers.
+      </p>
+      <ul className="domain-list domain-list-wide">
+        {domains.map((item) => (
+          <li className="domain-row" key={item.domain}>
+            <span className="domain-name">{item.domain}</span>
+            {item.recent.total >= CONFIG.MIN_ANSWERS && item.recent.rate !== null ? (
+              <Bar percent={item.recent.rate} />
+            ) : (
+              <div className="bar" />
+            )}
+            <span className="domain-score">{formatRate(item.recent, true)}</span>
+            <span>{item.isWeak ? <WeakBadge /> : null}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

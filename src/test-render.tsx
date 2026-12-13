@@ -1,0 +1,38 @@
+/* Render helpers for screen tests: the whole App on a small test catalog. */
+import { fireEvent, render, screen } from "@testing-library/react";
+import { App } from "./App";
+import { makeFullCatalog, TEST_TASK_STATEMENTS } from "./test-helpers";
+import type { Catalog } from "./types";
+
+const SCENARIO_IDS = ["s1", "s2", "s3", "s4", "s5", "s6"];
+
+export const TEST_SCENARIOS = SCENARIO_IDS.map((id) => ({
+  id,
+  title: `Scenario ${id}`,
+  description: `About ${id}`,
+}));
+
+// 20 questions, 4 per domain, ids like d1-0
+export const TEST_CATALOG = makeFullCatalog(4, {
+  id: "test",
+  title: "Test catalog",
+  scenarios: TEST_SCENARIOS,
+});
+
+// 100 questions, 20 per domain: enough for an exam of 60, also from four scenarios
+export const EXAM_CATALOG = makeFullCatalog(20, {
+  id: "exam",
+  title: "Exam catalog",
+  scenarios: TEST_SCENARIOS,
+});
+
+export function renderApp(catalogs: Catalog[] = [TEST_CATALOG]) {
+  return render(<App catalogs={catalogs} taskStatements={TEST_TASK_STATEMENTS} />);
+}
+
+export const clickButton = (name: RegExp | string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
+// the correct option of a test question has the text "option 0", a wrong one "option 1"
+export const correctOption = () => screen.getByRole("button", { name: /option 0/ });
+export const wrongOption = () => screen.getByRole("button", { name: /option 1/ });

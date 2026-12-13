@@ -1,0 +1,292 @@
+import { fireEvent, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { pauseAndSave, saveExamState, startNewExam } from "../exam-flow";
+import { loadExamResults, loadHistory } from "../storage";
+import { EXAM_CATALOG, clickButton, correctOption, renderApp, wrongOption } from "../test-render";
+
+const MINUTE = 60_000;
+
+beforeEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+  vi.restoreAllMocks();
+});
+
+function openCatalogPage() {
+  renderApp([EXAM_CATALOG]);
+  clickButton("Practice");
+}
+
+function startExam(modeLabel?: string) {
+  openCatalogPage();
+  if (modeLabel) clickButton(modeLabel);
+  clickButton("Start exam");
+}
+
+const timer = () => document.querySelector(".timer")?.textContent;
+
+describe("exam setup", () => {
+  it("offers the three modes and the start", () => {
+    openCatalogPage();
+    expect(screen.getByRole("heading", { name: "Exam simulation" })).toBeInTheDocument();
+    for (const label of ["120 minutes", "No time limit", "Review each answer"]) {
+      expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "Start exam" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Start scenario exam" })).toBeInTheDocument();
+  });
+
+  it("remembers the chosen mode", () => {
+    openCatalogPage();
+    clickButton("No time limit");
+    expect(screen.getByRole("button", { name: "No time limit" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(JSON.parse(localStorage.getItem("ccarf.settings.v1") ?? "{}").examMode).toBe("untimed");
+  });
+
+  it("is not available for a catalog with too few questions", () => {
+    renderApp();
+    clickButton("Practice");
+    expect(screen.getByText(/Not available yet/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start exam" })).toBeDisabled();
+  });
+});
+
+describe("taking an exam", () => {
+  it("starts a timed exam of 60 questions with the clock running", () => {
+    startExam();
+    expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
+    expect(timer()).toMatch(/^(2:00:00|1:59:59)$/);
+    expect(window.location.hash).toBe("#run");
+  });
+
+  it("starts an exam without a clock in the untimed mode", () => {
+    startExam("No time limit");
+    expect(timer()).toBe("No time limit");
+  });
+
+  it("gives no feedback after an answer and needs an answer before Next", () => {
+    startExam();
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    fireEvent.click(correctOption());
+    expect(screen.queryByText("Correct")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not quite")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+  });
+
+  it("lets the learner change the answer before moving on", () => {
+    startExam();
+    fireEvent.click(correctOption());
+    fireEvent.click(wrongOption());
+    expect(wrongOption()).toHaveAttribute("aria-pressed", "true");
+    expect(correctOption()).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("goes back and shows the chosen answer again", () => {
+    startExam();
+    fireEvent.click(correctOption());
+    clickButton("Next");
+    expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
+    clickButton("Back");
+    expect(correctOption()).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("marks and unmarks a question", () => {
+    startExam();
+    clickButton("Mark");
+    expect(screen.getByRole("button", { name: "Marked" })).toHaveAttribute("aria-pressed", "true");
+    clickButton("Marked");
+    expect(screen.getByRole("button", { name: "Mark" })).toBeInTheDocument();
+  });
+
+  it("shows how far ahead of or behind the plan the learner is", () => {
+    startExam();
+    expect(screen.getByText("Pace: on plan")).toBeInTheDocument();
+  });
+
+  it("chooses an option with a letter key", () => {
+    startExam();
+    fireEvent.keyDown(document, { key: "a" });
+    expect(document.querySelectorAll(".option.selected")).toHaveLength(1);
+  });
+
+  it("opens the overview, where only reachable questions can be opened", () => {
+    startExam();
+    fireEvent.click(correctOption());
+    clickButton("Overview");
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(screen.getByText("1 answered · 59 not answered · 0 marked")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Question 2, not answered" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Question 3, not answered" })).toBeDisabled();
+    clickButton("Question 2, not answered");
+    expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
+  });
+
+  it("lists marked questions in the overview", () => {
+    startExam();
+    clickButton("Mark");
+    fireEvent.click(correctOption());
+    clickButton("Overview");
+    expect(screen.getByRole("heading", { name: "Marked for review" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Question 1, answered, marked" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("submitting", () => {
+  function submitAfterOneAnswer(isCorrect: boolean) {
+    startExam();
+    fireEvent.click(isCorrect ? correctOption() : wrongOption());
+    clickButton("Overview");
+    clickButton("Submit exam");
+  }
+
+  it("asks before submitting and names the unanswered questions", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    submitAfterOneAnswer(true);
+    expect(confirm).toHaveBeenCalledWith(
+      "59 question(s) are not answered and will count as wrong. Submit the exam now?",
+    );
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(loadExamResults()).toEqual([]);
+  });
+
+  it("shows the result and records answers and result after confirming", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    submitAfterOneAnswer(true);
+    expect(screen.getByRole("heading", { name: "Exam: Exam catalog" })).toBeInTheDocument();
+    expect(screen.getByText(/1 of 60 correct/)).toBeInTheDocument();
+    expect(screen.getByText(/59 not answered/)).toBeInTheDocument();
+    expect(screen.getByText(/Below the approximate pass threshold of 72 %/)).toBeInTheDocument();
+    expect(loadHistory()).toHaveLength(1);
+    expect(loadExamResults()).toHaveLength(1);
+    expect(window.location.hash).toBe("#end");
+  });
+
+  it("lists the wrong and unanswered questions to review", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    submitAfterOneAnswer(false);
+    expect(document.querySelectorAll("details.review-item")).toHaveLength(60);
+    // the 59 unanswered questions say so (closed items stay in the DOM)
+    expect(screen.getAllByText("You did not answer this question.")).toHaveLength(59);
+  });
+
+  it("notes that an untimed exam is not comparable", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    startExam("No time limit");
+    clickButton("Overview");
+    clickButton("Submit exam");
+    expect(screen.getByText(/No time limit: this result is not comparable/)).toBeInTheDocument();
+  });
+
+  it("goes back to the start page and forgets the exam", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    submitAfterOneAnswer(true);
+    clickButton("Back to catalogs");
+    expect(screen.queryByRole("button", { name: "Resume exam" })).not.toBeInTheDocument();
+  });
+});
+
+describe("review mode", () => {
+  it("checks each answer and shows the explanation", () => {
+    startExam("Review each answer");
+    fireEvent.click(wrongOption());
+    expect(screen.queryByText("Not quite")).not.toBeInTheDocument();
+    clickButton("Check answer");
+    expect(screen.getByText("Not quite")).toBeInTheDocument();
+    expect(screen.getByText(/Why [A-D] is correct/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+  });
+
+  it("locks a checked answer", () => {
+    startExam("Review each answer");
+    fireEvent.click(wrongOption());
+    clickButton("Check answer");
+    fireEvent.click(correctOption());
+    expect(document.querySelector(".option.wrong")).not.toBeNull();
+    expect(screen.getByText("Not quite")).toBeInTheDocument();
+  });
+});
+
+describe("pausing and resuming", () => {
+  it("pauses, shows the exam on the start page and resumes on the same question", () => {
+    startExam();
+    fireEvent.click(correctOption());
+    clickButton("Next");
+    clickButton(/Pause the exam/);
+    expect(
+      screen.getByText("Exam paused. The timer is stopped until you resume."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Exam paused")).toBeInTheDocument();
+    clickButton("Resume exam");
+    expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
+  });
+
+  it("keeps the time that was left while paused", () => {
+    const exam = startNewExam(EXAM_CATALOG, false, "timed", Date.now() - 30 * MINUTE);
+    pauseAndSave(exam, Date.now() - 10 * MINUTE);
+    renderApp([EXAM_CATALOG]);
+    expect(screen.getByText("1:40:00 left")).toBeInTheDocument();
+  });
+
+  it("says the exam is saved when there is no clock", () => {
+    startExam("No time limit");
+    clickButton(/Pause the exam/);
+    expect(screen.getByText("Exam saved. Resume it from the start page.")).toBeInTheDocument();
+  });
+
+  it("asks before the title leads home and says it is an exam", () => {
+    startExam();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    clickButton("CCAR-F Study");
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Leave the exam?"));
+    expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
+  });
+
+  it("submits at once when the time ran out while the exam was closed", () => {
+    const exam = startNewExam(EXAM_CATALOG, false, "timed", Date.now() - 130 * MINUTE);
+    saveExamState(exam);
+    renderApp([EXAM_CATALOG]);
+    clickButton("Resume exam");
+    expect(
+      screen.getByText(/Time ran out, so the exam was submitted automatically/),
+    ).toBeInTheDocument();
+    expect(loadExamResults()[0]?.timedOut).toBe(true);
+  });
+
+  it("discards the exam only after the learner confirms", () => {
+    startExam();
+    clickButton(/Pause the exam/);
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    clickButton("Discard exam");
+    expect(screen.getByRole("button", { name: "Resume exam" })).toBeInTheDocument();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    clickButton("Discard exam");
+    expect(screen.queryByRole("button", { name: "Resume exam" })).not.toBeInTheDocument();
+    expect(screen.getByText("Exam discarded.")).toBeInTheDocument();
+  });
+
+  it("asks before a new exam replaces the running one", () => {
+    startExam();
+    clickButton(/Pause the exam/);
+    clickButton("Practice");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    clickButton("Start a new exam");
+    expect(confirm).toHaveBeenCalledWith(
+      "Starting a new exam discards the exam in progress. Continue?",
+    );
+    expect(screen.queryByRole("heading", { name: "Question 1 of 60" })).not.toBeInTheDocument();
+  });
+});
+
+describe("scenario exam", () => {
+  it("draws the questions from four scenarios", () => {
+    openCatalogPage();
+    clickButton("Start scenario exam");
+    expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText(/Scenario s\d/)).toBeInTheDocument();
+  });
+});

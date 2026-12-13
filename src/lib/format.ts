@@ -1,0 +1,45 @@
+/* Text formatting shared by the screens */
+import { CONFIG } from "../config";
+import type { Tally } from "../stats";
+
+export const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
+
+export function letterOf(index: number): string {
+  return OPTION_LETTERS[index] ?? "?";
+}
+
+// ["A", "B", "C"] -> "A, B and C"
+export function joinLetters(letters: string[]): string {
+  if (letters.length < 2) return letters.join("");
+  return `${letters.slice(0, -1).join(", ")} and ${letters[letters.length - 1]}`;
+}
+
+export function formatRate(tally: Tally, requireMinimum: boolean): string {
+  if (tally.total === 0) return "–";
+  if (requireMinimum && tally.total < CONFIG.MIN_ANSWERS) return "not enough data";
+  return `${tally.rate} %`;
+}
+
+// 3725 seconds -> "1:02:05", 125 seconds -> "2:05"
+export function formatDuration(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+  const two = (value: number) => String(value).padStart(2, "0");
+  return hours > 0 ? `${hours}:${two(minutes)}:${two(rest)}` : `${minutes}:${two(rest)}`;
+}
+
+export function formatCheckedDate(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// The counter on the start page; days comes from daysToExam (null without a date)
+export function examCounterText(days: number): string {
+  if (days > 1) return `${days} days to your exam`;
+  if (days === 1) return "1 day to your exam (tomorrow)";
+  if (days === 0) return "Your exam is today";
+  return "Your exam date has passed";
+}

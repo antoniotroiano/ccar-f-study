@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { tallyCounts } from "../stats";
+import {
+  examCounterText,
+  formatCheckedDate,
+  formatDuration,
+  formatRate,
+  joinLetters,
+  letterOf,
+} from "./format";
+
+describe("formatDuration", () => {
+  it("shows minutes and seconds below an hour", () => {
+    expect(formatDuration(125)).toBe("2:05");
+    expect(formatDuration(0)).toBe("0:00");
+  });
+
+  it("shows hours from one hour on", () => {
+    expect(formatDuration(3725)).toBe("1:02:05");
+    expect(formatDuration(7200)).toBe("2:00:00");
+  });
+
+  it("rounds down and never shows a negative time", () => {
+    expect(formatDuration(59.9)).toBe("0:59");
+    expect(formatDuration(-5)).toBe("0:00");
+  });
+});
+
+describe("formatRate", () => {
+  it("shows a dash without answers", () => {
+    expect(formatRate(tallyCounts(0, 0), false)).toBe("–");
+  });
+
+  it("asks for more data below the minimum when a minimum is required", () => {
+    expect(formatRate(tallyCounts(3, 5), true)).toBe("not enough data");
+    expect(formatRate(tallyCounts(3, 5), false)).toBe("60 %");
+  });
+
+  it("shows the rate from the minimum on", () => {
+    expect(formatRate(tallyCounts(8, 10), true)).toBe("80 %");
+  });
+});
+
+describe("joinLetters", () => {
+  it("joins one, two and three letters", () => {
+    expect(joinLetters(["A"])).toBe("A");
+    expect(joinLetters(["A", "C"])).toBe("A and C");
+    expect(joinLetters(["A", "B", "D"])).toBe("A, B and D");
+  });
+
+  it("returns nothing for an empty list", () => {
+    expect(joinLetters([])).toBe("");
+  });
+});
+
+describe("letterOf", () => {
+  it("maps positions to letters", () => {
+    expect(letterOf(0)).toBe("A");
+    expect(letterOf(5)).toBe("F");
+  });
+
+  it("gives a question mark for a position without a letter", () => {
+    expect(letterOf(9)).toBe("?");
+  });
+});
+
+describe("examCounterText", () => {
+  it("names the days, tomorrow, today and a past date", () => {
+    expect(examCounterText(12)).toBe("12 days to your exam");
+    expect(examCounterText(1)).toBe("1 day to your exam (tomorrow)");
+    expect(examCounterText(0)).toBe("Your exam is today");
+    expect(examCounterText(-3)).toBe("Your exam date has passed");
+  });
+});
+
+describe("formatCheckedDate", () => {
+  it("formats an ISO date", () => {
+    expect(formatCheckedDate("2026-10-20")).toBe("20 Oct 2026");
+  });
+
+  it("returns nothing for a broken date", () => {
+    expect(formatCheckedDate("nope")).toBe("");
+  });
+});

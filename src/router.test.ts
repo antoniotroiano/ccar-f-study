@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+import { historyMethod, isSameRoute, routeFromHash, routeToHash, type Route } from "./router";
+
+const IDS = ["core-ccar-f", "my catalog/x"];
+
+describe("routeToHash", () => {
+  it("writes one address per screen", () => {
+    expect(routeToHash({ name: "home" })).toBe("#home");
+    expect(routeToHash({ name: "run" })).toBe("#run");
+    expect(routeToHash({ name: "help" })).toBe("#help");
+    expect(routeToHash({ name: "stats" })).toBe("#stats");
+    expect(routeToHash({ name: "diagnostic" })).toBe("#diagnostic");
+  });
+
+  it("adds the task statement to the study notes address", () => {
+    expect(routeToHash({ name: "learn", taskId: null })).toBe("#learn");
+    expect(routeToHash({ name: "learn", taskId: "1.2" })).toBe("#learn/1.2");
+  });
+
+  it("includes the catalog id and escapes special characters", () => {
+    expect(routeToHash({ name: "catalog", catalogId: "core-ccar-f" })).toBe("#catalog/core-ccar-f");
+    expect(routeToHash({ name: "catalog", catalogId: "a b" })).toBe("#catalog/a%20b");
+  });
+});
+
+describe("routeFromHash", () => {
+  it("reads the screens that can be rebuilt", () => {
+    expect(routeFromHash("#search", IDS)).toEqual({ name: "search" });
+    expect(routeFromHash("#help", IDS)).toEqual({ name: "help" });
+    expect(routeFromHash("#catalog/core-ccar-f", IDS)).toEqual({
+      name: "catalog",
+      catalogId: "core-ccar-f",
+    });
+  });
+
+  it("reads statistics, diagnostic and study notes", () => {
+    expect(routeFromHash("#stats", IDS)).toEqual({ name: "stats" });
+    expect(routeFromHash("#diagnostic", IDS)).toEqual({ name: "diagnostic" });
+    expect(routeFromHash("#learn", IDS)).toEqual({ name: "learn", taskId: null });
+    expect(routeFromHash("#learn/1.2", IDS)).toEqual({ name: "learn", taskId: "1.2" });
+    expect(routeFromHash("#learn/%E0%A4%A", IDS)).toEqual({ name: "learn", taskId: null });
+  });
+
+  it("round-trips a catalog id with special characters", () => {
+    const route: Route = { name: "catalog", catalogId: "my catalog/x" };
+    expect(routeFromHash(routeToHash(route), IDS)).toEqual(route);
+  });
+
+  it("leads home for an empty, unknown or broken address", () => {
+    for (const hash of ["", "#", "#nothing", "#catalog", "#catalog/", "#/", "#%E0%A4%A"]) {
+      expect(routeFromHash(hash, IDS)).toEqual({ name: "home" });
+    }
+  });
+
+  it("leads home for a catalog address with a broken escape", () => {
+    expect(routeFromHash("#catalog/%E0%A4%A", IDS)).toEqual({ name: "home" });
+  });
+
+  it("leads home for a catalog that does not exist", () => {
+    expect(routeFromHash("#catalog/gone", IDS)).toEqual({ name: "home" });
+  });
+
+  it("leads home for a round or result, which cannot be rebuilt", () => {
+    expect(routeFromHash("#run", IDS)).toEqual({ name: "home" });
+    expect(routeFromHash("#end", IDS)).toEqual({ name: "home" });
+  });
+});
+
+describe("historyMethod", () => {
+  const home: Route = { name: "home" };
+  const catalog: Route = { name: "catalog", catalogId: "core-ccar-f" };
+
+  it("replaces the first entry", () => {
+    expect(historyMethod(null, home)).toBe("replace");
+  });
+
+  it("adds an entry for a new screen", () => {
+    expect(historyMethod(home, catalog)).toBe("push");
+    expect(historyMethod(catalog, { name: "run" })).toBe("push");
+  });
+
+  it("replaces the entry when the screen stays the same", () => {
+    expect(historyMethod(catalog, catalog)).toBe("replace");
+  });
+
+  it("replaces a run entry instead of piling up behind it", () => {
+    expect(historyMethod({ name: "run" }, { name: "end" })).toBe("replace");
+    expect(historyMethod({ name: "run" }, home)).toBe("replace");
+  });
+});
+
+describe("isSameRoute", () => {
+  it("compares the catalog id too", () => {
+    expect(
+      isSameRoute({ name: "catalog", catalogId: "a" }, { name: "catalog", catalogId: "b" }),
+    ).toBe(false);
+    expect(isSameRoute({ name: "home" }, { name: "home" })).toBe(true);
+  });
+});
