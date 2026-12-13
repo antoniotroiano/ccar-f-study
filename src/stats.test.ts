@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { allCatalogIds, computeStats, domainLight, tallyCounts } from "./stats";
+import { allCatalogIds, canDiagnose, computeStats, domainLight, tallyCounts } from "./stats";
 import type { StatsContext } from "./stats";
 import { saveExamResults, saveHistory, saveProgress, saveRounds } from "./storage";
 import {
@@ -275,5 +275,27 @@ describe("computeStats", () => {
     const rounds = computeStats(catalog, context(catalog)).rounds;
     expect(rounds).toHaveLength(10);
     expect(rounds[0]?.t).toBe(15);
+  });
+});
+
+describe("canDiagnose", () => {
+  it("is possible for a source catalog with several domains", () => {
+    const catalog = makeFullCatalog(4);
+    expect(canDiagnose(catalog, computeStats(catalog, context(catalog)))).toBe(true);
+  });
+
+  it("is not possible for a catalog made from another one", () => {
+    const catalog = makeFullCatalog(4, { progressId: "other" });
+    expect(canDiagnose(catalog, computeStats(catalog, context(catalog)))).toBe(false);
+  });
+
+  it("is not possible for a fixed round", () => {
+    const catalog = makeFullCatalog(4, { fixedRound: true });
+    expect(canDiagnose(catalog, computeStats(catalog, context(catalog)))).toBe(false);
+  });
+
+  it("is not possible with a single domain", () => {
+    const catalog = makeCatalog([makeQuestion("q1"), makeQuestion("q2")]);
+    expect(canDiagnose(catalog, computeStats(catalog, context(catalog)))).toBe(false);
   });
 });

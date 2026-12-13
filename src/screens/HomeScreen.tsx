@@ -1,0 +1,210 @@
+/* Start page: one card per catalog with Practice, or Resume for a paused round */
+import { useMemo, useState } from "react";
+import { Bar } from "../components/parts";
+import { useApp } from "../context";
+import { examRemainingMs } from "../exam";
+import { pausedExamOf } from "../exam-flow";
+import { useExamActions } from "../hooks/use-exam-actions";
+import { examCounterText, formatDuration } from "../lib/format";
+import { daysToExam } from "../lib/dates";
+import { countCompleted, percent } from "../quiz";
+import { pausedRoundOf } from "../round-flow";
+import { canDiagnose, computeStats, type CatalogStats } from "../stats";
+import { clearRun } from "../storage";
+import { APP_VERSION } from "../version";
+import type { Catalog, Exam, Round } from "../types";
+
+interface CatalogEntry {
+  catalog: Catalog;
+  stats: CatalogStats;
+  paused: Round | null;
+  exam: Exam | null;
+}
+
+function RunningExam({ exam, now }: { exam: Exam; now: number }) {
+  const remaining = examRemainingMs(exam, now);
+  return (
+    <div className="paused-run exam-running">
+      <div className="paused-label">
+        <span>{exam.pausedAt === null ? "Exam in progress" : "Exam paused"}</span>
+        <span>
+          {Number.isFinite(remaining)
+            ? `${formatDuration(remaining / 1000)} left`
+            : "no time limit"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function HomeScreen() {
+  const { state, taskStatements, dispatch, navigate } = useApp();
+  const examActions = useExamActions();
+  const [version, setVersion] = useState(0); // raised after a paused round is discarded
+
+  const entries = useMemo<CatalogEntry[]>(
+    // Catalogs made from another one share its progress, so only the source catalogs are listed
+    () =>
+      state.catalogs
+        .filter((catalog) => !catalog.progressId)
+        .map((catalog) => ({
+          catalog,
+          stats: computeStats(catalog, { allCatalogs: state.catalogs, taskStatements }),
+          paused: pausedRoundOf(catalog),
+          exam: pausedExamOf(catalog),
+        })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version forces a new read of storage
+    [state.catalogs, taskStatements, version],
+  );
+
+  const [now] = useState(() => Date.now()); // the page is drawn again on every visit
+  const days = daysToExam(state.settings.examDate, now);
+
+  function resume(catalog: Catalog) {
+    const round = pausedRoundOf(catalog);
+    if (!round) {
+      clearRun(catalog.id);
+      navigate(
+        { name: "home" },
+        "The paused round no longer matches the catalog and was discarded.",
+      );
+      return;
+    }
+    dispatch({ type: "startRound", round });
+  }
+
+  function discard(catalog: Catalog) {
+    if (
+      !window.confirm("Discard the paused round? Answers already given stay in your statistics.")
+    ) {
+      return;
+    }
+    clearRun(catalog.id);
+    setVersion((value) => value + 1);
+  }
+
+  return (
+    <section className="screen">
+      <div className="home-head">
+        <div>
+          <h1 className="home-title">CCAR-F Study</h1>
+          <p className="home-subtitle">
+            Learn in short rounds. Your progress is saved in this browser.
+          </p>
+          {days !== null ? (
+            <p className="exam-counter" role="status">
+              {examCounterText(days)}
+            </p>
+          ) : null}
+        </div>
+        <div className="home-buttons">
+          {entries.some(({ catalog, stats }) => canDiagnose(catalog, stats)) ? (
+            <button
+              className="button secondary"
+              type="button"
+              onClick={() => navigate({ name: "diagnostic" })}
+            >
+              Diagnostic
+            </button>
+          ) : null}
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => navigate({ name: "stats" })}
+          >
+            Statistics
+          </button>
+        </div>
+      </div>
+      {state.notice ? (
+        <p className="notice" role="status">
+          {state.notice}
+        </p>
+      ) : null}
+      <div className="catalog-list">
+        {entries.length === 0 ? <p>No catalogs found.</p> : null}
+        {entries.map(({ catalog, stats, paused, exam }) => (
+          <article className="catalog" key={catalog.id}>
+            <h2>
+              {catalog.title}
+              {catalog.imported ? (
+                <>
+                  {" "}
+                  <span className="tag-imported">Imported</span>
+                </>
+              ) : null}
+            </h2>
+            <p>{catalog.description}</p>
+            <p className="catalog-meta">
+              {catalog.questions.length} questions · {stats.coverage.seen} practiced
+              {stats.weakDomains.length > 0 ? ` · ${stats.weakDomains.length} weak area(s)` : ""}
+            </p>
+            {paused ? (
+              <div className="paused-run">
+                <div className="paused-label">
+                  <span>Paused round</span>
+                  <span>
+                    {countCompleted(paused)} of {paused.questions.length} done
+                  </span>
+                </div>
+                <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
+              </div>
+            ) : null}
+            {exam ? <RunningExam exam={exam} now={now} /> : null}
+            <div className="button-row">
+              {paused ? (
+                <>
+                  <button className="button" type="button" onClick={() => resume(catalog)}>
+                    Resume
+                  </button>
+                  <button
+                    className="button secondary"
+                    type="button"
+                    onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                  >
+                    New round
+                  </button>
+                  <button className="button ghost" type="button" onClick={() => discard(catalog)}>
+                    Discard
+                  </button>
+                </>
+              ) : (
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                >
+                  Practice
+                </button>
+              )}
+              {exam ? (
+                <>
+                  <button
+                    className="button"
+                    type="button"
+                    onClick={() => examActions.resume(catalog)}
+                  >
+                    Resume exam
+                  </button>
+                  <button
+                    className="button ghost"
+                    type="button"
+                    onClick={() => {
+                      if (examActions.discard(catalog)) {
+                        setVersion((value) => value + 1);
+                        navigate({ name: "home" }, "Exam discarded.");
+                      }
+                    }}
+                  >
+                    Discard exam
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="app-version">CCAR-F Study · version {APP_VERSION}</p>
+    </section>
+  );
+}

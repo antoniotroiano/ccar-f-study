@@ -6,6 +6,19 @@
     <meta name="color-scheme" content="light dark" />
     <title>CCAR-F Study App</title>
     <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CCAR-F" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- Apply the saved theme before the first paint (same key as KEY_THEME in src/storage.ts) -->
+    <script>
+      try {
+        if (localStorage.getItem("ccarf.theme.v1") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch (error) {
+        /* light theme */
+      }
+    </script>
     <link rel="icon" href="/ccar-f-study/icons/icon.svg" type="image/svg+xml" />
   </head>
   <body>

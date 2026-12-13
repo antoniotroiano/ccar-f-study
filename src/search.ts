@@ -13,7 +13,7 @@ export interface SearchableTopic {
   title: string;
   points: string[];
   traps: { wrong: string; why: string }[];
-  current?: string;
+  current?: string | null;
 }
 
 export type SearchableNotes = Partial<Record<Domain, { topics: SearchableTopic[] }>>;

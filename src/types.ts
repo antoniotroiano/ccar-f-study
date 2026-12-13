@@ -26,7 +26,8 @@ export interface Question {
   optionExplanations: string[]; // one text per option
   explanation?: string;
   source?: SourceEntry;
-  docs: SourceEntry[];
+  docs?: SourceEntry[]; // missing in built-in data, the round builder then uses an empty list
+  objectives?: string[]; // ids from the score-report objectives (docs/exam-objectives.json)
   taskStatement?: string; // for example "1.3"
   scenario?: string; // scenario id
 }
@@ -42,6 +43,8 @@ export interface Catalog {
   questions: Question[];
   progressId?: string; // a catalog made from another one shares that one's progress
   imported?: boolean; // loaded from a JSON import, not built in
+  fixedRound?: boolean; // small catalog: every round uses all questions, no length or domain choice, no exam
+  noExam?: boolean; // the exam simulation needs questions from every domain, so a domain catalog has none
 }
 
 /* A question as shown in a round or exam: options in shuffled order, each with its original index */
@@ -263,4 +266,38 @@ export interface ExamScore {
   mode: ExamMode;
   pace: ExamPace;
   durationSeconds: number;
+}
+
+/* Study notes ("Learn" screen), one object per domain */
+export interface StudyTrap {
+  wrong: string; // a wrong answer that sounds right
+  why: string;
+}
+
+export interface StudyTopic {
+  id: string; // task statement id, for example "1.1"
+  title: string;
+  points: string[];
+  current?: string | null; // where the docs differ from the Exam Guide, null when they do not
+  docs: SourceEntry[];
+  traps: StudyTrap[];
+}
+
+export interface StudyTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
+// The id is stored in ccarf.practice.v1 when ticked: never change it once published
+export interface PracticeExercise {
+  id: string;
+  text: string;
+}
+
+export interface DomainNotes {
+  checked: string; // date the notes were checked against the docs
+  topics: StudyTopic[];
+  guides: StudyTable[];
+  practice: PracticeExercise[];
 }

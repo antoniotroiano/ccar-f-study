@@ -1,0 +1,169 @@
+/* App state and the actions that save to localStorage. Screens read the state with useApp(). */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  type Dispatch,
+  type ReactNode,
+} from "react";
+import { appReducer, createInitialState, type Action, type AppState } from "./app-state";
+import { loadImportedCatalogs } from "./catalog-import";
+import type { TaskStatements } from "./focus";
+import { pauseAndSave } from "./exam-flow";
+import { saveRound, type FlowContext } from "./round-flow";
+import { routeFromHash, type Route } from "./router";
+import { loadSettings, loadTheme, saveSettings, saveTheme } from "./storage";
+import type { Catalog, Settings, Theme } from "./types";
+
+const TOAST_MILLISECONDS = 3500;
+const DARK_THEME_COLOR = "#1b2126";
+const LIGHT_THEME_COLOR = "#ffffff";
+
+interface AppContextValue {
+  state: AppState;
+  dispatch: Dispatch<Action>;
+  taskStatements: TaskStatements;
+  flowContext: FlowContext;
+  navigate: (route: Route, notice?: string | null) => void;
+  updateSettings: (change: Partial<Settings>) => void;
+  toggleTheme: () => void;
+  showToast: (message: string) => void;
+  announce: (text: string) => void;
+  // Saves and closes the round or exam on screen, then shows the start page. The message goes into the page
+  // (or into a toast when asToast is set).
+  pauseRunAndLeave: (asToast?: boolean) => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function useApp(): AppContextValue {
+  const value = useContext(AppContext);
+  if (!value) throw new Error("useApp must be used inside AppProvider");
+  return value;
+}
+
+export function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", theme === "dark" ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
+}
+
+interface AppProviderProps {
+  builtInCatalogs: Catalog[];
+  taskStatements: TaskStatements;
+  children: ReactNode;
+}
+
+export function AppProvider({ builtInCatalogs, taskStatements, children }: AppProviderProps) {
+  const [state, dispatch] = useReducer(appReducer, undefined, () => {
+    const imported = loadImportedCatalogs(builtInCatalogs.map((catalog) => catalog.id));
+    const catalogs = [...builtInCatalogs, ...imported.catalogs];
+    return createInitialState({
+      catalogs,
+      skippedImports: imported.skipped,
+      theme: loadTheme(),
+      settings: loadSettings(),
+      route: routeFromHash(
+        window.location.hash,
+        catalogs.map((catalog) => catalog.id),
+      ),
+    });
+  });
+
+  // Event handlers read the newest state through this ref, so they never act on an old one
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  });
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    applyTheme(state.theme);
+  }, [state.theme]);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  const navigate = useCallback((route: Route, notice?: string | null) => {
+    dispatch({ type: "navigate", route, notice });
+  }, []);
+
+  const announce = useCallback((text: string) => dispatch({ type: "announce", text }), []);
+
+  const showToast = useCallback((message: string) => {
+    dispatch({ type: "toast", message });
+    dispatch({ type: "announce", text: message });
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(
+      () => dispatch({ type: "toast", message: null }),
+      TOAST_MILLISECONDS,
+    );
+  }, []);
+
+  const updateSettings = useCallback((change: Partial<Settings>) => {
+    const next = { ...stateRef.current.settings, ...change };
+    saveSettings(next);
+    dispatch({ type: "setSettings", settings: next });
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    const next: Theme = stateRef.current.theme === "dark" ? "light" : "dark";
+    saveTheme(next);
+    dispatch({ type: "setTheme", theme: next });
+  }, []);
+
+  const pauseRunAndLeave = useCallback(
+    (asToast = false) => {
+      const { round, exam } = stateRef.current;
+      let message: string;
+      if (exam) {
+        message = pauseAndSave(exam, Date.now()).message;
+      } else {
+        const isSaved = round ? saveRound(round) : true;
+        message = isSaved
+          ? "Round paused. Your progress is saved."
+          : "Could not save: this browser blocks local storage.";
+      }
+      dispatch({ type: "navigate", route: { name: "home" }, notice: asToast ? null : message });
+      if (asToast) showToast(message);
+    },
+    [showToast],
+  );
+
+  const flowContext = useMemo<FlowContext>(
+    () => ({ catalogs: state.catalogs, taskStatements, settings: state.settings }),
+    [state.catalogs, taskStatements, state.settings],
+  );
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      state,
+      dispatch,
+      taskStatements,
+      flowContext,
+      navigate,
+      updateSettings,
+      toggleTheme,
+      showToast,
+      announce,
+      pauseRunAndLeave,
+    }),
+    [
+      state,
+      taskStatements,
+      flowContext,
+      navigate,
+      updateSettings,
+      toggleTheme,
+      showToast,
+      announce,
+      pauseRunAndLeave,
+    ],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}

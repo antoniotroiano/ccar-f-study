@@ -221,3 +221,8 @@ export function computeStats(catalog: Catalog, context: StatsContext): CatalogSt
     exams: exams.slice(-CONFIG.ROUNDS_SHOWN).reverse(),
   };
 }
+
+// A diagnostic needs a source catalog with several domains (not a fixed round)
+export function canDiagnose(catalog: Catalog, stats: CatalogStats): boolean {
+  return !catalog.progressId && !catalog.fixedRound && stats.domains.length > 1;
+}
