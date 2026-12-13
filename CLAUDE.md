@@ -1,8 +1,8 @@
 # CCAR-F Study: notes for Claude
 
-Personal static learning app for the Claude Certified Architect – Foundations exam (exam code CCAR-F). Plain HTML, CSS
-and vanilla JavaScript. No build step, no dependencies, no server. It must keep working when `index.html` is opened by
-double-click. Read `README.md` first, then `docs/feature-ideas.md` (local only) for open ideas.
+Personal learning app for the Claude Certified Architect – Foundations exam (exam code CCAR-F). TypeScript (strict),
+React and Vite, hosted on GitHub Pages. Read `README.md` first, then `docs/feature-ideas.md` (local only) for open
+ideas.
 
 ## Rules that matter
 
@@ -12,54 +12,92 @@ double-click. Read `README.md` first, then `docs/feature-ideas.md` (local only) 
   global git identity on this machine is a work identity: never commit with it.
 - **`docs/` is local only and ignored by git.** Never copy its content into published files. Folders: `official/` (Exam
   Guide, cached docs), `personal/` (score report), `planung/` (project plan and build briefs), `reviews/` (review
-  reports and prompts), `releases/` (technical changelogs), `katalog/` (question style guide), plus `feature-ideas.md`
-  (open ideas). All other `.md` files in the project root are published: README, CHANGELOG, CLAUDE.
+  reports and prompts), `releases/` (technical changelogs), `katalog/` (question style guide), `0.3.0/` (plan of the
+  TypeScript migration), plus `feature-ideas.md` and `exam-objectives.json`. All other `.md` files in the project root
+  are published: README, CHANGELOG, CLAUDE.
 - Never put secrets, tokens or personal data in any file.
-- The Exam Guide samples (`data/exam-guide-samples.js`) and the scenario texts come from the Exam Guide. Rights are not
-  cleared for a public repo. Do not add more Exam Guide text without asking.
+- The Exam Guide samples (`src/data/exam-guide-samples.ts`) and the scenario texts come from the Exam Guide. Rights are
+  not cleared for a public repo. Do not add more Exam Guide text without asking.
 - UI text is English only. No German UI.
-- Match the surrounding code: plain functions, `const`/`let`, short comments that say why, no framework, no new
-  dependency.
+- Match the surrounding code: plain functions, `const`/`let`, short comments that say why. A new dependency needs a
+  reason and the user's OK.
+- Mobile safe areas: `viewport-fit=cover` is set in `index.html`, the rules with `env(safe-area-inset-*)` live in
+  `src/styles.css`. A new fixed bar, toast or modal at the top or bottom edge must use them.
+
+## Commands
+
+```
+npm run dev            # dev server, open the address it prints (ends in /ccar-f-study/)
+npm run build          # type check, then production build into dist/
+npm run preview        # serve dist/ locally, needed to test the service worker and offline mode
+npm run lint           # ESLint
+npm run typecheck      # tsc --noEmit
+npm run format         # Prettier (format:check only checks)
+npm test               # Vitest, all unit and screen tests
+npm run check-catalog  # source quotes of the core catalog against docs/official/ (skipped without docs/)
+```
+
+`index.html` no longer works by double-click: the app needs a server (`npm run dev` or `npm run preview`). A task is
+done when `lint`, `typecheck` and `test` are green. The same three run in the deploy workflow.
 
 ## Structure
 
-- `index.html` loads everything with script tags (order matters, globals, no modules). Catalogs register in
-  `window.CATALOGS`.
-- `js/`: `config.js` (all numbers), `quiz.js` (rounds, answers), `learning.js` (boxes, round selection), `exam.js`,
-  `stats.js`, `storage.js` (all localStorage access), `backup.js`, `catalog-import.js` (JSON import and validation),
-  `help.js`, `search.js` (search over study notes and questions), `render.js` (HTML strings), `app.js` (state, click
-  handling).
-- `data/core/` (179 questions, written with another Claude session), `data/core-domains.js` (one catalog per domain,
-  same question objects, shares progress via `progressId`), `data/exam-guide-samples.js`, `data/task-statements.js`,
-  `data/learn.js` and `learn-d2.js` to `learn-d5.js` (study notes, one object per domain).
-- `sw.js` (service worker, cache name `ccarf-<APP_VERSION>`), `manifest.webmanifest`, `icons/`.
-- `tools/`: `check-catalog.js` (needs `docs/official/`), `validate-catalog.js`, `bump-version.js`, `release-notes.js`.
+- `src/` logic as plain modules, each with a `*.test.ts` next to it:
+  - `config.ts` (all numbers), `types.ts` (shapes of everything that is stored), `storage.ts` (all localStorage access),
+    `quiz.ts`, `learning.ts`, `exam.ts`, `stats.ts`, `focus.ts` (round focus), `backup.ts`, `catalog-import.ts`,
+    `search.ts`, `lib/` (dates, validation, format, clipboard, download, service worker helpers).
+  - Flows between logic and screens: `round-flow.ts`, `exam-flow.ts`, `more-flow.ts`, `reported.ts`.
+  - UI: `App.tsx`, `router.ts` (hash routes), `app-state.ts` (reducer), `context.tsx` (`AppProvider`, `useApp()`),
+    `hooks/`, `components/`, `screens/`, `styles.css` (plain CSS, classes).
+  - Data: `data/core/` (179 questions, written with another Claude session), `data/core-domains.ts` (one catalog per
+    domain, same question objects, shares progress via `progressId`), `data/exam-guide-samples.ts`,
+    `data/task-statements.ts`, `data/learn/` and `data/learn.ts` (study notes), `data/catalogs.ts` (list of built-in
+    catalogs), `data/legacy-ids.json` (ids of version 0.2.0, see below).
+  - Test helpers (not part of the app): `test-helpers.ts`, `test-render.tsx`, `test-setup.ts`, `test-stubs/`.
+- `build/pwa.ts`: manifest and Workbox settings for `vite-plugin-pwa`. `vite.config.ts`, `vitest.config.ts`.
+- `public/icons/`: app icons. `tools/`: `bump-version.mjs`, `release-notes.mjs`, `check-catalog.test.ts`.
+- `.github/workflows/deploy.yml` (lint, typecheck, test, build, publish `dist/` to Pages) and `.github/dependabot.yml`
+  (`npm` and `github-actions`, weekly).
 
 ## How the app works (short)
 
 - Boxes 1 to 5 (Leitner). Wrong or "Guessed" answers go to box 1. Guessed counts as not correct in all statistics.
-- A round focus is one string: `all`, a domain (`D1`) or a scenario (`scenario:s3`). Modes: `mixed`, `mistakes`, `weak`.
-- Exam: 60 questions, 120 minutes, end-time based timer, answers are recorded only on submit. The scenario exam picks 4
-  of 6 scenarios.
-- Progress is stored per `dataId(catalog)::questionId`. Never change question ids of published questions: progress would
-  be lost.
+- A round focus is one string: `all`, a domain (`D1`), a scenario (`scenario:s3`) or a task statement (`task:1.3`).
+  Modes: `mixed`, `mistakes`, `weak`, `diagnostic`.
+- Exam: 60 questions, 120 minutes (or no limit, or review mode), end-time based timer, answers are recorded only on
+  submit. The scenario exam picks 4 of 6 scenarios.
+- Routes are hash routes: `#home`, `#catalog/<id>`, `#run`, `#end`, `#search`, `#help`, `#stats`, `#diagnostic`,
+  `#learn[/<taskId>]`. Back from a round or exam asks and pauses it. There is no way forward into a round.
+- `quiz.ts` changes the round object directly. Screens call `roundChanged` afterwards, and changes go through
+  functions in `round-flow.ts` (the ESLint rule `react-hooks/immutability` forbids them in components).
+- Time is a parameter (`now`, default `Date.now()`) in the flow functions, because `react-hooks/purity` forbids
+  `Date.now()` in render.
+
+## Saved data: never break it
+
+- Progress is stored per `dataId(catalog)::questionId`. **Never change question ids, catalog ids or `progressId` of
+  published questions:** progress would be lost. `src/data/legacy-ids.json` and the data tests guard this.
 - localStorage keys all start with `ccarf.` (runs, progress, history, rounds, settings, exams, examresults, imported,
-  theme, backup, flags, practice, diagnostic). A change in their format needs a new key version and a migration or a
-  note in the changelog.
+  theme, backup, flags, practice, diagnostic, device). A change in their format needs a new key version and a migration
+  or a note in the changelog. Backups carry `version: 1`.
+- `src/compat/` holds a fixture written by the real 0.2.0 code and a test that the current app reads it (progress,
+  paused round and exam, backup). Keep it green. Do not replace it with real personal data.
 
 ## Testing
 
-No test framework. Check syntax with `node --check js/*.js`, the catalog with `node tools/check-catalog.js data/core`.
-Logic can be tested with Node `vm` (load the script files into one context with a fake `localStorage`). For the UI use a
-local server (`python3 -m http.server 8765`) and the browser preview. After editing, the browser may show old files:
-reload twice, or clear the service worker and caches.
+- Vitest with jsdom and React Testing Library. Every new or changed logic gets unit tests (positive, negative and edge
+  cases). A new user flow may get a screen test through `renderApp` in `test-render.tsx`. There is no E2E framework.
+- Never weaken or delete a test to make it pass. Look at the UI with `npm run dev` and the browser preview after UI
+  changes. After editing, the browser may show old files: reload twice, or clear the service worker and caches.
 
 ## Release
 
-Version in `js/version.js`, raised with `node tools/bump-version.js minor|patch`. Version `0.x` means early phase. Add a
-`CHANGELOG.md` entry, then the user commits and creates the GitHub release by hand (`node tools/release-notes.js` prints
-the text). Do not raise the version on your own while a release is still unpublished: collect changes in the open
-changelog entry.
-Hosting is GitHub Pages (branch `main`, folder `/ (root)`). All paths are relative, `.nojekyll` stays. A built-in
-catalog is a `.js` file in `data/` that pushes onto `window.CATALOGS`, plus a script tag in `index.html`. The README has
-no development section on purpose: only the author works on this.
+Version lives only in `package.json` (shown in the app through `src/version.ts`, and used as the service worker cache
+name `ccarf-<version>`). Raise it with `node tools/bump-version.mjs minor|patch` (also updates `package-lock.json`).
+Version `0.x` means early phase. Add a `CHANGELOG.md` entry (`## <version> (<date>)`), then the user commits and
+creates the GitHub release by hand (`node tools/release-notes.mjs` prints the text). Do not raise the version on your
+own while a release is still unpublished: collect changes in the open changelog entry.
+
+Hosting is GitHub Pages with the source set to "GitHub Actions": a push to `main` builds and publishes. `base` is
+`/ccar-f-study/` (`build/pwa.ts`, `APP_BASE`). The README has no development section beyond how to start the app, on
+purpose: only the author works on this. A built-in catalog is a module in `src/data/` added to `BUILT_IN_CATALOGS`.

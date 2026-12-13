@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "legacy", "docs", "node_modules"] },
+  { ignores: ["dist", "docs", "node_modules"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -13,4 +13,6 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  // release scripts run in Node, not in the browser
+  { files: ["tools/**/*.mjs"], languageOptions: { globals: globals.node } },
 );

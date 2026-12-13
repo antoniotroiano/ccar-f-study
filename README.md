@@ -16,7 +16,16 @@ An installed app on the iPhone has its own storage, separate from Safari. Use **
 
 ## Run it locally
 
-Clone or download the repository, then double-click `index.html`. That is all: no build step, no server, no installation. Opened from a file, the app works but cannot be installed and has no offline mode (those need the web address above or `localhost`).
+The app is built with Vite, React and TypeScript, so opening `index.html` by double-click no longer works. Install
+[Node.js](https://nodejs.org/), then in the repository folder:
+
+```
+npm install
+npm run dev
+```
+
+and open the address it prints (it ends in `/ccar-f-study/`). `npm run build` followed by `npm run preview` serves the
+production build, including the service worker for the offline mode.
 
 ## What it does
 
@@ -37,7 +46,7 @@ Everything stays in your browser. Nothing is sent to a server. Progress is separ
 ## Content and rights
 
 - The core catalog was drafted by AI. It quotes short passages of the official Exam Guide as sources and is not a copy of real exam questions. A script checks the quotes, the questions are not independently reviewed.
-- `data/exam-guide-samples.js` contains the twelve sample questions printed in the Exam Guide. Their rights belong to Anthropic. To leave them out, delete the file and its script tag in `index.html`.
+- `src/data/exam-guide-samples.ts` contains the twelve sample questions printed in the Exam Guide. Their rights belong to Anthropic. To leave them out, delete the file and remove it from `src/data/catalogs.ts`.
 - The official Exam Guide, cached documentation pages and personal score reports are not part of this repository.
 - Keep your own catalogs free of real, confidential exam content. The exam rules forbid sharing it.
 

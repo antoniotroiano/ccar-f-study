@@ -1,7 +1,7 @@
 {
   "name": "ccar-f-study",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check-catalog": "vitest run tools/check-catalog.test.ts --reporter=verbose"
   },
   "dependencies": {
     "react": "^19.3.1",

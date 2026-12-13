@@ -1,10 +1,41 @@
 # Changelog
 
 Every release gets a version number and a GitHub release. Raise the number with
-`node tools/bump-version.js patch|minor|major`, then add an entry here.
+`node tools/bump-version.mjs patch|minor|major`, then add an entry here.
 While the version starts with `0.`, the app is in its early phase: `minor` for new features, `patch` for fixes and new
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
+
+## 0.3.0 (2026-12-13)
+
+A new technical base: the app is now written in TypeScript with React and built with Vite. No new features. Your saved
+progress, imported catalogs, reports and settings are read as before.
+
+**Changed**
+
+- **Opening the app from a file no longer works.** Use the web address, or `npm run dev` and `npm run preview` when
+  working on it. Installing and offline use work as before.
+- **Reload keeps your place on a catalog page:** the address now holds the screen (`#catalog/<id>`, `#learn/<id>`,
+  `#stats` and so on), so a reload on a catalog opens that catalog instead of the start page. A round or an exam is
+  still resumed from the start page.
+- **Update bar:** the new version is installed in the background and waits until you press Reload. Older caches,
+  also those of version 0.2.0, are deleted when the new version starts.
+- After "Export progress" a short message also appears at the bottom, because the note on the start page can lie out of
+  sight.
+
+**Fixed**
+
+- **Search** now also finds words in the explanations of the single answer options. Before, only the main explanation
+  of a question was searched.
+- **Study note link** after a wrong answer also works for questions of imported catalogs that name a task statement.
+
+**Behind the scenes**
+
+- All logic has unit tests (nearly 600), the screens have tests with React Testing Library, and a test reads data
+  written by version 0.2.0 (rounds, an exam, backup file) to make sure nothing is lost.
+- The site is built and published by a GitHub Actions workflow. Dependabot keeps the packages and the actions up to
+  date.
+- `npm run check-catalog` checks the source quotes of the core catalog against the local Exam Guide and the cached docs.
 
 ## 0.2.0 (2026-11-13)
 
