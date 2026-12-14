@@ -20,10 +20,19 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - **Try a question:** every study note with questions has a question of its own task statement. Answer it, read the
   explanation, press Next question for another one. Nothing is saved: no progress, no boxes, no statistics.
 - **Search** also finds words in the deep dives and Build it exercises.
+- **Review label on every question:** after you answer, a line under the explanation says "Second AI review of
+  <date>: no objections" or "Not independently checked yet". The review is a second AI pass against the cached docs,
+  not a check by a person. Imported catalogs show no label.
+
+**Fixed**
+
+- 11 questions of the core catalog were corrected after the review (wording and explanations; the right answers and
+  your saved progress are unchanged).
 
 **Behind the scenes**
 
 - `npm run check-catalog` also checks that every flashcard names a file of the cached docs.
+- `src/data/question-reviews.ts` holds the review dates, kept apart from the question objects.
 
 ## 0.3.0 (2026-12-13)
 

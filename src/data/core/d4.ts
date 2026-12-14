@@ -394,7 +394,7 @@ export const D4_QUESTIONS: Question[] = [
     objectives: ["O27"],
     scenario: "s6",
     question:
-      'Suppliers email invoices, credit notes and delivery notes to one intake address, without saying which is which. Your pipeline offers Claude one extraction tool per document type. Logs show that in 9% of requests Claude replies in prose, such as "This appears to be a credit note for order 4471", instead of calling any tool, and the pipeline then stops with a parsing error. What is the most reliable fix?',
+      'Suppliers email invoices, credit notes and delivery notes to one intake address, without saying which is which. Your pipeline offers Claude one extraction tool per document type. Logs show that in 9% of requests Claude replies in prose, such as "This appears to be a credit note for order 4471", instead of calling any tool, and the pipeline then stops with a parsing error. The pipeline runs on a model that supports forced tool use. What is the most reliable fix?',
     options: [
       "Add a sentence to the prompt that every response must consist of exactly one tool call and no text, and keep tool selection automatic.",
       "Require a tool call on every request through tool_choice, while leaving the choice among the three extraction tools to Claude.",
@@ -403,7 +403,7 @@ export const D4_QUESTIONS: Question[] = [
     ],
     correct: [1],
     explanation:
-      'With automatic tool choice, the model may answer in text instead of calling a tool, which breaks the pipeline. Forcing one specific tool would guarantee a call but use the wrong schema whenever a document is not an invoice. Setting tool_choice to "any" combines both needs: Claude must call a tool, so the output is always structured, and it still chooses the extraction tool that matches the document. Note: the current API docs state that some newer models (such as Claude Opus 5.5 and Sonnet 5.5) reject tool_choice "any" and "tool" and recommend auto with strict tool use or structured outputs there. The exam follows the guide.',
+      'With automatic tool choice, the model may answer in text instead of calling a tool, which breaks the pipeline. Forcing one specific tool would guarantee a call but use the wrong schema whenever a document is not an invoice. Setting tool_choice to "any" combines both needs: Claude must call a tool, so the output is always structured, and it still chooses the extraction tool that matches the document. Note: the current API docs state that some newer models (such as Claude Opus 5.5 and Sonnet 5.5) reject tool_choice "any" and "tool" and recommend auto with strict tool use or structured outputs there.',
     optionExplanations: [
       "A prompt instruction makes tool calls more likely but cannot guarantee them, so some prose answers remain.",
       "Requiring some tool call guarantees structured output, and the choice of the matching schema stays with the model.",
@@ -757,7 +757,7 @@ export const D4_QUESTIONS: Question[] = [
     objectives: ["O27"],
     scenario: "s6",
     question:
-      'Your intake pipeline sends each scanned delivery note with two tools: extract_delivery_note and lookup_vendor, which should only be used after extraction. With automatic tool choice, about 4% of responses are text such as "This scan is too blurry to read", and the pipeline crashes because it expects a tool call. Unreadable scans must reach a human queue. What is the best fix?',
+      'Your intake pipeline sends each scanned delivery note with two tools: extract_delivery_note and lookup_vendor, which should only be used after extraction. With automatic tool choice, about 4% of responses are text such as "This scan is too blurry to read", and the pipeline crashes because it expects a tool call. Unreadable scans must reach a human queue, and the pipeline runs on a model that supports forced tool use. What is the best fix?',
     options: [
       'Set tool_choice to "any", so that every response contains a tool call, and route unreadable scans based on whichever tool was called.',
       'Force extract_delivery_note through tool_choice, and add a status field such as "ok" or "unreadable" with the content fields nullable.',
@@ -766,7 +766,7 @@ export const D4_QUESTIONS: Question[] = [
     ],
     correct: [1],
     explanation:
-      'With automatic tool choice, the model may answer in text, which breaks a pipeline that expects structured output. Forcing the extraction tool guarantees a tool call, and a status field with nullable content fields gives the model a structured way to report an unreadable scan without inventing values, which the pipeline can route to the human queue. "any" would also force a call, but the model could pick lookup_vendor first. Note: forced tool choice is not supported on every model; check the current docs for yours.',
+      'With automatic tool choice, the model may answer in text, which breaks a pipeline that expects structured output. Forcing the extraction tool guarantees a tool call, and a status field with nullable content fields gives the model a structured way to report an unreadable scan without inventing values, which the pipeline can route to the human queue. "any" would also force a call, but the model could pick lookup_vendor first. Note: the current API docs say some newer models reject forced tool choice; there, use automatic choice with strict tool use or structured outputs.',
     optionExplanations: [
       '"any" forces a tool call but leaves the choice of tool open, so lookup_vendor could come first and unreadable scans have no defined signal.',
       'Forcing the extraction tool guarantees structured output, and the status field turns "unreadable" into data the pipeline can route.',
@@ -997,7 +997,7 @@ export const D4_QUESTIONS: Question[] = [
     objectives: ["O27"],
     scenario: "s1",
     question:
-      'To stop occasional text-only replies in an extraction step, a teammate set tool_choice to "any" for every request of your support chat agent. Since then, customers who write "Thanks, that\'s all!" get an order lookup instead of a goodbye. What is the best fix?',
+      'To stop occasional text-only replies in an extraction step, a teammate set tool_choice to "any" for every request of your support chat agent, which runs on a model that supports forced tool use. Since then, customers who write "Thanks, that\'s all!" get an order lookup instead of a goodbye. What is the best fix?',
     options: [
       "Use automatic tool choice for chat turns, and require a tool only for the extraction request.",
       'Add an end_conversation tool, so that "any" always has a fitting tool to call.',

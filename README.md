@@ -46,7 +46,7 @@ Everything stays in your browser. Nothing is sent to a server. Progress is separ
 
 ## Content and rights
 
-- The core catalog was drafted by AI. It quotes short passages of the official Exam Guide as sources and is not a copy of real exam questions. A script checks the quotes, the questions are not independently reviewed.
+- The core catalog was drafted by AI. It quotes short passages of the official Exam Guide as sources and is not a copy of real exam questions. A script checks the quotes, and a second AI review compared every question with the cached docs. That is not a check by a person, so a question can still contain a mistake; each question shows its review state after you answer.
 - `src/data/exam-guide-samples.ts` contains the twelve sample questions printed in the Exam Guide. Their rights belong to Anthropic. To leave them out, delete the file and remove it from `src/data/catalogs.ts`.
 - The official Exam Guide, cached documentation pages and personal score reports are not part of this repository.
 - Keep your own catalogs free of real, confidential exam content. The exam rules forbid sharing it.

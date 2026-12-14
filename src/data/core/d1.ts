@@ -101,7 +101,7 @@ export const D1_QUESTIONS: Question[] = [
       "The trace shows the four subagents running strictly one after another, although the subtopics are independent. A coordinator can spawn several subagents in parallel by emitting multiple Task tool calls in the same response. The run then takes roughly as long as the slowest subagent, about 90 seconds plus coordination, instead of more than six minutes, while every subtopic is still researched to the same depth. Note: in current Claude Code the Task tool is called Agent; Task still works as an alias.",
     optionExplanations: [
       "Several Task tool calls in one coordinator response spawn the subagents in parallel, so the run takes about as long as the slowest subagent.",
-      "The batch API saves cost but is asynchronous with no latency guarantee (up to 24 hours), and a batch request cannot run client-side tools such as subagent delegation in a multi-turn loop.",
+      "fork_session branches a session's history to explore an alternative approach; each fork carries the full coordinator context and needs a separate merge step, while several Task calls in one response give the coordinator parallel subagents directly.",
       "The batch API saves cost but gives no latency guarantee and does not support multi-turn tool calling within a request.",
       "Shallower searches cut coverage, which the requirement rules out, and the four runs would still happen one after another.",
     ],
@@ -794,9 +794,9 @@ export const D1_QUESTIONS: Question[] = [
     objectives: ["O06"],
     scenario: "s3",
     question:
-      'Your coordinator is configured with allowed_tools=["WebSearch", "Read"] and an agents parameter that defines search, analysis and synthesis subagents, each with a clear description and prompt. In every trace, the coordinator runs all searches itself, reads the documents itself and writes the report on its own; no subagent is ever started. What is the most likely cause?',
+      'Your coordinator runs in the default permission mode with no canUseTool callback, and is configured with allowed_tools=["WebSearch", "Read"] and an agents parameter that defines search, analysis and synthesis subagents, each with a clear description and prompt. In every trace, the coordinator runs all searches itself, reads the documents itself and writes the report on its own; no subagent is ever started. What is the most likely cause?',
     options: [
-      "The tool that starts subagents (Agent, formerly Task) is missing from the coordinator's permitted tools, so delegation never happens.",
+      "The tool that starts subagents (Agent, formerly Task) is missing from the coordinator's allowed tools, so its delegation calls are never approved.",
       "The subagent descriptions are too short, so the coordinator does not recognize when one of them would fit the task better.",
       "The coordinator's system prompt does not tell it to delegate, so it prefers to do the work with the tools it already has.",
       "The subagents have no tools of their own, so the coordinator decides that they could not complete their tasks anyway.",
@@ -805,9 +805,9 @@ export const D1_QUESTIONS: Question[] = [
     explanation:
       "Subagents are started through a dedicated tool, called Task in the guide and Agent in current Claude Code. A coordinator whose allowed tools omit it has no working way to delegate, so it does everything itself with the tools it has, exactly as the traces show. Adding the tool to the coordinator's allowed tools restores delegation; descriptions and prompts only matter once delegation is possible. Note: in the current Agent SDK docs, allowed_tools auto-approves the listed tools, and tools not listed still exist but need approval through the permission mode or a callback.",
     optionExplanations: [
-      "Without the spawning tool among its allowed tools, the coordinator cannot start subagents, which matches the traces.",
+      "Without the spawning tool among its allowed tools, nothing approves the coordinator's delegation calls, so no subagent starts, which matches the traces.",
       "Descriptions influence which subagent is chosen, but here none is ever started, even though they are described clearly.",
-      "A delegation instruction cannot work while the tool that performs delegation is unavailable to the coordinator.",
+      "A delegation instruction cannot work while the tool that performs delegation is never approved for the coordinator.",
       "Subagents without tools inherit the available tools by default, and the coordinator never gets as far as considering them.",
     ],
     source: examGuideSource(

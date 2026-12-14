@@ -212,7 +212,7 @@ export const D5_QUESTIONS: Question[] = [
       'A report on electric vehicle adoption states an 18% market share. A reviewer comments: "Your own sources include the government\'s 14% for 2023; the 18% is from an industry release in mid-2024. Which is it?" In the trace, the search subagent returned each figure as a number with its source URL, and the synthesis subagent used the larger one without comment. How should the pipeline handle figures like these?',
     options: [
       "Have the synthesis subagent always prefer government sources over industry sources whenever two figures in its input conflict.",
-      "Have the synthesis subagent present both figures side by side, each with its source, whenever two figures disagree.",
+      "Have the synthesis subagent present both figures side by side, each with the source URL it received, whenever two figures disagree.",
       "Have the search subagent return the period and publication date with every figure, and let synthesis present the figures in that context.",
       "Drop every statistic for which the sources disagree, so that the report contains only figures that are not in dispute.",
     ],

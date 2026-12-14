@@ -502,11 +502,11 @@ export const D3_QUESTIONS: Question[] = [
     ],
     correct: [2],
     explanation:
-      "The behavior depends on where the session starts, which suggests that different instruction files are active in the two cases. Checking with /memory in both places shows exactly which files are loaded, so the team can see whether a file is missing or a package file conflicts with the root conventions before changing anything. Copying, rewording or a new habit would change the setup without knowing the cause. Note: in the current Claude Code docs, /memory lists and opens memory files, and /context shows exactly which CLAUDE.md and rules files were loaded; the guide uses /memory for this check.",
+      "The behavior depends on where the session starts, which suggests that different instruction files are active in the two cases. Checking with /memory in both places lists the instruction files that apply in each case, so the team can see whether a file is missing or a package file conflicts with the root conventions before changing anything. Copying, rewording or a new habit would change the setup without knowing the cause. Note: in the current Claude Code docs, /memory lists and opens memory files, and /context shows exactly which CLAUDE.md and rules files were loaded; the guide uses /memory for this check.",
     optionExplanations: [
       "Copies spread one person's conventions into files another person maintains, create duplicates that drift apart, and leave the cause unknown.",
       "Stronger wording does not help if the file containing the conventions is not loaded in the first place.",
-      "/memory shows which memory files are loaded in each situation, which is exactly what is needed to find the difference.",
+      "/memory lists the instruction files that apply in each place, which is what is needed to find the difference; /context then confirms which of them actually loaded.",
       "A new habit works around the symptom and fails as soon as someone starts in a package directory again.",
     ],
     source: examGuideSource(
@@ -561,16 +561,16 @@ export const D3_QUESTIONS: Question[] = [
     question:
       'Your team\'s /stale-branches skill should list branches without commits in the last 90 days and write a report to reports/stale-branches.md. Last week, while "cleaning up", it ran a command that deleted three remote branches, one of which was still needed. The skill needs to read git history and write the report file, nothing else; other team workflows do need to delete branches from time to time. Which change fits best?',
     options: [
-      "Give the skill its own tool allowlist so that, while it runs, only read-only git commands and writing the report are available.",
+      "In the skill's frontmatter, pre-approve only read-only git commands and writing the report with allowed-tools, and block commands that change the repository with disallowed-tools.",
       "Add a sentence to the skill's instructions that it must never delete branches or run any command that changes the repository.",
       "Add context: fork to the skill's frontmatter, so that it runs in an isolated sub-agent context separate from the main session.",
       "Add a deny rule for git push --delete to the project's settings, so that this command is blocked in every session for everyone.",
     ],
     correct: [0],
     explanation:
-      "The skill only needs to read history and write one file, so its tool access during execution should be limited to exactly that. Configuring allowed-tools in the skill's frontmatter scopes the restriction to this skill, as the guide describes, without affecting other workflows. An instruction not to delete is probabilistic, a forked context isolates output rather than permissions, and a project-wide deny rule blocks legitimate branch deletions elsewhere while leaving other destructive commands open. Note: the current Claude Code docs describe allowed-tools as pre-approving the listed tools without a permission prompt, not as removing other tools; to actually remove tools while a skill runs, the docs provide a disallowed-tools field. The exam follows the guide.",
+      "The skill only needs to read history and write one file, so its tool access during execution should be limited to exactly that. Frontmatter settings apply only while this skill runs: allowed-tools pre-approves the read-only git commands and the report write, and disallowed-tools removes what could change the repository, so other workflows keep their branch deletions. An instruction not to delete is probabilistic, a forked context isolates output rather than permissions, and a project-wide deny rule blocks legitimate branch deletions elsewhere while leaving other destructive commands open. Note: the guide describes allowed-tools alone as restricting tool access; the current docs say it only pre-approves the listed tools, and disallowed-tools removes tools while a skill is active.",
     optionExplanations: [
-      "Restricting the skill's tools during execution limits it to what it needs, without changing anything for other workflows.",
+      "Tool rules in the skill's frontmatter pre-approve what it needs and block repository changes only while it runs, without changing anything for other workflows.",
       "An instruction makes deletion less likely but does not prevent it, which matters for an irreversible action.",
       "A forked context keeps the skill's output out of the main session; it does not limit what the skill can do.",
       "A global deny rule blocks one command for every workflow, including the ones that need it, and leaves other destructive commands possible.",
@@ -591,6 +591,11 @@ export const D3_QUESTIONS: Question[] = [
         url: "https://code.claude.com/docs/en/skills.md",
         quote:
           "It does not restrict which tools are available: every tool remains callable, and your permission settings still govern tools that are not listed.",
+      },
+      {
+        label: "Claude Code docs: Skills",
+        url: "https://code.claude.com/docs/en/skills.md",
+        quote: "Tools removed from Claude's available pool while this skill is active.",
       },
     ],
   },

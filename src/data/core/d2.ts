@@ -573,7 +573,7 @@ export const D2_QUESTIONS: Question[] = [
     objectives: ["O37"],
     scenario: "s3",
     question:
-      "Each research run must start with get_research_brief, which returns the client's scope and a list of sources the client has excluded; the search tools need both as input. In 5% of runs the coordinator starts searching straight away, and those reports cite excluded sources. The team wants a fix that uses only request settings, without writing hook code. What should you configure?",
+      "Each research run must start with get_research_brief, which returns the client's scope and a list of sources the client has excluded; the search tools need both as input. In 5% of runs the coordinator starts searching straight away, and those reports cite excluded sources. The team wants a fix that uses only request settings, without writing hook code, and the coordinator runs on a model that supports forced tool use. What should you configure?",
     options: [
       "Add a sentence to the coordinator's system prompt that get_research_brief must always be the first tool it calls in a run.",
       'Set tool_choice to "any" on the first request of each run, so that the coordinator must begin with a tool call of some kind.',
@@ -907,7 +907,7 @@ export const D2_QUESTIONS: Question[] = [
     objectives: ["O36"],
     scenario: "s1",
     question:
-      'Your support agent has two tools, search_kb ("Searches knowledge.") and search_tickets ("Searches support data."). search_kb covers product manuals; search_tickets covers past customer tickets. In 25% of conversations the agent searches the wrong one, for example manuals when the customer asks whether others have reported the same problem. Which two changes most directly reduce this misrouting? (Select 2)',
+      'Your support agent has two tools, search_kb ("Searches knowledge.") and search_tickets ("Searches support data."). search_kb covers product manuals; search_tickets covers past customer tickets. In 25% of conversations the agent searches the wrong one, in both directions: manuals when the customer asks whether others have reported the same problem, and past tickets when the customer asks how to configure a feature. Which two changes most directly reduce this misrouting? (Select 2)',
     options: [
       "Add a sentence to the system prompt saying that search_kb should always be tried first for any question.",
       "Rewrite both descriptions to say what each tool searches, what it returns, and when to use it instead of the other.",
@@ -923,7 +923,7 @@ export const D2_QUESTIONS: Question[] = [
       "Specific descriptions with boundaries give the agent the information it selects tools by.",
       "A descriptive name reinforces the boundary between the two tools.",
       "A catch-all tool adds a third overlapping choice instead of clarifying the two.",
-      "Examples help for the questions they cover, but the vague descriptions keep misleading the agent on other questions.",
+      "Examples cover only ticket-history questions; misroutes in the other direction and the vague descriptions remain.",
     ],
     source: examGuideSource(
       "2.1",
@@ -941,17 +941,17 @@ export const D2_QUESTIONS: Question[] = [
       "The payment service did not answer within the 10-second timeout.",
       "The refund was rejected because the order is outside the 30-day return window.",
       "The service account is not permitted to modify orders in this region.",
-      "The payment service returned a conflict because another request is already refunding the same order.",
+      "The payment service rejected the refund because the order has already been refunded in full.",
       "The warehouse API returned a rate-limit error and asked the client to wait two seconds.",
     ],
     correct: [0, 4],
     explanation:
-      "Retrying the same call only helps when the cause is temporary, as with a timeout or a rate limit that clears after a short wait. A policy rejection and a missing permission will fail again in exactly the same way, and repeating a refund that another request is already processing risks paying twice. These should be marked as not retryable; the agent then explains the policy, escalates the access problem or checks the refund's status instead of repeating the call.",
+      "Retrying the same call only helps when the cause is temporary, as with a timeout or a rate limit that clears after a short wait. A policy rejection, a missing permission and an order that is already refunded will fail again in exactly the same way. These should be marked as not retryable; the agent then explains the policy, escalates the access problem or reports the existing refund instead of repeating the call.",
     optionExplanations: [
       "A timeout is transient, so the same call may succeed shortly after.",
       "A policy rejection is a business error that will not change on retry.",
       "A permission error persists until someone changes the access rights.",
-      "Repeating the refund while another one is in progress risks a double refund; the agent should check the refund status instead.",
+      "The order is already fully refunded, so the same call will fail again; the agent should tell the customer about the existing refund instead.",
       "A rate limit clears after the requested wait, so retrying makes sense.",
     ],
     source: examGuideSource(

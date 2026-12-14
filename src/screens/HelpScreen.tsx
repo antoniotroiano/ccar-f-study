@@ -117,8 +117,8 @@ export function HelpScreen() {
         <p className="hint">
           It is an unofficial learning aid and not affiliated with Anthropic. The core catalog was
           drafted by AI from the official Exam Guide. A script checks that each source quote appears
-          in the guide, but the questions were not independently reviewed, so a question can still
-          contain a mistake. Use "Report a problem" on a question you doubt.
+          in the guide, but no person has reviewed the questions, so a question can still contain a
+          mistake. Use "Report a problem" on a question you doubt.
         </p>
         <p className="hint">
           After you answer, a line under the explanation shows the review state of the question.
