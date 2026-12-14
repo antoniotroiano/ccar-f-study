@@ -6,6 +6,38 @@ While the version starts with `0.`, the app is in its early phase: `minor` for n
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
 
+## 0.5.0 (2026-12-14)
+
+**New**
+
+- **Bottom bar on phones:** Home, Notes, Cards, Stats and Search are one tap away at the bottom of the screen (under
+  640 px wide, also in the installed app). It is hidden during a round, an exam and on the result page.
+- **Next and previous topic** at the end of every study note, across domains.
+
+**Changed**
+
+- The start page is calmer on phones: the top bar fits in one line, and the shortcuts that moved to the bottom bar are
+  gone from the page. With a paused round and a paused exam, each has its own buttons and only the exam is the main
+  button. The back link to the start page is called "Home".
+- The catalog page shows **Start round** right after the choice of focus; the switches and focused practice follow.
+  The domain and scenario buttons have their full names as tooltips.
+- After you answer, the explanation repeats the text of the answer (in rounds, in exam review and in "Try a
+  question"), so you do not have to scroll back up. On a wide screen it stays hidden because the answers are beside it.
+- The exam header on phones is shorter: the first answer is higher on the screen.
+- The result page and the rating note say **Wrong** instead of "Again" for a wrong answer.
+- Study notes have a readable line length on wide screens.
+- The statistics table shows a dash for too little data and the name of each domain.
+- The app starts in dark mode when your device is set to dark and you have not chosen a theme yet.
+- Disabled buttons are drawn as an outline instead of a grey area, and the search field has a clearer border.
+
+**Fixed**
+
+- Text in the top bar and on the start page buttons no longer overflows or wraps on narrow phones.
+- Hover colours no longer stay on a tapped button on touch screens.
+- Safe areas: bars, toast and content respect the notch in landscape too, and the toast no longer hides behind the
+  bottom bar.
+- Domain and scenario buttons in the catalog no longer leave single buttons alone on a second line.
+
 ## 0.4.0 (2026-12-13)
 
 **New**

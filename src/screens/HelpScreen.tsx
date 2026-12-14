@@ -196,8 +196,8 @@ export function HelpScreen() {
           on the Diagnostic page.
         </li>
         <li>
-          <strong>Search</strong> (top of every page) finds words in the study notes and in the
-          explanations of the questions.
+          <strong>Search</strong> (top of every page, in the bottom bar on a phone) finds words in
+          the study notes and in the explanations of the questions.
         </li>
       </ul>,
     ],
@@ -335,7 +335,9 @@ export function HelpScreen() {
         <p>
           You can add the app to your home screen so it opens like a normal app, in full screen and
           with its own icon. After the first visit it also opens without a connection. This works
-          when the app is opened from a web address (https), not from a file.
+          when the app is opened from a web address (https), not from a file. On a phone a bar at
+          the bottom takes you to Home, Notes, Cards, Stats and Search; it is hidden during a round
+          and an exam.
         </p>
         <ul>
           <li>

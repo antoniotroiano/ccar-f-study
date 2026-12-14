@@ -22,7 +22,8 @@ ideas.
 - Match the surrounding code: plain functions, `const`/`let`, short comments that say why. A new dependency needs a
   reason and the user's OK.
 - Mobile safe areas: `viewport-fit=cover` is set in `index.html`, the rules with `env(safe-area-inset-*)` live in
-  `src/styles.css`. A new fixed bar, toast or modal at the top or bottom edge must use them.
+  `src/styles.css` (top, bottom, left and right). A new fixed bar, toast or modal at an edge must use them.
+- Hover colours only inside `@media (hover: hover)`, so a tapped element does not stay coloured on touch screens.
 
 ## Commands
 
@@ -48,7 +49,7 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
     `search.ts`, `flashcards.ts` (session deck of the flashcards, nothing stored), `topic-question.ts` (question of a task statement for "Try a question", nothing stored), `lib/` (dates, validation, format, clipboard, download, service worker helpers).
   - Flows between logic and screens: `round-flow.ts`, `exam-flow.ts`, `more-flow.ts`, `reported.ts`.
   - UI: `App.tsx`, `router.ts` (hash routes), `app-state.ts` (reducer), `context.tsx` (`AppProvider`, `useApp()`),
-    `hooks/`, `components/`, `screens/`, `styles.css` (plain CSS, classes).
+    `learn-nav.ts` (previous and next study topic), `hooks/`, `components/` (`TabBar.tsx`: bottom bar on phones), `screens/`, `styles.css` (plain CSS, classes).
   - Data: `data/core/` (179 questions, written with another Claude session), `data/core-domains.ts` (one catalog per
     domain, same question objects, shares progress via `progressId`), `data/question-reviews.ts` (date of the second AI review per question id, shown under the explanation, never a person's check), `data/exam-guide-samples.ts`, `data/flashcards.ts` (fact cards from the docs cache, never from the Exam Guide),
     `data/task-statements.ts`, `data/learn/` and `data/learn.ts` (study notes), `data/learn-extra/` and `data/learn-extra.ts` (deep dive and Build it for all 30 task statements), `data/catalogs.ts` (list of built-in
@@ -66,6 +67,7 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
   Modes: `mixed`, `mistakes`, `weak`, `diagnostic`.
 - Exam: 60 questions, 120 minutes (or no limit, or review mode), end-time based timer, answers are recorded only on
   submit. The scenario exam picks 4 of 6 scenarios.
+- The bottom tab bar (`TabBar.tsx`) shows only under 640 px and is hidden on `run` and `end` (`showsTabBar` in `router.ts`).
 - Routes are hash routes: `#home`, `#catalog/<id>`, `#run`, `#end`, `#search`, `#help`, `#stats`, `#diagnostic`,
   `#learn[/<taskId>]`, `#cards` (flashcards, deck only in the screen state). A study note can have a deep dive and a Build it (`data/learn-extra`), and every note with questions shows "Try a question" (`components/TopicQuestion.tsx`): answers there are never stored. Back from a round or exam asks and pauses it. There is no way forward into a round.
 - `quiz.ts` changes the round object directly. Screens call `roundChanged` afterwards, and changes go through
