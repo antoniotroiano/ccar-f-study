@@ -70,6 +70,17 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - The statistics table shows a dash for too little data and the name of each domain.
 - The app starts in dark mode when your device is set to dark and you have not chosen a theme yet.
 - Disabled buttons are drawn as an outline instead of a grey area, and the search field has a clearer border.
+- **Home redesigned:** a dark header from edge to edge with a soft glow of the five domain colours (the top bar lies on it) and
+  the title "CCAR-F Study" in one large line, and below it a panel with two large figures (questions seen, and how many of the three conditions of the ready indicator are met), one
+  recommended next step and a list of the five domains with the share of their questions seen. The next step is the
+  Diagnostic for a new learner, later a round in your weakest domain (or the domain with the fewest questions seen). The
+  catalog description, including the note that the questions are drafted by AI, runs across the full width at the bottom
+  of the panel. Further catalogs come under "More catalogs", followed by a dashed "Add a catalog" tile that opens the
+  catalog import in Settings.
+- **Domain gradient fixed:** the rim around the main cards (statistics and results) now uses the
+  five domain colours at full strength, 7 px wide, held as plateaus and blended in the oklab colour space so no orange
+  or red appears between the colours, and the title and text always sit on white inside the rim. The glow behind it is
+  larger and uses four domain colours. The dark theme uses its lighter domain tones.
 
 **Fixed**
 

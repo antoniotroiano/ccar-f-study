@@ -40,6 +40,12 @@ typography:
     fontWeight: 300
     lineHeight: 1.1
     letterSpacing: "-0.01em"
+  display-hero:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(2.5rem, 10.5vw, 6rem)"
+    fontWeight: 200
+    lineHeight: 1
+    letterSpacing: "-0.035em"
   display-strong:
     fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "2.25rem"
@@ -78,6 +84,20 @@ typography:
     fontWeight: 700
     lineHeight: 1
     fontFeature: "'tnum' 1"
+  figure-hero:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "3.25rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+    fontFeature: "'tnum' 1"
+  figure-hero-wide:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "4.25rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+    fontFeature: "'tnum' 1"
   figure-denominator:
     fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1rem"
@@ -107,6 +127,7 @@ typography:
 rounded:
   base: "12px"
   inner: "8px"
+  panel: "16px"
   full: "999px"
 spacing:
   xs: "4px"
@@ -139,6 +160,14 @@ components:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.inner}"
     padding: "16px"
+  header-aurora:
+    backgroundColor: "#0F1117"
+    textColor: "#F4F5F7"
+    rounded: "0"
+    padding: "24px 20px 104px"
+  card-rim:
+    rounded: "19px"
+    padding: "7px"
   card-dark:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.on-accent}"
@@ -174,7 +203,9 @@ components:
 
 **Stand (14.12.2026):** In `src/styles.css` umgesetzt: Tokens, Schrift, Home, Lernrunde, Statistik, Lernnotizen,
 Einstellungen, Ergebnisse, Karteikarten, Suche, Hilfe, Prüfung und Katalogseite. Die Tokens in `:root` entsprechen den
-Werten im Kopf dieser Datei. Beim Umbau haben sich die Regeln unter "Entscheidungen beim Umbau" ergeben.
+Werten im Kopf dieser Datei. **Offen (Revision 14.12.2026):** Aurora-Header, Plateau-Verlauf, 7-px-Rand und
+Kennzahl-Panel sind hier festgelegt, aber noch nicht in `src/styles.css` umgesetzt (Plan `docs/0.5.0/plan-home.md`,
+Pakete 2 bis 4). Beim Umbau haben sich die Regeln unter "Entscheidungen beim Umbau" ergeben.
 
 ## Overview
 
@@ -185,10 +216,15 @@ klare Beschriftung, nichts lenkt vom Lernen ab. Farbe kommt nur dort ins Bild, w
 Reiter eines Karteikastens. Jede der fünf Domänen hat ihre feste Reiterfarbe, und Grün und Rot sagen richtig und
 falsch. Sonst ist alles neutral, die Hauptaktion ist schwarz.
 
-Neutral heißt nicht blass. Spannung entsteht durch Typografie, also den Wechsel von dünn und fett in einer Überschrift
-und große Zahlen mit kleinem grauem Nenner, sowie durch gezielt gesetzte Farbverläufe: einen farbigen Rand um weiße
-Karten, einen weichen Farbschein pro Übersichtsseite und eine dunkle Karte als Kontrast. In einer laufenden Runde oder
-Prüfung gibt es nichts davon. Dort zählt nur Lesbarkeit.
+Neutral heißt nicht blass. Spannung entsteht durch Typografie (Wechsel von dünn und fett in einer großen
+Überschrift, große Zahlen mit kleinem grauem Nenner) und durch Farbe, die kräftig auftritt, wo nicht gelesen wird:
+der **Aurora-Header** einer Übersichtsseite (dunkle Karte mit Farbschein aus den Domänenfarben, der eine Farbmoment der
+Seite) und der Verlaufsrand um die Hauptkarte. Gelesen wird immer auf Weiß. In einer laufenden Runde oder Prüfung gibt
+es nichts davon. Dort zählt nur Lesbarkeit.
+
+**Revision (14.12.2026, Critique Home 25/40):** Die erste Fassung war zu blass (Domänenfarben nur zu 26 bis 34 % mit
+Weiß gemischt, 4-px-Rand, kaum sichtbarer Glow). Gewählt wurde Richtung C (`docs/0.5.0/mockups/home-c.html`): dunkler
+Aurora-Header, überlappendes Panel mit Kennzahlen und Domänenliste, zweispaltig am Desktop.
 
 Bewusst abgelehnt: warme Erdtöne als Grundpalette (Terrakotta, Salbei, Sand, Creme), Orange in jeder Rolle,
 Serifenschrift, eine blau- oder violettlastige Grundfläche, Türkis/Petrol. Die App darf nicht wie ein offizielles
@@ -245,8 +281,14 @@ weil Senf als Text auf Weiß nur 3,2:1 hat.
 ### Named Rules
 
 **The Reiter Rule.** Eine Domänenfarbe bedeutet immer nur "gehört zu dieser Domäne", nie gut oder schlecht. Sie
-erscheint als Verlaufsrand, als Tag-Rahmen und -Schrift, als dünner Strich oder Balken. Nie als große gefüllte Fläche
-hinter Text.
+erscheint als Verlaufsrand, als Tag-Rahmen und -Schrift, als Strich oder Balken (Füllung = Anteil). Als große Fläche nur
+im Aurora-Header, und dort nie hinter Fließtext: der Text im Header steht auf dem dunklen Grund, der Farbschein sitzt
+am Rand.
+
+**The Plateau Rule.** Verläufe mit den fünf Domänenfarben sind Plateaus mit kurzen Übergängen, interpoliert in `oklab`
+(`linear-gradient(in oklab 135deg, …)`). Die Farben stehen zu 100 % (hell: die Domänenfarben, dunkel: die hellen
+Dunkel-Töne), nie als Weiß-Mix. Ein langer Übergang Fuchsia → Senf liefe über Orange und Rot und ist verboten, ebenso
+ein graugrüner Mittelton. Winkel 135°, damit der Rand auf Handy und Desktop gleich wirkt.
 
 **The Red-Green Monopoly Rule.** Grün und Rot gehören allein richtig und falsch. Keine andere Farbe im System darf wie
 Grün, Rot oder Orange aussehen, auch nicht im Verlauf.
@@ -271,6 +313,7 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 - **Label** (500, 0,8125 rem): Metadaten, Tags, Chips.
 - **Caption** (600, 0,75 rem): Tab-Beschriftung, kleine Tags, Chip-Namen. **Body-small** (0,9375 rem): Tabellen und
   Quellenzeilen. **Subhead** (600, 1,25 rem): Überschriften in Karten und Kennzahl-Bereichen.
+- **Figure-Hero** (800, 3,25 rem, ab 960 px 4,25 rem) nur für die zwei Kennzahlen im Home-Panel.
 - **Figure** (700, 2,5 rem, Tabellenziffern) mit **Nenner** (400, 1 rem, Nebentext): Kennzahlen als
   "**42** / 179".
 
@@ -278,13 +321,15 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 
 **The Thin Is Big Rule.** Gewicht 300 nur ab 1,5 rem. Fragen, Antworten und Erklärungen nie unter 400.
 
-**The Short Title Rule.** Display-Größe nur für Seitentitel. Task Statements und Fragen sind lang und stehen nie in
+**The Short Title Rule.** Display-Größe nur für Seitentitel. Der Home-Titel im Aurora-Header darf bis 6 rem wachsen,
+steht aber immer in einer Zeile (`white-space: nowrap`, Größe skaliert mit der Breite). Task Statements und Fragen sind lang und stehen nie in
 Display-Größe.
 
 ## Layout
 
-- Eine Spalte, maximal 640 px breit (bestehend `--column`), zentriert. Am Desktop bleibt die Spalte. Höchstens auf
-  Übersichtsseiten zwei Karten nebeneinander.
+- Eine Spalte, maximal 640 px breit (bestehend `--column`), zentriert. Ausnahme Home ab 960 px: Header und Panel bis
+  1120 px, das Panel zweispaltig (Aktion links, Domänenliste rechts). Alle anderen Seiten behalten die Spalte, höchstens
+  auf Übersichtsseiten zwei Karten nebeneinander.
 - Abstandsraster 4 px: 4, 8, 12, 16, 24, 32, 48. Innerhalb einer Karte 12 bis 16 px, zwischen Karten 12 px, zwischen
   Abschnitten 32 bis 48 px. Über einer Überschrift mehr Abstand als darunter.
 - Seitenrand mindestens 16 px, ergänzt um `env(safe-area-inset-left/right)`.
@@ -301,17 +346,20 @@ Im Dark Mode nur über Helligkeitsstufen (Seite → Karte → erhöhte Fläche).
 **Shadow Vocabulary:** Es gibt genau einen Schatten. `0 8px 24px rgba(21, 23, 26, 0.12)` für schwebende Elemente
 (Toast, Modal, Sheet). Karten haben keinen Schatten.
 
-**The One Glow Rule.** Höchstens ein weicher Farbschein pro Übersichtsseite, hinter dem wichtigsten Element
-(Bereitschaft auf Home, Ergebnis einer Runde, Kopf der Statistik). Er ist ein unscharfer radialer Verlauf aus den
-Domänenfarben, mit 15 bis 25 % Deckkraft. Kein Glas und kein `backdrop-filter`.
+**The One Glow Rule.** Höchstens ein Farbschein pro Übersichtsseite, und zwar im Aurora-Header (Home) bzw. hinter dem
+wichtigsten Element (Ergebnis einer Runde, Kopf der Statistik). Er besteht aus mindestens drei unscharfen radialen
+Verläufen in Domänenfarben (Weichzeichner ca. 40 px), im Header mit 85 %, sonst mit 30 bis 50 % Deckkraft, und wird
+von Nachbarn nicht abgeschnitten. Kein Glas und kein `backdrop-filter`.
 
 **The Quiet Run Rule.** In `#run` und während einer Prüfung gibt es keinen Farbschein, keinen Verlaufsrand und keine
 dunkle Karte. Farbe nur über Richtig/Falsch und den Domänen-Tag.
 
 ## Shapes
 
+- Eine größere Rundung nur auf Home: Kennzahl-Panel **16 px**. Der Aurora-Header ist randlos und eckig.
 - Eine Rundung für alles mit Fläche: **12 px** (Karten, Buttons, Antwortoptionen, Eingaben, Sheets).
-- Innenkarte im Verlaufsrand: 8 px (12 px minus 4 px Rand), damit die Ränder parallel laufen.
+- Verlaufsrand: 7 px (6 bis 8 px). Innenkarte 12 px, äußere Rundung = innen + Randbreite (19 px), damit die Ränder
+  parallel laufen.
 - Kleine Elemente unter 32 px Höhe (Tags, Chips, Fortschrittsbalken, Timeline-Knoten, Zählerblasen) sind voll rund. Bei
   dieser Höhe wirken 12 px ohnehin fast rund. Voll rund hält sie optisch einheitlich.
 - Ränder 1 px. Bedienelemente in Steuerlinienfarbe, Karten in Haarlinienfarbe. Der Fokusring ist 3 px in Tinte bzw.
@@ -339,11 +387,19 @@ Ein gefüllter Button pro Bereich, alles andere ist Umriss oder Text.
 
 - **Standardkarte (eine Anatomie für alle Listen):** Icon links, Titel, darunter graue Metadaten, rechts Wert und ">".
   Für Domänen, Task Statements, Kataloge und Lernnotizen.
-- **Verlaufsrand-Karte (Signatur):** äußere Fläche mit linearem Verlauf in der Domänenfarbe, 4 px Rand an Seiten und
-  unten, darin eine weiße Innenkarte (8 px). Oben auf dem Verlauf Label und Kennzahl, in der Innenkarte die Details. Für
-  Domänen-Karten und genau eine Hero-Karte pro Seite.
-- **Dunkle Karte:** Tinte als Fläche, helle Schrift. Höchstens eine pro Seite, z. B. der Wochenbalken in der Statistik
-  oder "Continue" einer pausierten Runde.
+- **Verlaufsrand-Karte (Signatur):** äußere Fläche mit Plateau-Verlauf (siehe Plateau Rule), 7 px Rand rundum, darin
+  eine weiße Innenkarte. Gelesen wird nur in der Innenkarte. Für Domänen-Karten (eine Domänenfarbe) und genau eine
+  Hero-Karte pro Seite (fünf Farben).
+- **Aurora-Header (Home):** dunkle Fläche (#0F1117 in beiden Themes, helle Schrift) von Fensterrand zu Fensterrand,
+  eckig. Die Kopfleiste der App liegt darauf (transparent, helle Schrift, scrollt mit) und der Statusbereich gehört
+  dazu (`env(safe-area-inset-top)`). Darin Farbschein aus den Domänenfarben, Titel in einer Zeile ("CCAR-F" dünn,
+  "Study" fett, 2,5 bis 6 rem), Untertitel und Countdown als große Zahl. Das Panel überlappt den Header. Er zählt als
+  die eine dunkle Karte der Seite.
+- **Kennzahl-Panel (Home):** weißes Panel, Haarlinie, 16 px Rundung, schwebender Schatten. Links "Seen" und "Ready criteria" (wie viele der drei Bedingungen des Ready-Indicators erfüllt sind) als
+  Kennzahl mit grauem Nenner, ein Satz zur schwächsten Domäne und genau eine gefüllte Hauptaktion, alle weiteren Aktionen als unterstrichene Textlinks daneben. Innenabstand 24 px (ab 960 px 44 px), gleich dem Texteinzug des Headers. Rechts (ab 960 px)
+  bzw. darunter die Domänenliste: Code D1 bis D5 in Domänenfarbe, Name, Prozent, 8-px-Balken in der Domänenfarbe.
+- **Dunkle Karte:** Tinte als Fläche, helle Schrift. Höchstens eine pro Seite, z. B. der Aurora-Header auf Home, der
+  Wochenbalken in der Statistik oder "Continue" einer pausierten Runde.
 - **Insight-Karte:** Icon, ein fetter Satz mit der Erkenntnis, darunter ein grauer Satz mit Zahl und Vorschlag. Die
   Zahlen stammen immer aus den eigenen Ergebnissen.
 
@@ -391,8 +447,9 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
   kein Dreieck.
 - **Karte eines Blocks (`.panel`):** weiß, Haarlinie, 12 px, Titel 1,5 rem. Sie fasst einen Block einer Seite
   zusammen (Rundeneinstellung, Prüfungsstart, Domänen, jede Gruppe der Einstellungen).
-- **Hauptkarte einer Seite:** Rand in den fünf Domänenfarben (`--rim-domains`) um eine weiße Innenkarte plus ein Farbschein
-  (`--glow-domains`). Sie gilt für den Hauptkatalog auf Home, die Bereitschaft in der Statistik, solange sie nicht grün
+- **Hauptkarte einer Seite:** Rand in den fünf Domänenfarben (`--rim-domains`, Plateau Rule) um eine weiße Innenkarte plus
+  ein Farbschein (`--glow-domains`). Auf Home übernimmt der Aurora-Header den Farbschein, die Hauptkarte hat dort nur
+  das Panel. Sie gilt für den Hauptkatalog auf Home, die Bereitschaft in der Statistik, solange sie nicht grün
   ist, und das Ergebnis einer Runde oder Prüfung. Die Domänenkarte der Lernnotizen nutzt nur die Farbe ihrer Domäne.
 - **Der Stapel der Karteikarten** (zwei schräge Karten hinter der obersten) ist die einzige Stelle mit schrägen
   Elementen.
@@ -402,7 +459,7 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 
 ### Do:
 
-- **Do** halte jede Fläche im Kern weiß und lass Farbe nur am Rand, im Tag oder im Strich sitzen.
+- **Do** halte jede Lesefläche im Kern weiß und lass Farbe am Rand, im Tag, im Balken oder im Aurora-Header sitzen.
 - **Do** verwende die Domänenfarbe immer zusammen mit dem Text "D1" bis "D5".
 - **Do** setze genau einen gefüllten Button pro Bereich, in Tinte (dark: Hellgrau-Weiß).
 - **Do** zeige Kennzahlen als große Zahl mit kleinem grauem Nenner.
@@ -415,7 +472,8 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **Don't** verwende Orange, Terrakotta, Creme, Sand oder Salbei, weder als Akzent noch als Fläche.
 - **Don't** verwende eine Serifenschrift.
 - **Don't** setze Verläufe, Farbschein oder dunkle Karten hinter Fragen, Antworten oder Erklärungen.
-- **Don't** setze mehr als einen Farbschein oder mehr als eine dunkle Karte pro Seite.
+- **Don't** setze mehr als einen Farbschein oder mehr als eine dunkle Karte pro Seite (der Aurora-Header ist beides).
+- **Don't** mische Domänenfarben mit Weiß für den Verlaufsrand und interpoliere nie Fuchsia → Senf lang (Orange/Rot).
 - **Don't** verwende Grün oder Rot für etwas anderes als richtig/falsch (Ausnahmen siehe oben).
 - **Don't** nutze Glas oder `backdrop-filter`.
 - **Don't** erfinde Elemente, die die App nicht hat: keine Avatare, Social-Funktionen, Teilen, KI-Knöpfe oder

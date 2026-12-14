@@ -1,11 +1,15 @@
 /* Start page: one card per catalog with Practice, or Resume for a paused round */
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { HomeDomains } from "../components/HomeDomains";
 import { Bar } from "../components/parts";
 import { useApp } from "../context";
 import { examRemainingMs } from "../exam";
 import { pausedExamOf } from "../exam-flow";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useExamActions } from "../hooks/use-exam-actions";
+import { useStartRound } from "../hooks/use-start-round";
+import { READY_CRITERIA_TOTAL, nextStep, readyCriteriaMet } from "../home-focus";
+import type { NextStep } from "../home-focus";
 import { examCountdown, formatDuration } from "../lib/format";
 import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
@@ -53,9 +57,46 @@ function ExamCounter({ days }: { days: number }) {
   );
 }
 
+const DIAGNOSTIC_HINT = `Not sure where to begin? ${CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains show which ones to practise first.`;
+
+function labelOf(step: NextStep): string {
+  if (step.kind === "diagnostic") return "Start with a Diagnostic";
+  if (step.kind === "domain") return `Start a ${step.domain} round`;
+  return "Practice";
+}
+
+function hintOf(step: NextStep): string {
+  if (step.kind === "diagnostic") return DIAGNOSTIC_HINT;
+  if (step.kind === "domain") return step.reason;
+  return "Every domain has been seen. Pick a focus on the catalog page.";
+}
+
+// The big numbers of the main panel: questions seen and how many conditions of the ready indicator are met
+function HomeFigures({ stats }: { stats: CatalogStats }) {
+  return (
+    <dl className="home-figures">
+      <div>
+        <dt>Seen</dt>
+        <dd>
+          <span className="home-figure">{stats.coverage.seen}</span>
+          <span className="home-figure-of"> / {stats.coverage.total}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Ready criteria</dt>
+        <dd>
+          <span className="home-figure">{readyCriteriaMet(stats)}</span>
+          <span className="home-figure-of"> / {READY_CRITERIA_TOTAL}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 export function HomeScreen() {
   const { state, taskStatements, dispatch, navigate, confirm } = useApp();
   const examActions = useExamActions();
+  const startRound = useStartRound();
   const { removeCatalog } = useCatalogActions();
   const [version, setVersion] = useState(0); // raised after a paused round is discarded
 
@@ -94,13 +135,20 @@ export function HomeScreen() {
     }),
   );
 
-  function openBackupSettings() {
+  function openSettingsSection(sectionId: string) {
     navigate({ name: "settings" });
     // The screen change scrolls to the top first, so scroll to the section afterwards
     window.setTimeout(
-      () => document.getElementById("settings-data")?.scrollIntoView?.({ block: "start" }),
+      () => document.getElementById(sectionId)?.scrollIntoView?.({ block: "start" }),
       0,
     );
+  }
+
+  function runStep(catalog: Catalog, step: NextStep) {
+    if (step.kind === "diagnostic") navigate({ name: "diagnostic" });
+    else if (step.kind === "domain")
+      void startRound(catalog, step.domain, state.settings.length, "mixed");
+    else navigate({ name: "catalog", catalogId: catalog.id });
   }
 
   function resume(catalog: Catalog) {
@@ -128,59 +176,201 @@ export function HomeScreen() {
   }
 
   return (
-    <section className="screen">
-      <div className="home-head">
-        <div>
-          <h1 className="home-title">
-            CCAR-F <strong>Study</strong>
-          </h1>
-          <p className="home-subtitle">
-            Learn in short rounds. Your progress is saved in this browser.
-          </p>
-          {canStartWithDiagnostic ? (
-            <p className="home-subtitle">
-              Not sure where to begin? {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains
-              show which ones to practise first.
-            </p>
-          ) : null}
-          {days !== null ? (
-            <ExamCounter days={days} />
-          ) : (
-            <button
-              className="link-button"
-              type="button"
-              onClick={() => navigate({ name: "settings" })}
-            >
-              Set exam date
-            </button>
-          )}
-        </div>
-        <div className="home-buttons">
-          {canStartWithDiagnostic ? (
-            <button
-              className="button"
-              type="button"
-              onClick={() => navigate({ name: "diagnostic" })}
-            >
-              Start with a Diagnostic
-            </button>
-          ) : null}
-          {hasDiagnostic && !canStartWithDiagnostic ? (
-            <button
-              className="button secondary"
-              type="button"
-              onClick={() => navigate({ name: "diagnostic" })}
-            >
-              Diagnostic
-            </button>
-          ) : null}
-        </div>
+    <section className="screen home-screen">
+      <div className="home-deck">
+        <h1 className="home-title">
+          CCAR-F <strong>Study</strong>
+        </h1>
+        <p className="home-subtitle">Short rounds, saved in this browser.</p>
+        {days !== null ? (
+          <ExamCounter days={days} />
+        ) : (
+          <button
+            className="home-exam-chip"
+            type="button"
+            onClick={() => navigate({ name: "settings" })}
+          >
+            Set exam date
+          </button>
+        )}
       </div>
 
+      <div className="catalog-list">
+        {entries.length === 0 ? <p>No catalogs found.</p> : null}
+        {entries.map(({ catalog, stats, paused, exam }, index) => {
+          // The first catalog is the main one: its panel carries the figures, the next step and the domains
+          const isMain = index === 0;
+          const startsWithDiagnostic =
+            canStartWithDiagnostic && diagnosable?.catalog.id === catalog.id;
+          const step = nextStep(stats, startsWithDiagnostic);
+          return (
+            <Fragment key={catalog.id}>
+              {index === 1 ? <h2 className="home-more-title">More catalogs</h2> : null}
+              <article className={`catalog${isMain ? " home-panel" : ""}`}>
+                <div className="catalog-main">
+                  <div className="catalog-head">
+                    <h2>
+                      {catalog.title}
+                      {catalog.imported ? (
+                        <>
+                          {" "}
+                          <span className="tag-imported">Imported</span>
+                        </>
+                      ) : null}
+                    </h2>
+                    <p className="catalog-meta">
+                      {catalog.questions.length} questions · {stats.coverage.seen} practiced
+                      {stats.weakDomains.length > 0
+                        ? ` · ${stats.weakDomains.length} weak area(s)`
+                        : ""}
+                    </p>
+                  </div>
+                  {isMain ? <HomeFigures stats={stats} /> : null}
+                  <div className="catalog-body">
+                    {isMain && !paused && !exam ? (
+                      <p className="home-hint">{hintOf(step)}</p>
+                    ) : null}
+                    {paused ? (
+                      <div className="paused-run">
+                        <div className="paused-label">
+                          <span>Paused round</span>
+                          <span>
+                            {countCompleted(paused)} of {paused.questions.length} done
+                          </span>
+                        </div>
+                        <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
+                      </div>
+                    ) : null}
+                    {paused ? (
+                      <div className="button-row">
+                        <button
+                          className={`button${exam ? " secondary" : ""}`}
+                          type="button"
+                          onClick={() => resume(catalog)}
+                        >
+                          Resume
+                        </button>
+                        <button
+                          className="button secondary"
+                          type="button"
+                          onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                        >
+                          New round
+                        </button>
+                        <button
+                          className="button ghost"
+                          type="button"
+                          onClick={() => discard(catalog)}
+                        >
+                          Discard
+                        </button>
+                      </div>
+                    ) : null}
+                    {exam ? <RunningExam exam={exam} now={now} /> : null}
+                    {exam ? (
+                      <div className="button-row">
+                        <button
+                          className="button"
+                          type="button"
+                          onClick={() => examActions.resume(catalog)}
+                        >
+                          Resume exam
+                        </button>
+                        <button
+                          className="button ghost"
+                          type="button"
+                          onClick={async () => {
+                            if (await examActions.discard(catalog)) {
+                              setVersion((value) => value + 1);
+                              navigate({ name: "home" }, "Exam discarded.");
+                            }
+                          }}
+                        >
+                          Discard exam
+                        </button>
+                      </div>
+                    ) : null}
+                    {!paused || catalog.imported ? (
+                      <div className="button-row">
+                        {isMain && !paused && !exam ? (
+                          <button
+                            className="button"
+                            type="button"
+                            onClick={() => runStep(catalog, step)}
+                          >
+                            {labelOf(step)}
+                          </button>
+                        ) : null}
+                        {paused ? null : (
+                          <button
+                            className={`button${isMain && !exam && step.kind !== "practice" ? " ghost" : exam || (isMain && startsWithDiagnostic) ? " secondary" : ""}`}
+                            type="button"
+                            onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                          >
+                            Practice
+                          </button>
+                        )}
+                        {isMain && hasDiagnostic && !startsWithDiagnostic && !paused ? (
+                          <button
+                            className="button secondary"
+                            type="button"
+                            onClick={() => navigate({ name: "diagnostic" })}
+                          >
+                            Diagnostic
+                          </button>
+                        ) : null}
+                        {catalog.imported ? (
+                          <button
+                            className="button ghost"
+                            type="button"
+                            onClick={() => removeImportedCatalog(catalog)}
+                          >
+                            Remove
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {isMain && hasDiagnostic && !startsWithDiagnostic && paused ? (
+                      <div className="button-row">
+                        <button
+                          className="button secondary"
+                          type="button"
+                          onClick={() => navigate({ name: "diagnostic" })}
+                        >
+                          Diagnostic
+                        </button>
+                      </div>
+                    ) : null}
+                    {isMain ? null : <p className="catalog-description">{catalog.description}</p>}
+                  </div>
+                </div>
+                {isMain ? <HomeDomains domains={stats.domains} /> : null}
+                {isMain ? (
+                  <p className="catalog-description home-description">{catalog.description}</p>
+                ) : null}
+              </article>
+            </Fragment>
+          );
+        })}
+        <button
+          className="catalog-add"
+          type="button"
+          onClick={() => openSettingsSection("settings-catalogs")}
+        >
+          <span className="catalog-add-plus" aria-hidden="true">
+            +
+          </span>
+          <span>Add a catalog</span>
+        </button>
+      </div>
       {reminder ? (
         <p className="backup-reminder">
           {reminder}.{" "}
-          <button className="link-button" type="button" onClick={openBackupSettings}>
+          <button
+            className="link-button"
+            type="button"
+            onClick={() => openSettingsSection("settings-data")}
+          >
             Back up now
           </button>
         </p>
@@ -190,110 +380,6 @@ export function HomeScreen() {
           {state.notice}
         </p>
       ) : null}
-      <div className="catalog-list">
-        {entries.length === 0 ? <p>No catalogs found.</p> : null}
-        {entries.map(({ catalog, stats, paused, exam }, index) => (
-          // The first catalog is the main one: it gets the card with the domain colours as its rim
-          <article className={`catalog${index === 0 ? " catalog-hero" : ""}`} key={catalog.id}>
-            <div className="catalog-head">
-              <h2>
-                {catalog.title}
-                {catalog.imported ? (
-                  <>
-                    {" "}
-                    <span className="tag-imported">Imported</span>
-                  </>
-                ) : null}
-              </h2>
-              <p className="catalog-meta">
-                {catalog.questions.length} questions · {stats.coverage.seen} practiced
-                {stats.weakDomains.length > 0 ? ` · ${stats.weakDomains.length} weak area(s)` : ""}
-              </p>
-            </div>
-            <div className="catalog-body">
-              <p className="catalog-description">{catalog.description}</p>
-              {paused ? (
-                <div className="paused-run">
-                  <div className="paused-label">
-                    <span>Paused round</span>
-                    <span>
-                      {countCompleted(paused)} of {paused.questions.length} done
-                    </span>
-                  </div>
-                  <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
-                </div>
-              ) : null}
-              {paused ? (
-                <div className="button-row">
-                  <button
-                    className={`button${exam ? " secondary" : ""}`}
-                    type="button"
-                    onClick={() => resume(catalog)}
-                  >
-                    Resume
-                  </button>
-                  <button
-                    className="button secondary"
-                    type="button"
-                    onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
-                  >
-                    New round
-                  </button>
-                  <button className="button ghost" type="button" onClick={() => discard(catalog)}>
-                    Discard
-                  </button>
-                </div>
-              ) : null}
-              {exam ? <RunningExam exam={exam} now={now} /> : null}
-              {exam ? (
-                <div className="button-row">
-                  <button
-                    className="button"
-                    type="button"
-                    onClick={() => examActions.resume(catalog)}
-                  >
-                    Resume exam
-                  </button>
-                  <button
-                    className="button ghost"
-                    type="button"
-                    onClick={async () => {
-                      if (await examActions.discard(catalog)) {
-                        setVersion((value) => value + 1);
-                        navigate({ name: "home" }, "Exam discarded.");
-                      }
-                    }}
-                  >
-                    Discard exam
-                  </button>
-                </div>
-              ) : null}
-              {!paused || catalog.imported ? (
-                <div className="button-row">
-                  {paused ? null : (
-                    <button
-                      className={`button${exam || canStartWithDiagnostic ? " secondary" : ""}`}
-                      type="button"
-                      onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
-                    >
-                      Practice
-                    </button>
-                  )}
-                  {catalog.imported ? (
-                    <button
-                      className="button ghost"
-                      type="button"
-                      onClick={() => removeImportedCatalog(catalog)}
-                    >
-                      Remove
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </article>
-        ))}
-      </div>
     </section>
   );
 }

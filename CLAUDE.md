@@ -45,11 +45,11 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
 
 - `src/` logic as plain modules, each with a `*.test.ts` next to it:
   - `config.ts` (all numbers), `types.ts` (shapes of everything that is stored), `storage.ts` (all localStorage access),
-    `quiz.ts`, `learning.ts`, `exam.ts`, `stats.ts`, `focus.ts` (round focus), `backup.ts`, `catalog-import.ts`,
+    `quiz.ts`, `learning.ts`, `exam.ts`, `stats.ts`, `focus.ts` (round focus), `home-focus.ts` (next step on Home), `backup.ts`, `catalog-import.ts`,
     `search.ts`, `flashcards.ts` (session deck of the flashcards, nothing stored), `topic-question.ts` (question of a task statement for "Try a question", nothing stored), `lib/` (dates, validation, format, clipboard, download, service worker helpers).
   - Flows between logic and screens: `round-flow.ts`, `exam-flow.ts`, `more-flow.ts`, `reported.ts`.
   - UI: `App.tsx`, `router.ts` (hash routes), `app-state.ts` (reducer), `context.tsx` (`AppProvider`, `useApp()`),
-    `learn-nav.ts` (previous and next study topic), `hooks/`, `nav.ts` (places of the navigation), `components/` (`TabBar.tsx`: bottom bar on phones, `MoreSheet.tsx`: its More sheet, `NavLink.tsx`: guarded link, `ConfirmDialog.tsx`: the question dialog behind `useApp().confirm`, never `window.confirm`), `screens/` (`SettingsScreen.tsx`: the Settings page with its sections in `components/`), `styles.css` (plain CSS, classes).
+    `learn-nav.ts` (previous and next study topic), `hooks/`, `nav.ts` (places of the navigation), `components/` (`TabBar.tsx`: bottom bar on phones, `MoreSheet.tsx`: its More sheet, `NavLink.tsx`: guarded link, `HomeDomains.tsx`: domain list of Home, `ConfirmDialog.tsx`: the question dialog behind `useApp().confirm`, never `window.confirm`), `screens/` (`SettingsScreen.tsx`: the Settings page with its sections in `components/`), `styles.css` (plain CSS, classes).
   - Data: `data/core/` (179 questions, written with another Claude session), `data/core-domains.ts` (one catalog per
     domain, same question objects, shares progress via `progressId`), `data/question-reviews.ts` (date of the second AI review per question id, shown under the explanation, never a person's check), `data/exam-guide-samples.ts`, `data/flashcards.ts` (fact cards from the docs cache, never from the Exam Guide),
     `data/task-statements.ts`, `data/learn/` and `data/learn.ts` (study notes), `data/learn-extra/` and `data/learn-extra.ts` (deep dive and Build it for all 30 task statements), `data/catalogs.ts` (list of built-in

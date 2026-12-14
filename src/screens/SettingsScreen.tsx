@@ -53,7 +53,9 @@ export function SettingsScreen() {
       </div>
 
       <div className="panel">
-        <h2 className="group-title">Catalogs</h2>
+        <h2 className="group-title" id="settings-catalogs">
+          Catalogs
+        </h2>
         <CatalogsSection onReport={reportFrom("catalogs")} />
         {reportOf("catalogs")}
       </div>

@@ -1,5 +1,6 @@
 /* Bar at the top of every screen: the title (leads home) and, from 640 px up, the places and the theme switch.
    On a phone the places live in the tab bar and behind its "More" tab.
+   On Home the bar lies on the dark header (class site-bar-home) and takes its light colours.
    Safe areas: the CSS pads .site-bar with env(safe-area-inset-top) and the sides. */
 import { useApp } from "../context";
 import { mainItems, MORE_ITEMS } from "../nav";
@@ -19,7 +20,7 @@ export function TopBar() {
   ];
 
   return (
-    <header className="site-bar">
+    <header className={`site-bar${currentNav === "home" ? " site-bar-home" : ""}`}>
       <div className="site-bar-inner">
         <NavLink className="site-brand" route={HOME_ROUTE} isCurrent={currentNav === "home"}>
           CCAR-F Study

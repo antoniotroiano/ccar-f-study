@@ -1,0 +1,61 @@
+/* What the start page recommends next. Pure logic over the statistics, nothing is stored. */
+import { DOMAIN_NAMES } from "./config";
+import type { Domain } from "./config";
+import type { CatalogStats, DomainStats } from "./stats";
+
+export type NextStep =
+  | { kind: "diagnostic" }
+  | { kind: "domain"; domain: Domain; name: string; reason: string }
+  | { kind: "practice" };
+
+// Lowest recent rate first; the caller only passes domains that count as weak, so every rate is known
+function weakestDomain(domains: DomainStats[]): DomainStats | null {
+  const rated = domains.filter((item) => item.recent.exact !== null);
+  if (rated.length === 0) return null;
+  return rated.reduce((lowest, item) =>
+    (item.recent.exact ?? 100) < (lowest.recent.exact ?? 100) ? item : lowest,
+  );
+}
+
+// The domain with the smallest share of questions seen, or null when every domain is fully seen
+function leastSeenDomain(domains: DomainStats[]): DomainStats | null {
+  const open = domains.filter((item) => item.coverage.percent < 100);
+  if (open.length === 0) return null;
+  return open.reduce((lowest, item) =>
+    item.coverage.percent < lowest.coverage.percent ? item : lowest,
+  );
+}
+
+// A learner who has not started gets the diagnostic. Later: the weakest domain, else the least seen one.
+export function nextStep(stats: CatalogStats, startsWithDiagnostic: boolean): NextStep {
+  if (startsWithDiagnostic) return { kind: "diagnostic" };
+
+  const weak = weakestDomain(stats.weakDomains);
+  if (weak) {
+    return {
+      kind: "domain",
+      domain: weak.domain,
+      name: DOMAIN_NAMES[weak.domain],
+      reason: `${weak.domain} is your weakest area: ${weak.recent.rate} % correct over your last ${weak.recent.total} answers.`,
+    };
+  }
+
+  const unseen = leastSeenDomain(stats.domains);
+  if (unseen) {
+    return {
+      kind: "domain",
+      domain: unseen.domain,
+      name: DOMAIN_NAMES[unseen.domain],
+      reason: `${unseen.domain} has the fewest questions seen so far: ${unseen.coverage.percent} % of ${unseen.coverage.total}.`,
+    };
+  }
+  return { kind: "practice" };
+}
+
+export const READY_CRITERIA_TOTAL = 3;
+
+// How many of the three conditions of the ready indicator are met (all domains green, enough covered, exams passed)
+export function readyCriteriaMet(stats: CatalogStats): number {
+  const { allGreen, coverageOk, examsOk } = stats.ready;
+  return [allGreen, coverageOk, examsOk].filter(Boolean).length;
+}

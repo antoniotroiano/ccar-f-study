@@ -38,6 +38,7 @@ export interface DomainStats {
   allTime: Tally;
   light: Light;
   isWeak: boolean;
+  coverage: { seen: number; total: number; percent: number }; // questions of the domain answered at least once
 }
 
 export interface StatementStats {
@@ -121,8 +122,14 @@ function computeDomains(
     catalog.questions.some((question) => question.domain === domain),
   ).map((domain) => {
     const recent = tally(lastAnswers(history.filter((entry) => entry.domain === domain)));
+    const questions = catalog.questions.filter((question) => question.domain === domain);
+    const seen = questions.filter((question) => {
+      const entry = progressEntry(progress, catalogKey, question.id);
+      return entry.right + entry.wrong > 0;
+    }).length;
     return {
       domain,
+      coverage: { seen, total: questions.length, percent: percent(seen, questions.length) },
       recent,
       allTime: tallyQuestions(
         catalog.questions.filter((question) => question.domain === domain),
