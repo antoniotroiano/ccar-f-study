@@ -1792,12 +1792,22 @@ p {
   }
 }
 
-/* Reduced motion */
+/* Reduced motion: the device asks for it, or Settings switched it on (data-motion on <html>).
+   The same two rules twice, because a media query cannot be combined with an attribute selector. */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
   }
+}
+html[data-motion="reduce"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Text size "large": 18 px instead of 16 px. Everything is sized in rem, so the whole page scales. */
+html[data-font-size="large"] {
+  font-size: 112.5%;
 }
 .group-title {
   margin: 32px 0 12px;

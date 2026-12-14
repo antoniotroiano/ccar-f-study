@@ -23,6 +23,22 @@ export const CONFIG = {
   ROUNDS_SHOWN: 10, // rounds listed in the statistics
 } as const;
 
+// Share of a round filled with new questions, by the choice in Settings. "balanced" is the default.
+export const NEW_QUESTION_SHARES = {
+  few: 0.25,
+  balanced: CONFIG.NEW_QUESTION_SHARE,
+  many: 0.75,
+} as const;
+export type NewQuestionShare = keyof typeof NEW_QUESTION_SHARES;
+export const NEW_QUESTION_SHARE_CHOICES = Object.keys(NEW_QUESTION_SHARES) as NewQuestionShare[];
+
+export const FONT_SIZES = ["normal", "large"] as const;
+export type FontSize = (typeof FONT_SIZES)[number];
+
+// "device" follows prefers-reduced-motion, "on" reduces motion whatever the device says
+export const MOTION_SETTINGS = ["device", "on"] as const;
+export type MotionSetting = (typeof MOTION_SETTINGS)[number];
+
 export const DOMAINS = ["D1", "D2", "D3", "D4", "D5"] as const;
 export type Domain = (typeof DOMAINS)[number];
 

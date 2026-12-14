@@ -23,6 +23,10 @@ const SETTINGS: Settings = {
   shortcuts: true,
   repeat: {},
   examDate: null,
+  repeatDefault: false,
+  newQuestionShare: "balanced",
+  fontSize: "normal",
+  reduceMotion: "device",
 };
 
 const catalog = makeFullCatalog(4);

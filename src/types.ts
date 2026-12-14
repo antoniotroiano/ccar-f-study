@@ -1,6 +1,6 @@
 /* Shared types. The shapes match what the app stores in localStorage and in backups,
    so changing a field here means changing saved data (needs a new key version or a migration). */
-import type { Domain, ExamMode, Rating } from "./config";
+import type { Domain, ExamMode, FontSize, MotionSetting, NewQuestionShare, Rating } from "./config";
 
 export type RoundMode = "mixed" | "mistakes" | "weak" | "diagnostic";
 
@@ -233,6 +233,10 @@ export interface Settings {
   shortcuts: boolean;
   repeat: Record<string, boolean>; // per catalog id
   examDate: string | null; // "YYYY-MM-DD", local calendar day
+  repeatDefault: boolean; // repeat wrong questions in catalogs without an own choice in `repeat`
+  newQuestionShare: NewQuestionShare;
+  fontSize: FontSize;
+  reduceMotion: MotionSetting;
 }
 
 export interface BackupInfo {
@@ -240,6 +244,8 @@ export interface BackupInfo {
 }
 
 export type Theme = "light" | "dark";
+// "device": nothing is saved and the system setting decides
+export type ThemeSource = "saved" | "device";
 
 /* Backup file (version 1) */
 export interface BackupFile {

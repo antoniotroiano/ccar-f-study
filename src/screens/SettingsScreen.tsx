@@ -1,10 +1,11 @@
 /* Settings: one place for learning defaults, backup, catalogs and app info.
    Safe areas: the page sits inside the padded .screen, the toast sits above the tab bar. */
 import { useState } from "react";
+import { AppearanceSection } from "../components/AppearanceSection";
 import { CatalogsSection } from "../components/CatalogsSection";
 import { DataSection } from "../components/DataSection";
-import { ExamDateField } from "../components/ExamDateField";
 import { ImportReportBox } from "../components/ImportReportBox";
+import { LearningSection } from "../components/LearningSection";
 import { BackLink } from "../components/parts";
 import { useApp } from "../context";
 import type { ImportReport } from "../more-flow";
@@ -32,10 +33,10 @@ export function SettingsScreen() {
       <h1>Settings</h1>
 
       <h2 className="group-title">Learning</h2>
-      <ExamDateField />
+      <LearningSection />
 
       <h2 className="group-title">Appearance and input</h2>
-      <p className="hint">Coming in the next steps.</p>
+      <AppearanceSection />
 
       <h2 className="group-title" id="settings-data">
         Your data

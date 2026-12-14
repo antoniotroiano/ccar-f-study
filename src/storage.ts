@@ -1,6 +1,14 @@
 /* Everything lives in localStorage, per browser and device.
    Broken or missing data never throws: every reader falls back to an empty value. */
-import { CONFIG, DOMAINS, EXAM, EXAM_MODES } from "./config";
+import {
+  CONFIG,
+  DOMAINS,
+  EXAM,
+  EXAM_MODES,
+  FONT_SIZES,
+  MOTION_SETTINGS,
+  NEW_QUESTION_SHARE_CHOICES,
+} from "./config";
 import { isValidDateString } from "./lib/dates";
 import { isImportId, isPlainObject } from "./lib/validation";
 import type {
@@ -396,6 +404,10 @@ export function removeFlag(catalogId: string, questionId: string): void {
 }
 
 /* Settings */
+function isOneOf<T extends string>(allowed: readonly T[], value: unknown): value is T {
+  return allowed.includes(value as T);
+}
+
 export function loadSettings(): Settings {
   const settings = readJson(KEY_SETTINGS, isPlainObject, {});
   const length = settings.length as number;
@@ -408,12 +420,23 @@ export function loadSettings(): Settings {
     shortcuts: settings.shortcuts !== false, // single-key shortcuts (A-F, 1-4) on question screens
     repeat: isPlainObject(settings.repeat) ? (settings.repeat as Record<string, boolean>) : {},
     examDate: isValidDateString(settings.examDate) ? settings.examDate : null,
+    repeatDefault:
+      typeof settings.repeatDefault === "boolean"
+        ? settings.repeatDefault
+        : CONFIG.REPEAT_WRONG_DEFAULT,
+    newQuestionShare: isOneOf(NEW_QUESTION_SHARE_CHOICES, settings.newQuestionShare)
+      ? settings.newQuestionShare
+      : "balanced",
+    fontSize: isOneOf(FONT_SIZES, settings.fontSize) ? settings.fontSize : "normal",
+    reduceMotion: isOneOf(MOTION_SETTINGS, settings.reduceMotion)
+      ? settings.reduceMotion
+      : "device",
   };
 }
 
 export function repeatWrongEnabled(settings: Settings, catalog: Pick<Catalog, "id">): boolean {
   const value = settings.repeat[catalog.id];
-  return typeof value === "boolean" ? value : CONFIG.REPEAT_WRONG_DEFAULT;
+  return typeof value === "boolean" ? value : settings.repeatDefault;
 }
 
 export function saveSettings(settings: Settings): boolean {
@@ -490,17 +513,41 @@ export function saveBackupInfo(info: BackupInfo): boolean {
 
 /* Theme */
 // A saved choice wins; without one the system setting decides (kept in step with index.html)
-export function loadTheme(): Theme {
+export function systemPrefersDark(): boolean {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
+}
+
+// The saved choice, or null when the learner picked "Device" (or nothing was ever saved)
+export function loadSavedTheme(): Theme | null {
   try {
     const saved = localStorage.getItem(KEY_THEME);
     if (saved === "dark" || saved === "light") return saved;
   } catch {
     /* fall through to the system setting */
   }
-  const prefersDark =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return null;
+}
+
+// A saved choice wins, anything else (nothing, a broken value) follows the device
+export function resolveTheme(saved: string | null, prefersDark: boolean): Theme {
+  if (saved === "dark" || saved === "light") return saved;
   return prefersDark ? "dark" : "light";
+}
+
+export function loadTheme(): Theme {
+  return resolveTheme(loadSavedTheme(), systemPrefersDark());
+}
+
+// "Device": forget the choice, the system setting decides again
+export function clearTheme(): void {
+  try {
+    localStorage.removeItem(KEY_THEME);
+  } catch {
+    /* nothing was saved that could be kept */
+  }
 }
 
 export function saveTheme(theme: Theme): void {

@@ -16,13 +16,13 @@ import { formatDuration } from "../lib/format";
 import type { Catalog } from "../types";
 import { Choice } from "./parts";
 
-const MODE_LABELS: Record<ExamMode, string> = {
+export const MODE_LABELS: Record<ExamMode, string> = {
   timed: `${EXAM.MINUTES} minutes`,
   untimed: "No time limit",
   review: "Review each answer",
 };
 
-const MODE_TEXTS: Record<ExamMode, string> = {
+export const MODE_TEXTS: Record<ExamMode, string> = {
   timed: `Like the real exam: ${EXAM.MINUTES} minutes, no feedback until you submit. When time runs out, the exam is submitted automatically. You can pause the exam and the timer stops (the real exam cannot be paused).`,
   untimed:
     "No clock and no feedback until you submit. Good when you want to test your knowledge without time pressure. The result does not count for the ready indicator.",

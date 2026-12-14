@@ -1,6 +1,6 @@
 /* The steps of a learning round, from choosing the questions to the saved result.
    The screens call these and then ask React to draw again. Nothing here touches the DOM. */
-import { CONFIG } from "./config";
+import { CONFIG, NEW_QUESTION_SHARES } from "./config";
 import type { Rating } from "./config";
 import {
   applyCompletion,
@@ -53,6 +53,7 @@ function pickQuestions(
   context: FlowContext,
 ): Question[] {
   const progress = loadProgress();
+  const newShare = NEW_QUESTION_SHARES[context.settings.newQuestionShare];
   switch (mode) {
     case "mistakes":
       return selectMistakeQuestions(
@@ -63,14 +64,24 @@ function pickQuestions(
         context.taskStatements,
       );
     case "weak":
-      return selectWeakQuestions(catalog, length, progress, {
-        allCatalogs: context.catalogs,
-        taskStatements: context.taskStatements,
-      });
+      return selectWeakQuestions(
+        catalog,
+        length,
+        progress,
+        { allCatalogs: context.catalogs, taskStatements: context.taskStatements },
+        newShare,
+      );
     case "diagnostic":
       return selectDiagnosticQuestions(catalog, progress);
     case "mixed":
-      return selectRoundQuestions(catalog, domainFilter, length, progress, context.taskStatements);
+      return selectRoundQuestions(
+        catalog,
+        domainFilter,
+        length,
+        progress,
+        context.taskStatements,
+        newShare,
+      );
   }
 }
 

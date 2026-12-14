@@ -13,6 +13,10 @@ const SETTINGS: Settings = {
   shortcuts: true,
   repeat: {},
   examDate: null,
+  repeatDefault: false,
+  newQuestionShare: "balanced",
+  fontSize: "normal",
+  reduceMotion: "device",
 };
 
 function initial(overrides: Partial<Parameters<typeof createInitialState>[0]> = {}): AppState {
@@ -204,12 +208,13 @@ describe("settings, theme, toast", () => {
   it("stores settings, theme, toast and announcement", () => {
     let state = initial();
     state = appReducer(state, { type: "setSettings", settings: { ...SETTINGS, length: 5 } });
-    state = appReducer(state, { type: "setTheme", theme: "dark" });
+    state = appReducer(state, { type: "setTheme", theme: "dark", source: "saved" });
     state = appReducer(state, { type: "toast", message: "Saved" });
     state = appReducer(state, { type: "announce", text: "Correct." });
     expect(state).toMatchObject({
       settings: { length: 5 },
       theme: "dark",
+      themeSource: "saved",
       toast: "Saved",
       announcement: "Correct.",
     });

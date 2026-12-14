@@ -16,7 +16,11 @@ import {
   loadProgress,
   loadRun,
   loadSettings,
+  clearTheme,
+  KEY_THEME,
+  loadSavedTheme,
   loadTheme,
+  resolveTheme,
   progressKey,
   removeFlag,
   repeatWrongEnabled,
@@ -244,6 +248,44 @@ describe("settings", () => {
       shortcuts: true,
       repeat: {},
       examDate: null,
+      repeatDefault: false,
+      newQuestionShare: "balanced",
+      fontSize: "normal",
+      reduceMotion: "device",
+    });
+  });
+
+  it("fills the fields of an older save with defaults", () => {
+    // as written by 0.4.0: none of the newer fields exist
+    localStorage.setItem(
+      KEY_SETTINGS,
+      JSON.stringify({ length: 15, checkFirst: true, repeat: { core: true } }),
+    );
+    expect(loadSettings()).toMatchObject({
+      length: 15,
+      checkFirst: true,
+      repeatDefault: false,
+      newQuestionShare: "balanced",
+      fontSize: "normal",
+      reduceMotion: "device",
+    });
+  });
+
+  it("replaces invalid values of the newer fields with defaults", () => {
+    localStorage.setItem(
+      KEY_SETTINGS,
+      JSON.stringify({
+        repeatDefault: "yes",
+        newQuestionShare: "all",
+        fontSize: "huge",
+        reduceMotion: "off",
+      }),
+    );
+    expect(loadSettings()).toMatchObject({
+      repeatDefault: false,
+      newQuestionShare: "balanced",
+      fontSize: "normal",
+      reduceMotion: "device",
     });
   });
 
@@ -256,6 +298,10 @@ describe("settings", () => {
       shortcuts: false,
       repeat: { core: true },
       examDate: "2027-01-15",
+      repeatDefault: true,
+      newQuestionShare: "many",
+      fontSize: "large",
+      reduceMotion: "on",
     });
     const settings = loadSettings();
     expect(settings).toMatchObject({
@@ -263,10 +309,24 @@ describe("settings", () => {
       domain: "D2",
       checkFirst: true,
       examMode: "review",
+      repeatDefault: true,
+      newQuestionShare: "many",
+      fontSize: "large",
+      reduceMotion: "on",
     });
     expect(settings.shortcuts).toBe(false);
     expect(repeatWrongEnabled(settings, { id: "core" })).toBe(true);
-    expect(repeatWrongEnabled(settings, { id: "other" })).toBe(false);
+    expect(repeatWrongEnabled(settings, { id: "other" })).toBe(true); // the default applies
+  });
+
+  it("lets an own choice per catalog win over the default, both ways", () => {
+    const base = loadSettings();
+    const on = { ...base, repeatDefault: true, repeat: { core: false } };
+    const off = { ...base, repeatDefault: false, repeat: { core: true } };
+    expect(repeatWrongEnabled(on, { id: "core" })).toBe(false);
+    expect(repeatWrongEnabled(off, { id: "core" })).toBe(true);
+    expect(repeatWrongEnabled(on, { id: "other" })).toBe(true);
+    expect(repeatWrongEnabled(off, { id: "other" })).toBe(false);
   });
 });
 
@@ -346,6 +406,34 @@ describe("theme", () => {
   it("falls back to light without matchMedia", () => {
     window.matchMedia = undefined as unknown as typeof window.matchMedia;
     expect(loadTheme()).toBe("light");
+  });
+
+  it("clearTheme removes the key so the device decides again", () => {
+    setSystemDark(true);
+    saveTheme("light");
+    expect(loadSavedTheme()).toBe("light");
+    clearTheme();
+    expect(localStorage.getItem(KEY_THEME)).toBeNull();
+    expect(loadSavedTheme()).toBeNull();
+    expect(loadTheme()).toBe("dark");
+    clearTheme(); // a second time is harmless
+  });
+});
+
+describe("resolveTheme", () => {
+  it("lets a saved value win over the device", () => {
+    expect(resolveTheme("light", true)).toBe("light");
+    expect(resolveTheme("dark", false)).toBe("dark");
+  });
+
+  it("follows the device without a saved value", () => {
+    expect(resolveTheme(null, true)).toBe("dark");
+    expect(resolveTheme(null, false)).toBe("light");
+  });
+
+  it("treats a broken saved value like none", () => {
+    expect(resolveTheme("blue", true)).toBe("dark");
+    expect(resolveTheme("", false)).toBe("light");
   });
 });
 

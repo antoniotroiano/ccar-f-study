@@ -46,19 +46,20 @@ function boxOf(catalog: Catalog, question: Question, progress: ProgressMap): num
 }
 
 /* Choosing the questions of a round.
-   Priority: low boxes first, random inside a box. About half of the round is new questions
-   when enough exist. If one group is too small, the other fills the gap. */
+   Priority: low boxes first, random inside a box. By default about half of the round is new
+   questions (Settings can change the share) when enough exist. If one group is too small, the other fills the gap. */
 export function selectRoundQuestions(
   catalog: Catalog,
   domainFilter: string,
   length: number,
   progress: ProgressMap,
   taskStatements: TaskStatements,
+  newShare: number = CONFIG.NEW_QUESTION_SHARE,
 ): Question[] {
   const pool = catalog.questions.filter((question) =>
     matchesFilter(question, domainFilter, taskStatements),
   );
-  return pickFromPool(catalog, pool, length, progress);
+  return pickFromPool(catalog, pool, length, progress, newShare);
 }
 
 export function pickFromPool(
@@ -66,6 +67,7 @@ export function pickFromPool(
   pool: Question[],
   length: number,
   progress: ProgressMap,
+  newShare: number = CONFIG.NEW_QUESTION_SHARE,
 ): Question[] {
   const target = Math.min(length, pool.length);
 
@@ -74,7 +76,7 @@ export function pickFromPool(
   );
   const fresh = shuffle(pool.filter((question) => boxOf(catalog, question, progress) < 1));
 
-  let freshCount = Math.min(fresh.length, Math.ceil(target * CONFIG.NEW_QUESTION_SHARE));
+  let freshCount = Math.min(fresh.length, Math.ceil(target * newShare));
   const reviewCount = Math.min(review.length, target - freshCount);
   freshCount = Math.min(fresh.length, target - reviewCount);
 
@@ -118,10 +120,11 @@ export function selectWeakQuestions(
   length: number,
   progress: ProgressMap,
   context: StatsContext,
+  newShare: number = CONFIG.NEW_QUESTION_SHARE,
 ): Question[] {
   const weak = weakDomainsOf(catalog, context);
   const pool = catalog.questions.filter((question) => weak.includes(question.domain));
-  return pickFromPool(catalog, pool, length, progress);
+  return pickFromPool(catalog, pool, length, progress, newShare);
 }
 
 /* Practice my mistakes: the questions that sit in box 1, which means answered wrong or guessed.

@@ -16,7 +16,15 @@ import type { TaskStatements } from "./focus";
 import { pauseAndSave } from "./exam-flow";
 import { saveRound, type FlowContext } from "./round-flow";
 import { routeFromHash, type Route } from "./router";
-import { loadSettings, loadTheme, saveSettings, saveTheme } from "./storage";
+import {
+  clearTheme,
+  loadSavedTheme,
+  loadSettings,
+  resolveTheme,
+  saveSettings,
+  saveTheme,
+  systemPrefersDark,
+} from "./storage";
 import type { Catalog, Settings, Theme } from "./types";
 
 const TOAST_MILLISECONDS = 3500;
@@ -31,6 +39,7 @@ interface AppContextValue {
   navigate: (route: Route, notice?: string | null) => void;
   updateSettings: (change: Partial<Settings>) => void;
   toggleTheme: () => void;
+  chooseTheme: (choice: Theme | "device") => void;
   showToast: (message: string) => void;
   announce: (text: string) => void;
   // Saves and closes the round or exam on screen, then shows the start page. The message goes into the page
@@ -44,6 +53,15 @@ export function useApp(): AppContextValue {
   const value = useContext(AppContext);
   if (!value) throw new Error("useApp must be used inside AppProvider");
   return value;
+}
+
+const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
+
+// Text size and motion are read by the stylesheet from attributes of <html>
+export function applyAppearance(settings: Pick<Settings, "fontSize" | "reduceMotion">): void {
+  const { dataset } = document.documentElement;
+  dataset.fontSize = settings.fontSize;
+  dataset.motion = settings.reduceMotion === "on" ? "reduce" : "device";
 }
 
 export function applyTheme(theme: Theme): void {
@@ -61,12 +79,14 @@ interface AppProviderProps {
 
 export function AppProvider({ builtInCatalogs, taskStatements, children }: AppProviderProps) {
   const [state, dispatch] = useReducer(appReducer, undefined, () => {
+    const savedTheme = loadSavedTheme();
     const imported = loadImportedCatalogs(builtInCatalogs.map((catalog) => catalog.id));
     const catalogs = [...builtInCatalogs, ...imported.catalogs];
     return createInitialState({
       catalogs,
       skippedImports: imported.skipped,
-      theme: loadTheme(),
+      theme: resolveTheme(savedTheme, systemPrefersDark()),
+      themeSource: savedTheme ? "saved" : "device",
       settings: loadSettings(),
       route: routeFromHash(
         window.location.hash,
@@ -85,6 +105,22 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
   useEffect(() => {
     applyTheme(state.theme);
   }, [state.theme]);
+
+  // Without a saved choice the theme follows the device, also while the app is open
+  const { themeSource } = state;
+  useEffect(() => {
+    if (themeSource !== "device" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(DARK_SCHEME_QUERY);
+    const follow = () =>
+      dispatch({ type: "setTheme", theme: resolveTheme(null, query.matches), source: "device" });
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, [themeSource]);
+
+  const { fontSize, reduceMotion } = state.settings;
+  useEffect(() => {
+    applyAppearance({ fontSize, reduceMotion });
+  }, [fontSize, reduceMotion]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
@@ -110,11 +146,24 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
     dispatch({ type: "setSettings", settings: next });
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    const next: Theme = stateRef.current.theme === "dark" ? "light" : "dark";
-    saveTheme(next);
-    dispatch({ type: "setTheme", theme: next });
+  const chooseTheme = useCallback((choice: Theme | "device") => {
+    if (choice === "device") {
+      clearTheme();
+      dispatch({
+        type: "setTheme",
+        theme: resolveTheme(null, systemPrefersDark()),
+        source: "device",
+      });
+      return;
+    }
+    saveTheme(choice);
+    dispatch({ type: "setTheme", theme: choice, source: "saved" });
   }, []);
+
+  // The button in the top bar always saves a choice
+  const toggleTheme = useCallback(() => {
+    chooseTheme(stateRef.current.theme === "dark" ? "light" : "dark");
+  }, [chooseTheme]);
 
   const pauseRunAndLeave = useCallback(
     (asToast = false) => {
@@ -148,6 +197,7 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
       navigate,
       updateSettings,
       toggleTheme,
+      chooseTheme,
       showToast,
       announce,
       pauseRunAndLeave,
@@ -159,6 +209,7 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
       navigate,
       updateSettings,
       toggleTheme,
+      chooseTheme,
       showToast,
       announce,
       pauseRunAndLeave,

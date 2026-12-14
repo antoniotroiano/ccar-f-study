@@ -3,7 +3,16 @@
    The round (and the exam) is a plain object that quiz.ts and exam.ts change in place. After such a change
    the screen calls "roundChanged", which only raises the revision so React draws it again. */
 import { HOME_ROUTE, type Route } from "./router";
-import type { Catalog, Exam, ExamScore, Round, RoundResults, Settings, Theme } from "./types";
+import type {
+  Catalog,
+  Exam,
+  ExamScore,
+  Round,
+  RoundResults,
+  Settings,
+  Theme,
+  ThemeSource,
+} from "./types";
 
 export type RoundView = "question" | "overview";
 
@@ -23,6 +32,7 @@ export interface AppState {
   catalogs: Catalog[]; // built-in and imported
   skippedImports: string[]; // stored imported catalogs that failed the check
   theme: Theme;
+  themeSource: ThemeSource;
   settings: Settings;
   notice: string | null; // message on the start page
   toast: string | null; // short message at the bottom
@@ -50,7 +60,7 @@ export type Action =
   | { type: "startExam"; exam: Exam }
   | { type: "finishExam"; finished: FinishedExam }
   | { type: "setSettings"; settings: Settings }
-  | { type: "setTheme"; theme: Theme }
+  | { type: "setTheme"; theme: Theme; source: ThemeSource }
   | { type: "setCatalogs"; catalogs: Catalog[] }
   | { type: "toast"; message: string | null }
   | { type: "announce"; text: string };
@@ -59,6 +69,7 @@ export function createInitialState(init: {
   catalogs: Catalog[];
   skippedImports: string[];
   theme: Theme;
+  themeSource?: ThemeSource;
   settings: Settings;
   route?: Route;
 }): AppState {
@@ -68,6 +79,7 @@ export function createInitialState(init: {
     catalogs: init.catalogs,
     skippedImports: skipped,
     theme: init.theme,
+    themeSource: init.themeSource ?? "saved",
     settings: init.settings,
     notice:
       skipped.length > 0
@@ -165,7 +177,7 @@ export function appReducer(state: AppState, action: Action): AppState {
     case "setSettings":
       return { ...state, settings: action.settings };
     case "setTheme":
-      return { ...state, theme: action.theme };
+      return { ...state, theme: action.theme, themeSource: action.source };
     case "setCatalogs":
       return { ...state, catalogs: action.catalogs };
     case "toast":

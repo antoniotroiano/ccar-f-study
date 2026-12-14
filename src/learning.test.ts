@@ -82,6 +82,30 @@ describe("pickFromPool", () => {
     expect(newOnes).toHaveLength(5);
   });
 
+  it.each([
+    [0.25, 3],
+    [0.5, 5],
+    [0.75, 8],
+  ])("a share of %s gives %s new questions in a round of 10", (share, expectedNew) => {
+    const seen = Object.fromEntries(catalog.questions.slice(0, 10).map((q) => [q.id, 2]));
+    const picked = pickFromPool(catalog, catalog.questions, 10, progressOf(seen), share);
+    expect(picked).toHaveLength(10);
+    expect(picked.filter((question) => !(question.id in seen))).toHaveLength(expectedNew);
+  });
+
+  it("fills the round with seen questions when too few new ones exist for a high share", () => {
+    const seen = Object.fromEntries(catalog.questions.slice(0, 18).map((q) => [q.id, 2]));
+    const picked = pickFromPool(catalog, catalog.questions, 10, progressOf(seen), 0.75);
+    expect(picked).toHaveLength(10);
+    expect(picked.filter((question) => !(question.id in seen))).toHaveLength(2);
+  });
+
+  it("takes only seen questions when no new ones exist, whatever the share", () => {
+    const seen = Object.fromEntries(catalog.questions.map((q) => [q.id, 2]));
+    const picked = pickFromPool(catalog, catalog.questions, 10, progressOf(seen), 0.75);
+    expect(picked).toHaveLength(10);
+  });
+
   it("lets the other group fill the gap when one is too small", () => {
     const seen = Object.fromEntries(catalog.questions.slice(0, 2).map((q) => [q.id, 2]));
     const picked = pickFromPool(catalog, catalog.questions, 10, progressOf(seen));

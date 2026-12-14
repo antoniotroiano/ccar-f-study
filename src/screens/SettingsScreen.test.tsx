@@ -1,16 +1,25 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildBackup } from "../backup";
 import { catalogTemplateText } from "../catalog-template";
 import { localDateString } from "../lib/dates";
-import { KEY_IMPORTED, loadBackupInfo, loadSettings } from "../storage";
+import { KEY_IMPORTED, KEY_THEME, loadBackupInfo, loadSettings } from "../storage";
 import { clickBackLink, clickButton, renderApp } from "../test-render";
 
 const DAY_MILLISECONDS = 86_400_000;
 
+const originalMatchMedia = window.matchMedia;
+
+afterEach(() => {
+  window.matchMedia = originalMatchMedia;
+});
+
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/");
+  delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.fontSize;
+  delete document.documentElement.dataset.motion;
   vi.restoreAllMocks();
 });
 
@@ -202,5 +211,103 @@ describe("catalog import", () => {
     clickButton("Remove");
     expect(screen.queryByRole("heading", { name: /My questions/ })).not.toBeInTheDocument();
     expect(screen.getByText("Catalog removed.")).toBeInTheDocument();
+  });
+});
+
+describe("learning settings", () => {
+  const switchNamed = (name: string) => screen.getByRole("switch", { name: new RegExp(name) });
+
+  it("shares one stored value with the catalog page", () => {
+    renderSettings();
+    fireEvent.click(switchNamed("Check before answering"));
+    expect(loadSettings().checkFirst).toBe(true);
+    clickBackLink("Home");
+    clickButton("Practice");
+    expect(switchNamed("Check before answering")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("sets the default of repeating wrong questions for catalogs without an own choice", () => {
+    renderSettings();
+    fireEvent.click(switchNamed("Repeat wrong questions"));
+    expect(loadSettings().repeatDefault).toBe(true);
+    clickBackLink("Home");
+    clickButton("Practice");
+    expect(switchNamed("Repeat wrong questions")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("saves the round length, the share of new questions and the exam mode", () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole("button", { name: "15" }));
+    fireEvent.click(screen.getByRole("button", { name: "Many" }));
+    fireEvent.click(screen.getByRole("button", { name: "No time limit" }));
+    expect(loadSettings()).toMatchObject({
+      length: 15,
+      newQuestionShare: "many",
+      examMode: "untimed",
+    });
+  });
+});
+
+describe("appearance settings", () => {
+  const chooseTheme = (name: string) =>
+    fireEvent.click(within(screen.getByRole("group", { name: "Theme" })).getByText(name));
+
+  it("saves Dark and applies it", () => {
+    renderSettings();
+    chooseTheme("Dark");
+    expect(localStorage.getItem(KEY_THEME)).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("removes the saved theme on Device and follows the device", () => {
+    localStorage.setItem(KEY_THEME, "dark");
+    renderSettings();
+    chooseTheme("Device");
+    expect(localStorage.getItem(KEY_THEME)).toBeNull();
+    expect(
+      within(screen.getByRole("group", { name: "Theme" })).getByText("Device"),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("follows a change of the device setting while Device is chosen, not after a saved choice", () => {
+    let handler: () => void = () => undefined;
+    const query = {
+      matches: false,
+      addEventListener: (_type: string, listener: () => void) => (handler = listener),
+      removeEventListener: vi.fn(),
+    };
+    window.matchMedia = vi.fn().mockReturnValue(query) as unknown as typeof window.matchMedia;
+    renderSettings();
+    expect(document.documentElement.dataset.theme).toBe("light");
+    query.matches = true;
+    act(() => handler());
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    chooseTheme("Light"); // a saved choice ends the listening
+    expect(query.removeEventListener).toHaveBeenCalled();
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("saves a choice again when the button in the top bar is used after Device", () => {
+    renderSettings();
+    chooseTheme("Device");
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark mode/ }));
+    expect(localStorage.getItem(KEY_THEME)).toBe("dark");
+  });
+
+  it("sets the text size and the motion setting on the page", () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole("button", { name: "Large" }));
+    expect(document.documentElement.dataset.fontSize).toBe("large");
+    fireEvent.click(screen.getByRole("switch", { name: /Reduce motion/ }));
+    expect(document.documentElement.dataset.motion).toBe("reduce");
+    expect(loadSettings()).toMatchObject({ fontSize: "large", reduceMotion: "on" });
+    fireEvent.click(screen.getByRole("switch", { name: /Reduce motion/ }));
+    expect(document.documentElement.dataset.motion).toBe("device");
+  });
+
+  it("turns the letter and digit shortcuts off and on", () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole("switch", { name: /Letter and digit shortcuts/ }));
+    expect(loadSettings().shortcuts).toBe(false);
   });
 });
