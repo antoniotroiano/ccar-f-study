@@ -148,7 +148,7 @@ export function HelpScreen() {
             the gaps, and try an <strong>exam simulation</strong> before the real one.
           </li>
           <li>
-            Export a <strong>backup</strong> now and then (bottom of the start page).
+            Export a <strong>backup</strong> now and then (in Settings).
           </li>
         </ol>
         <p className="hint">The sections below are folded. Tap a title to open it.</p>
@@ -300,11 +300,37 @@ export function HelpScreen() {
     [
       "Exam date and the Back button",
       <p>
-        Under More on the start page you can enter your exam date. The start page then shows how
-        many days are left. The Back button of your browser (and the swipe gesture on a phone) goes
-        to the previous screen of the app. During a round or an exam it asks before it leaves, and
-        the round or exam is paused so you can resume it.
+        In Settings you can enter your exam date. The start page then shows how many days are left.
+        The Back button of your browser (and the swipe gesture on a phone) goes to the previous
+        screen of the app. During a round or an exam it asks before it leaves, and the round or exam
+        is paused so you can resume it.
       </p>,
+    ],
+    [
+      "Settings",
+      <ul>
+        <li>
+          <strong>Learning:</strong> round length, share of new questions, repeating wrong
+          questions, check before answering, exam mode and exam date.
+        </li>
+        <li>
+          <strong>Appearance and input:</strong> theme, text size, reduced motion and keyboard
+          shortcuts.
+        </li>
+        <li>
+          <strong>Your data:</strong> backup and restore, backup reminder, reported questions and
+          the storage used.
+        </li>
+        <li>
+          <strong>Catalogs:</strong> import your own catalog and remove imported ones.
+        </li>
+        <li>
+          <strong>Danger zone:</strong> reset the progress of a catalog or delete all data.
+        </li>
+        <li>
+          <strong>About:</strong> version and a check for a new version.
+        </li>
+      </ul>,
     ],
     [
       "Your data and backup",
@@ -315,7 +341,7 @@ export function HelpScreen() {
           progress" on a catalog page deletes it for that catalog.
         </p>
         <p>
-          At the bottom of the start page, <strong>Export progress</strong> saves a backup file with
+          In Settings, under Your data, <strong>Export progress</strong> saves a backup file with
           your progress, answer history, rounds, exams, reports and imported catalogs.{" "}
           <strong>Restore from backup</strong> merges such a file into the browser you are using:
           for a question that exists in both, the box of the newer answer is kept and the answers
@@ -337,7 +363,7 @@ export function HelpScreen() {
           with its own icon. After the first visit it also opens without a connection. This works
           when the app is opened from a web address (https), not from a file. On a phone a bar at
           the bottom takes you to Home, Notes, Cards, Stats and Search; it is hidden during a round
-          and an exam.
+          and an exam. Settings is the gear at the top.
         </p>
         <ul>
           <li>
@@ -391,8 +417,8 @@ export function HelpScreen() {
           </li>
           <li>Read the questions it wrote, then save the result as a file ending in .json.</li>
           <li>
-            Press <strong>Import catalog</strong> on the start page and choose the file. The app
-            checks it and names every problem.
+            Press <strong>Import catalog</strong> in Settings and choose the file. The app checks it
+            and names every problem.
           </li>
         </ol>
         <div className="button-row">

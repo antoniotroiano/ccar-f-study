@@ -15,6 +15,7 @@ import {
   saveSettings,
 } from "../storage";
 import { makeHistory } from "../test-helpers";
+import { APP_VERSION } from "../version";
 import { clickBackLink, clickButton, renderApp } from "../test-render";
 
 const DAY_MILLISECONDS = 86_400_000;
@@ -447,5 +448,27 @@ describe("backup reminder", () => {
     expect(loadSettings().backupReminder).toBe(false);
     clickBackLink("Home");
     expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();
+  });
+});
+
+describe("about", () => {
+  it("shows the version and leads to the help page", () => {
+    renderSettings();
+    expect(
+      screen.getByText(new RegExp(`version ${APP_VERSION.replaceAll(".", "\\.")}`)),
+    ).toBeInTheDocument();
+    clickButton("Read the Help page");
+    expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
+  });
+
+  it("no longer shows the version line on the start page", () => {
+    renderApp();
+    expect(screen.queryByText(/CCAR-F Study · version/)).not.toBeInTheDocument();
+  });
+
+  it("says that updates are not checked without a service worker", async () => {
+    renderSettings();
+    clickButton("Check for update");
+    expect(await screen.findByText(/only checked in the installed or published app/)).toBeVisible();
   });
 });

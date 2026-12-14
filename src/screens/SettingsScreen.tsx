@@ -1,6 +1,7 @@
 /* Settings: one place for learning defaults, backup, catalogs and app info.
    Safe areas: the page sits inside the padded .screen, the toast sits above the tab bar. */
 import { useState } from "react";
+import { AboutSection } from "../components/AboutSection";
 import { AppearanceSection } from "../components/AppearanceSection";
 import { CatalogsSection } from "../components/CatalogsSection";
 import { DangerSection } from "../components/DangerSection";
@@ -53,7 +54,7 @@ export function SettingsScreen() {
       <DangerSection />
 
       <h2 className="group-title">About</h2>
-      <p className="hint">Coming in the next steps.</p>
+      <AboutSection />
     </section>
   );
 }

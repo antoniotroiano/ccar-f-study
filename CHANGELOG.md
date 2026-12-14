@@ -13,9 +13,18 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - **Bottom bar on phones:** Home, Notes, Cards, Stats and Search are one tap away at the bottom of the screen (under
   640 px wide, also in the installed app). It is hidden during a round, an exam and on the result page.
 - **Next and previous topic** at the end of every study note, across domains.
+- **Settings page** (gear in the top bar, `#settings`) with learning defaults (round length, share of new questions,
+  repeat wrong questions, check before answering, exam mode, exam date), theme choice (Light, Dark, Device), text size,
+  reduced motion, a storage overview, reset per catalog, delete all data, a list of catalogs and an About section with
+  the version and a check for a new version.
+- **Backup reminder:** the start page offers "Back up now" when the last backup is more than 30 days old (or missing)
+  and at least 20 answers exist. It can be switched off in Settings.
+- Reported questions can be exported from Settings, too.
 
 **Changed**
 
+- Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
+  About.
 - The start page is calmer on phones: the top bar fits in one line, and the shortcuts that moved to the bottom bar are
   gone from the page. With a paused round and a paused exam, each has its own buttons and only the exam is the main
   button. The back link to the start page is called "Home".

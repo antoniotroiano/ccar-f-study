@@ -36,13 +36,13 @@ production build, including the service worker for the offline mode.
 - **Study notes** for all 30 task statements, with exam traps and links to the docs (written by AI, not independently reviewed), a deep dive and a Build it exercise for each of them, a practice question in every topic, and a **search** over notes and explanations.
 - **Flashcards** for plain facts by domain (written by AI, not independently reviewed). Nothing is saved.
 - **Statistics** per domain and task statement, weak areas and a ready indicator.
-- **Your own catalogs** from a JSON file (template and AI prompt on the Help page), **backup** of your progress to a file, light and dark theme, works offline once installed.
+- **Your own catalogs** from a JSON file (template and AI prompt on the Help page), **backup** of your progress to a file, a **Settings** page, light and dark theme, works offline once installed.
 
 The full description is on the Help page inside the app.
 
 ## Your data
 
-Everything stays in your browser. Nothing is sent to a server. Progress is separate on every device and browser, so use **Export progress** (bottom of the start page) and **Restore from backup** to move it or keep a copy. A restore merges and deletes nothing. A new version of the app never deletes your progress. Clearing the browser data, a private window or a different web address starts with empty data.
+Everything stays in your browser. Nothing is sent to a server. Progress is separate on every device and browser, so use **Export progress** (in Settings) and **Restore from backup** to move it or keep a copy. A restore merges and deletes nothing. A new version of the app never deletes your progress. Clearing the browser data, a private window or a different web address starts with empty data.
 
 ## Content and rights
 

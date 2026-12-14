@@ -13,7 +13,6 @@ import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
 import { canDiagnose, computeStats, type CatalogStats } from "../stats";
 import { clearRun, loadBackupInfo, loadHistory } from "../storage";
-import { APP_VERSION } from "../version";
 import type { Catalog, Exam, Round } from "../types";
 
 interface CatalogEntry {
@@ -274,7 +273,6 @@ export function HomeScreen() {
           </article>
         ))}
       </div>
-      <p className="app-version">CCAR-F Study · version {APP_VERSION}</p>
     </section>
   );
 }
