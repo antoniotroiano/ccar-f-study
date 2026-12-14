@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogPromptText } from "../catalog-template";
 import { APP_VERSION } from "../version";
-import { clickButton, renderApp, clickBackLink } from "../test-render";
+import { clickBackLink, clickButton, clickLink, renderApp } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -14,7 +14,7 @@ describe("help page", () => {
   it("opens from the top bar and leads back", () => {
     window.history.replaceState(null, "", "/");
     renderApp();
-    clickButton("Help");
+    clickLink("Help");
     expect(screen.getByRole("heading", { name: "Help" })).toBeInTheDocument();
     clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("help page", () => {
 
   it("explains the flashcards and that nothing is saved", () => {
     renderApp();
-    expect(screen.getByRole("heading", { name: "Flashcards", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cards", level: 2 })).toBeInTheDocument();
     expect(
       screen.getByText(/Nothing is saved: closing the screen starts over/),
     ).toBeInTheDocument();

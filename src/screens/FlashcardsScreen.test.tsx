@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clickButton, renderApp, clickBackLink } from "../test-render";
+import { clickButton, renderApp, clickBackLink, clickSectionLink } from "../test-render";
 
 // Two cards in D1, one in D2, none in D3 to D5
 vi.mock("../data/flashcards", () => ({
@@ -102,22 +102,20 @@ describe("flashcards screen", () => {
 
   it("opens from the start page and leads back without a question", () => {
     window.history.replaceState(null, "", "/");
-    const confirm = vi.spyOn(window, "confirm");
     renderApp();
-    clickButton("Flashcards");
-    expect(screen.getByRole("heading", { name: "Flashcards" })).toBeInTheDocument();
+    clickSectionLink("Cards");
+    expect(screen.getByRole("heading", { name: "Cards" })).toBeInTheDocument();
     clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("leaves a running deck without a question", () => {
-    const confirm = vi.spyOn(window, "confirm");
     renderApp();
     clickButton(/^D1/);
     clickButton("Domains");
     clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
-    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

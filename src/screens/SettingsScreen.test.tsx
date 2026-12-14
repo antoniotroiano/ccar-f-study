@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildBackup } from "../backup";
 import { catalogTemplateText } from "../catalog-template";
@@ -16,7 +16,15 @@ import {
 } from "../storage";
 import { makeHistory, wholeText } from "../test-helpers";
 import { APP_VERSION } from "../version";
-import { clickBackLink, clickButton, renderApp } from "../test-render";
+import {
+  answerQuestion,
+  clickBackLink,
+  clickButton,
+  clickLink,
+  noQuestionDialog,
+  questionDialog,
+  renderApp,
+} from "../test-render";
 
 const DAY_MILLISECONDS = 86_400_000;
 
@@ -40,7 +48,7 @@ const examDateField = () => screen.getByLabelText("Exam date");
 
 function renderSettings() {
   renderApp();
-  clickButton("Settings");
+  clickLink("Settings");
 }
 
 function chooseFile(label: string, name: string, text: string) {
@@ -49,9 +57,9 @@ function chooseFile(label: string, name: string, text: string) {
 }
 
 describe("settings page", () => {
-  it("opens from the gear in the top bar and leads back to the start page", () => {
+  it("opens from the Settings link in the top bar and leads back to the start page", () => {
     renderApp();
-    clickButton("Settings");
+    clickLink("Settings");
     expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#settings");
     clickBackLink("Home");
@@ -70,7 +78,7 @@ describe("settings page", () => {
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
-    expect(screen.getByRole("navigation", { name: /./ })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
   });
 
   it("is reached from the start page link while no exam date is set", () => {
@@ -133,16 +141,17 @@ describe("backup", () => {
 
   it("does not restore when the learner declines", async () => {
     renderSettings();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     chooseFile("Backup file", "ok.json", JSON.stringify(buildBackup(Date.now(), "0.3.0")));
-    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    await screen.findByRole("alertdialog");
+    await answerQuestion(false);
     expect(screen.queryByText("Backup restored")).not.toBeInTheDocument();
   });
 
   it("restores a backup after the learner agrees", async () => {
     renderSettings();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     chooseFile("Backup file", "ok.json", JSON.stringify(buildBackup(Date.now(), "0.3.0")));
+    await screen.findByRole("alertdialog");
+    await answerQuestion(true);
     expect(await screen.findByText("Backup restored")).toBeInTheDocument();
   });
 });
@@ -189,19 +198,17 @@ describe("catalog import", () => {
   it("asks before it replaces a catalog and keeps the old one when declined", async () => {
     importTemplate();
     await screen.findByText(/Imported "My questions"/);
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     chooseFile("Catalog file", "again.json", catalogTemplateText());
-    await waitFor(() =>
-      expect(confirm).toHaveBeenCalledWith(expect.stringContaining("my-catalog")),
-    );
+    expect(await screen.findByRole("alertdialog")).toHaveTextContent("my-catalog");
+    await answerQuestion(false);
     expect(screen.getAllByText("Imported", { selector: ".tag-imported" })).toHaveLength(1);
   });
 
   it("removes an imported catalog from the list after the learner agrees", async () => {
     importTemplate();
     await screen.findByText(/Imported "My questions"/);
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Remove My questions");
+    await answerQuestion(true);
     expect(screen.queryByText("Imported", { selector: ".tag-imported" })).not.toBeInTheDocument();
     expect(screen.getAllByText("Catalog removed.").length).toBeGreaterThan(0);
     expect(JSON.parse(localStorage.getItem(KEY_IMPORTED)!)).toEqual({});
@@ -210,8 +217,8 @@ describe("catalog import", () => {
   it("keeps the catalog when the learner declines to remove it", async () => {
     importTemplate();
     await screen.findByText(/Imported "My questions"/);
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     clickButton("Remove My questions");
+    await answerQuestion(false);
     expect(screen.getByText("Imported", { selector: ".tag-imported" })).toBeInTheDocument();
   });
 
@@ -219,8 +226,8 @@ describe("catalog import", () => {
     importTemplate();
     await screen.findByText(/Imported "My questions"/);
     clickBackLink("Home");
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Remove");
+    await answerQuestion(true);
     expect(screen.queryByRole("heading", { name: /My questions/ })).not.toBeInTheDocument();
     expect(screen.getByText("Catalog removed.")).toBeInTheDocument();
   });
@@ -352,68 +359,68 @@ describe("storage overview and reported questions", () => {
     expect(screen.getByText(/1 reported question\./)).toBeInTheDocument();
     clickButton("Export reported questions");
     expect(createObjectURL).toHaveBeenCalledTimes(1);
-    clickButton("Review in Statistics");
+    clickButton("Review in Stats");
     expect(window.location.hash).toBe("#stats");
   });
 });
 
 describe("danger zone", () => {
-  it("resets one catalog after the learner agrees and stays on the page", () => {
+  it("resets one catalog after the learner agrees and stays on the page", async () => {
     storeAnswers(3);
     renderSettings();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Reset progress for Test catalog");
+    await answerQuestion(true);
     expect(loadHistory()).toHaveLength(0);
     expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
   });
 
-  it("keeps the progress when the learner declines the reset", () => {
+  it("keeps the progress when the learner declines the reset", async () => {
     storeAnswers(3);
     renderSettings();
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     clickButton("Reset progress for Test catalog");
+    await answerQuestion(false);
     expect(loadHistory()).toHaveLength(3);
   });
 
-  it("changes nothing when the first question of Delete all data is declined", () => {
+  it("changes nothing when the first question of Delete all data is declined", async () => {
     storeAnswers(3);
     renderSettings();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     clickButton("Delete all data");
-    expect(confirm).toHaveBeenCalledTimes(1);
+    await answerQuestion(false);
+    expect(noQuestionDialog()).not.toBeInTheDocument();
     expect(loadHistory()).toHaveLength(3);
   });
 
-  it("asks a second time without a backup and keeps the data when that is declined", () => {
+  it("asks a second time without a backup and keeps the data when that is declined", async () => {
     storeAnswers(3);
     renderSettings();
-    const confirm = vi
-      .spyOn(window, "confirm")
-      .mockReturnValueOnce(true)
-      .mockReturnValueOnce(false);
     clickButton("Delete all data");
-    expect(confirm).toHaveBeenCalledTimes(2);
+    await answerQuestion(true);
+    expect(questionDialog()).toHaveTextContent("You have not exported a backup yet");
+    await answerQuestion(false);
     expect(loadHistory()).toHaveLength(3);
   });
 
-  it("deletes everything after both confirmations and returns to the start page", () => {
+  it("deletes everything after both confirmations and returns to the start page", async () => {
     storeAnswers(3);
     saveSettings({ ...loadSettings(), length: 20 });
     renderSettings();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Delete all data");
+    await answerQuestion(true);
+    await answerQuestion(true);
     expect(loadHistory()).toHaveLength(0);
     expect(loadSettings().length).toBe(10);
     expect(screen.getByRole("heading", { level: 1, name: "CCAR-F Study" })).toBeInTheDocument();
     expect(screen.getAllByText("All data deleted.").length).toBeGreaterThan(0);
   });
 
-  it("asks only once when a backup exists", () => {
+  it("asks only once when a backup exists", async () => {
     saveBackupInfo({ lastExportAt: new Date().toISOString() });
     renderSettings();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Delete all data");
-    expect(confirm).toHaveBeenCalledTimes(1);
+    await answerQuestion(true);
+    expect(noQuestionDialog()).not.toBeInTheDocument();
+    expect(screen.getAllByText("All data deleted.").length).toBeGreaterThan(0);
   });
 });
 

@@ -18,7 +18,7 @@ interface CatalogsSectionProps {
 }
 
 export function CatalogsSection({ onReport }: CatalogsSectionProps) {
-  const { state, dispatch, showToast } = useApp();
+  const { state, dispatch, showToast, confirm } = useApp();
   const { removeCatalog } = useCatalogActions();
   const catalogInput = useRef<HTMLInputElement>(null);
 
@@ -39,23 +39,28 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
       onReport(unreadableFileReport(file.name));
       return;
     }
-    importCatalogText(file.name, text);
+    await importCatalogText(file.name, text);
   }
 
-  function importCatalogText(fileName: string, text: string) {
+  async function importCatalogText(fileName: string, text: string) {
     const check = checkCatalogText(fileName, text, state.catalogs);
     if ("report" in check) {
       onReport(check.report);
       return;
     }
-    if (check.isReplacing && !window.confirm(replaceCatalogQuestion(check.catalog.id))) return;
+    if (check.isReplacing) {
+      const isConfirmed = await confirm(replaceCatalogQuestion(check.catalog.id), {
+        confirmLabel: "Replace",
+      });
+      if (!isConfirmed) return;
+    }
     const result = importCatalog(fileName, check, state.catalogs);
     dispatch({ type: "setCatalogs", catalogs: result.catalogs });
     onReport(result.report);
   }
 
-  function remove(catalog: Catalog) {
-    if (!removeCatalog(catalog)) return;
+  async function remove(catalog: Catalog) {
+    if (!(await removeCatalog(catalog))) return;
     onReport(null);
     showToast("Catalog removed.");
   }

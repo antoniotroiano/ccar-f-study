@@ -222,6 +222,11 @@ export function computeStats(catalog: Catalog, context: StatsContext): CatalogSt
   };
 }
 
+// Nothing answered, no round and no exam yet: the learner has not started
+export function isNewLearner(stats: CatalogStats): boolean {
+  return stats.coverage.seen === 0 && stats.rounds.length === 0 && stats.exams.length === 0;
+}
+
 // A diagnostic needs a source catalog with several domains (not a fixed round)
 export function canDiagnose(catalog: Catalog, stats: CatalogStats): boolean {
   return !catalog.progressId && !catalog.fixedRound && stats.domains.length > 1;

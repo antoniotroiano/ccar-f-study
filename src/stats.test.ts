@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { allCatalogIds, canDiagnose, computeStats, domainLight, tallyCounts } from "./stats";
+import {
+  allCatalogIds,
+  canDiagnose,
+  computeStats,
+  domainLight,
+  isNewLearner,
+  tallyCounts,
+} from "./stats";
 import type { StatsContext } from "./stats";
 import { saveExamResults, saveHistory, saveProgress, saveRounds } from "./storage";
 import {
@@ -297,5 +304,26 @@ describe("canDiagnose", () => {
   it("is not possible with a single domain", () => {
     const catalog = makeCatalog([makeQuestion("q1"), makeQuestion("q2")]);
     expect(canDiagnose(catalog, computeStats(catalog, context(catalog)))).toBe(false);
+  });
+});
+
+describe("isNewLearner", () => {
+  it("is true before anything was answered", () => {
+    const catalog = makeFullCatalog(4);
+    expect(isNewLearner(computeStats(catalog, context(catalog)))).toBe(true);
+  });
+
+  it("is false after an answer", () => {
+    const catalog = makeFullCatalog(4);
+    saveProgress({
+      "test::d1-0": {
+        box: 2,
+        right: 1,
+        wrong: 0,
+        last: 5,
+        byDevice: { legacy: { right: 1, wrong: 0 } },
+      },
+    });
+    expect(isNewLearner(computeStats(catalog, context(catalog)))).toBe(false);
   });
 });

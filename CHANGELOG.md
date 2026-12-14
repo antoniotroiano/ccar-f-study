@@ -10,10 +10,16 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 
 **New**
 
-- **Bottom bar on phones:** Home, Notes, Cards, Stats and Search are one tap away at the bottom of the screen (under
-  640 px wide, also in the installed app). It is hidden during a round, an exam and on the result page.
+- **Bottom bar on phones:** Home, Practice, Notes, Stats and More are one tap away at the bottom of the screen (under
+  640 px wide, also in the installed app). Practice opens the page of the main catalog with the round, the exam and
+  the new Diagnostic button. More opens a sheet with Cards, Search, Help, Settings and the theme switch. The current
+  tab is marked by an edge on top of the bar, not by colour alone. The bar is hidden during a round, an exam and on
+  the result page.
+- **Navigation from 640 px up:** the top bar links to Practice, Notes, Stats, Cards, Search, Help and Settings, the current page is
+  underlined. Places are real links now (new tab, long press). Press `/` to open Search (switches off with the letter
+  and digit shortcuts), and a "Skip to content" link is the first stop of the keyboard.
 - **Next and previous topic** at the end of every study note, across domains.
-- **Settings page** (gear in the top bar, `#settings`) with learning defaults (round length, share of new questions,
+- **Settings page** (in More on phones, in the top bar from 640 px up, `#settings`) with learning defaults (round length, share of new questions,
   repeat wrong questions, check before answering, exam mode, exam date), theme choice (Light, Dark, Device), text size,
   reduced motion, a storage overview, reset per catalog, delete all data, a list of catalogs and an About section with
   the version and a check for a new version.
@@ -25,6 +31,11 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 
 - Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
   About.
+- Questions before something is lost (leaving a round or exam, discarding, replacing, removing, resetting, deleting,
+  restoring a backup, submitting an exam) now come as a dialog of the app instead of the browser's own pop-up. The safe
+  answer is first and has the focus, Escape cancels, and the dialog respects the notch and the home indicator.
+- A learner who has not answered anything yet sees "Start with a Diagnostic" as the main button on the start page, with
+  a line that says what it does. Afterwards it is a quiet extra button, as before.
 - The start page is calmer on phones: the top bar fits in one line, and the shortcuts that moved to the bottom bar are
   gone from the page. With a paused round and a paused exam, each has its own buttons and only the exam is the main
   button. The back link to the start page is called "Home".

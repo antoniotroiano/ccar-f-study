@@ -2,7 +2,16 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { pauseAndSave, saveExamState, startNewExam } from "../exam-flow";
 import { loadExamResults, loadHistory } from "../storage";
-import { EXAM_CATALOG, clickButton, correctOption, renderApp, wrongOption } from "../test-render";
+import {
+  EXAM_CATALOG,
+  clickButton,
+  clickLink,
+  correctOption,
+  renderApp,
+  wrongOption,
+  answerQuestion,
+  questionDialog,
+} from "../test-render";
 
 const MINUTE = 60_000;
 
@@ -137,26 +146,30 @@ describe("taking an exam", () => {
 });
 
 describe("submitting", () => {
-  function submitAfterOneAnswer(isCorrect: boolean) {
+  function askToSubmitAfterOneAnswer(isCorrect: boolean) {
     startExam();
     fireEvent.click(isCorrect ? correctOption() : wrongOption());
     clickButton("Overview");
     clickButton("Submit exam");
   }
 
-  it("asks before submitting and names the unanswered questions", () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    submitAfterOneAnswer(true);
-    expect(confirm).toHaveBeenCalledWith(
+  async function submitAfterOneAnswer(isCorrect: boolean) {
+    askToSubmitAfterOneAnswer(isCorrect);
+    await answerQuestion(true);
+  }
+
+  it("asks before submitting and names the unanswered questions", async () => {
+    askToSubmitAfterOneAnswer(true);
+    expect(questionDialog()).toHaveTextContent(
       "59 question(s) are not answered and will count as wrong. Submit the exam now?",
     );
+    await answerQuestion(false);
     expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(loadExamResults()).toEqual([]);
   });
 
-  it("shows the result and records answers and result after confirming", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    submitAfterOneAnswer(true);
+  it("shows the result and records answers and result after confirming", async () => {
+    await submitAfterOneAnswer(true);
     expect(screen.getByRole("heading", { name: "Exam: Exam catalog" })).toBeInTheDocument();
     expect(screen.getByText(/1 of 60 correct/)).toBeInTheDocument();
     expect(screen.getByText(/59 not answered/)).toBeInTheDocument();
@@ -166,25 +179,23 @@ describe("submitting", () => {
     expect(window.location.hash).toBe("#end");
   });
 
-  it("lists the wrong and unanswered questions to review", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    submitAfterOneAnswer(false);
+  it("lists the wrong and unanswered questions to review", async () => {
+    await submitAfterOneAnswer(false);
     expect(document.querySelectorAll("details.review-item")).toHaveLength(60);
     // the 59 unanswered questions say so (closed items stay in the DOM)
     expect(screen.getAllByText("You did not answer this question.")).toHaveLength(59);
   });
 
-  it("notes that an untimed exam is not comparable", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("notes that an untimed exam is not comparable", async () => {
     startExam("No time limit");
     clickButton("Overview");
     clickButton("Submit exam");
+    await answerQuestion(true);
     expect(screen.getByText(/No time limit: this result is not comparable/)).toBeInTheDocument();
   });
 
-  it("goes back to the start page and forgets the exam", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    submitAfterOneAnswer(true);
+  it("goes back to the start page and forgets the exam", async () => {
+    await submitAfterOneAnswer(true);
     clickButton("Back to catalogs");
     expect(screen.queryByRole("button", { name: "Resume exam" })).not.toBeInTheDocument();
   });
@@ -225,15 +236,15 @@ describe("pausing and resuming", () => {
     expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
   });
 
-  it("makes Resume exam the only primary button when a round is paused as well", () => {
+  it("makes Resume exam the only primary button when a round is paused as well", async () => {
     startExam();
     clickButton(/Pause the exam/);
     // a paused round next to the exam: start one on the catalog page and leave it
     clickButton("Practice");
     clickButton("5");
     clickButton("Start round");
-    vi.spyOn(window, "confirm").mockReturnValue(true);
-    clickButton("CCAR-F Study");
+    clickLink("CCAR-F Study");
+    await answerQuestion(true);
     const isPrimary = (name: string) =>
       !screen.getByRole("button", { name }).classList.contains("secondary") &&
       !screen.getByRole("button", { name }).classList.contains("ghost");
@@ -254,11 +265,11 @@ describe("pausing and resuming", () => {
     expect(screen.getByText("Exam saved. Resume it from the start page.")).toBeInTheDocument();
   });
 
-  it("asks before the title leads home and says it is an exam", () => {
+  it("asks before the title leads home and says it is an exam", async () => {
     startExam();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    clickButton("CCAR-F Study");
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Leave the exam?"));
+    clickLink("CCAR-F Study");
+    expect(questionDialog()).toHaveTextContent("Leave the exam?");
+    await answerQuestion(false);
     expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
   });
 
@@ -273,27 +284,27 @@ describe("pausing and resuming", () => {
     expect(loadExamResults()[0]?.timedOut).toBe(true);
   });
 
-  it("discards the exam only after the learner confirms", () => {
+  it("discards the exam only after the learner confirms", async () => {
     startExam();
     clickButton(/Pause the exam/);
-    vi.spyOn(window, "confirm").mockReturnValue(false);
     clickButton("Discard exam");
+    await answerQuestion(false);
     expect(screen.getByRole("button", { name: "Resume exam" })).toBeInTheDocument();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     clickButton("Discard exam");
+    await answerQuestion(true);
     expect(screen.queryByRole("button", { name: "Resume exam" })).not.toBeInTheDocument();
     expect(screen.getByText("Exam discarded.")).toBeInTheDocument();
   });
 
-  it("asks before a new exam replaces the running one", () => {
+  it("asks before a new exam replaces the running one", async () => {
     startExam();
     clickButton(/Pause the exam/);
     clickButton("Practice");
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     clickButton("Start a new exam");
-    expect(confirm).toHaveBeenCalledWith(
+    expect(questionDialog()).toHaveTextContent(
       "Starting a new exam discards the exam in progress. Continue?",
     );
+    await answerQuestion(false);
     expect(screen.queryByRole("heading", { name: "Question 1 of 60" })).not.toBeInTheDocument();
   });
 });

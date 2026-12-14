@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { saveExamResults, saveFlag, saveHistory, saveRounds } from "../storage";
 import type { Domain } from "../config";
 import type { HistoryEntry } from "../types";
-import { clickButton, renderApp, clickBackLink } from "../test-render";
+import { clickButton, renderApp, clickBackLink, clickSectionLink } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -13,7 +13,7 @@ beforeEach(() => {
 
 function openStats() {
   renderApp();
-  clickButton("Statistics");
+  clickSectionLink("Stats");
 }
 
 const NOW = Date.UTC(2026, 11, 13, 12);
@@ -33,7 +33,7 @@ function historyOf(domain: Domain, flags: boolean[], startAt = 1): HistoryEntry[
 describe("statistics page", () => {
   it("opens from the start page and leads back", () => {
     openStats();
-    expect(screen.getByRole("heading", { name: "Statistics" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Stats" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#stats");
     clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();

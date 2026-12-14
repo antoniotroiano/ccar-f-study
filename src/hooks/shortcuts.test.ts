@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortcutSelectors } from "./shortcuts";
+import { isSearchShortcut, shortcutSelectors } from "./shortcuts";
 
 describe("shortcutSelectors", () => {
   it("lets a letter choose the option at that position", () => {
@@ -65,5 +65,29 @@ describe("shortcutSelectors", () => {
   it("ignores other keys", () => {
     expect(shortcutSelectors("g", "BODY", true)).toEqual([]);
     expect(shortcutSelectors("Escape", "BODY", true)).toEqual([]);
+  });
+});
+
+describe("isSearchShortcut", () => {
+  it("opens Search on the slash key", () => {
+    expect(isSearchShortcut("/", "BODY", true, false)).toBe(true);
+  });
+
+  it("ignores other keys", () => {
+    expect(isSearchShortcut("s", "BODY", true, false)).toBe(false);
+  });
+
+  it("stays quiet in a text field, so a slash can be typed", () => {
+    for (const tag of ["INPUT", "TEXTAREA", "SELECT"]) {
+      expect(isSearchShortcut("/", tag, true, false)).toBe(false);
+    }
+  });
+
+  it("follows the setting that switches single-key shortcuts off", () => {
+    expect(isSearchShortcut("/", "BODY", false, false)).toBe(false);
+  });
+
+  it("does nothing while a round runs", () => {
+    expect(isSearchShortcut("/", "BODY", true, true)).toBe(false);
   });
 });

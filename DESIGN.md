@@ -84,6 +84,21 @@ typography:
     fontWeight: 400
     lineHeight: 1
     fontFeature: "'tnum' 1"
+  caption:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  body-small:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  subhead:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.3
   code:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "0.875rem"
@@ -254,6 +269,8 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 - **Question** (500, 1,0625 rem, 1,5): Fragetext und Antwortoptionen. Nie dünn.
 - **Body** (400, 1 rem, 1,55, max. ca. 65 Zeichen pro Zeile): Erklärungen, Lernnotizen.
 - **Label** (500, 0,8125 rem): Metadaten, Tags, Chips.
+- **Caption** (600, 0,75 rem): Tab-Beschriftung, kleine Tags, Chip-Namen. **Body-small** (0,9375 rem): Tabellen und
+  Quellenzeilen. **Subhead** (600, 1,25 rem): Überschriften in Karten und Kennzahl-Bereichen.
 - **Figure** (700, 2,5 rem, Tabellenziffern) mit **Nenner** (400, 1 rem, Nebentext): Kennzahlen als
   "**42** / 179".
 
@@ -344,9 +361,19 @@ richtig mit Grün-Fläche, Grün-Rand und Häkchen, falsch mit Rot-Fläche, Rot-
 
 ### Navigation
 
-- **Tab-Leiste (unter 640 px):** weiße Leiste mit Haarlinie oben. Icon plus Wort, aktiver Tab in Tinte mit gefülltem
-  Icon, inaktive in Nebentext.
-- **Kopfleiste:** Seitenfarbe, Titel links, Zahnrad rechts.
+- **Tab-Leiste (unter 640 px):** weiße Leiste mit Haarlinie oben. Fünf Tabs mit Icon plus Wort: Home, Practice, Notes,
+  Stats, More. Practice führt zur Seite des Hauptkatalogs (Runde, Exam, Diagnostic). Der aktive Tab ist ein Reiter: kurze Kante auf der oberen Linie, Tinte, fetter. Inaktive in Nebentext.
+  More öffnet ein Sheet von unten mit Cards, Search, Help, Settings und dem Theme-Schalter.
+- **Kopfleiste:** Seitenfarbe, Titel links. Ab 640 px dazu Textlinks (Practice, Notes, Stats, Cards, Search, Help, Settings) ohne
+  Rahmen und ein Theme-Icon. Die aktuelle Seite hat eine Linie unter dem Wort. Unter 640 px steht nur der Titel da.
+
+### Fragen-Dialog
+
+Statt `window.confirm` fragt die App in einem eigenen Dialog (`role="alertdialog"`): weiße Karte (Radius 12) mittig über
+einem abgedunkelten Hintergrund, Text, darunter zwei Buttons. Die sichere Antwort (Cancel, bei einer Runde "Keep going")
+steht zuerst, ist umrandet und hat den Fokus; die Bestätigung (benannt nach der Tat: Discard, Remove, Reset, Delete) ist
+der dunkle Button. Unter 480 px stehen beide untereinander in voller Breite. Rot kommt nicht vor (Red-Rule). Escape und ein
+Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um die Safe-Area-Insets eingerückt.
 
 ### Listen und Timeline
 

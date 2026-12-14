@@ -58,7 +58,7 @@ function Results({ results }: { results: SearchResults | null }) {
     <>
       {results.topics.length > 0 ? (
         <>
-          <h2>Study notes ({results.topics.length})</h2>
+          <h2>Notes ({results.topics.length})</h2>
           <ul className="search-list">
             {results.topics.map((topic) => (
               <li key={topic.id}>

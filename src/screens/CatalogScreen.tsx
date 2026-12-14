@@ -12,7 +12,7 @@ import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useStartRound } from "../hooks/use-start-round";
 import { mistakeCountFor, pausedRoundOf } from "../round-flow";
 import { noteDomainOf } from "../search";
-import { computeStats } from "../stats";
+import { canDiagnose, computeStats } from "../stats";
 import { repeatWrongEnabled } from "../storage";
 import type { Catalog, RoundMode } from "../types";
 
@@ -63,8 +63,8 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
     if (catalog) startRound(catalog, filter, length, mode);
   }
 
-  function resetProgress() {
-    if (catalog && resetCatalog(catalog)) navigate({ name: "home" }, "Progress reset.");
+  async function resetProgress() {
+    if (catalog && (await resetCatalog(catalog))) navigate({ name: "home" }, "Progress reset.");
   }
 
   const switches = (
@@ -266,6 +266,23 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                 {weakCount === 0 ? "No weak areas yet. " : ""}A round with questions only from the
                 domains where your last answers are below {CONFIG.WEAK_THRESHOLD} % (at least{" "}
                 {CONFIG.MIN_ANSWERS} answers in the domain).
+              </p>
+            </>
+          ) : null}
+          {canDiagnose(catalog, stats) ? (
+            <>
+              <div className="button-row">
+                <button
+                  className="button secondary"
+                  type="button"
+                  onClick={() => navigate({ name: "diagnostic" })}
+                >
+                  Diagnostic
+                </button>
+              </div>
+              <p className="hint">
+                A round of {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains. The result
+                names the domains to practise first.
               </p>
             </>
           ) : null}

@@ -63,7 +63,7 @@ describe("search page", () => {
     renderApp([CATALOG]);
     search("agentic loops");
     fireEvent.click(screen.getByRole("button", { name: /1\.1 .*Agentic loops/ }));
-    expect(screen.getByRole("heading", { name: "Study notes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Notes" })).toBeInTheDocument();
     expect(document.getElementById("topic-1.1")).toHaveAttribute("open");
   });
 

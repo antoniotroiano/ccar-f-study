@@ -156,7 +156,7 @@ export function FlashcardsScreen() {
         label={deck ? "Domains" : "Home"}
         onClick={deck ? leaveDeck : () => navigate({ name: "home" })}
       />
-      <h1 className="page-title">Flashcards</h1>
+      <h1 className="page-title">Cards</h1>
       <p className="hint">
         Short cards written by AI from the official docs. They are not independently reviewed and
         they do not replace the Exam Guide or the docs. Check anything you doubt at the source.

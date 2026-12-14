@@ -1,5 +1,5 @@
 /* Render helpers for screen tests: the whole App on a small test catalog. */
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { App } from "./App";
 import { makeFullCatalog, TEST_TASK_STATEMENTS } from "./test-helpers";
 import type { Catalog } from "./types";
@@ -30,12 +30,35 @@ export function renderApp(catalogs: Catalog[] = [TEST_CATALOG]) {
   return render(<App catalogs={catalogs} taskStatements={TEST_TASK_STATEMENTS} />);
 }
 
+// A place of the navigation (top bar, tab bar, "More" sheet) is a link
+export const clickLink = (name: RegExp | string) =>
+  fireEvent.click(screen.getByRole("link", { name }));
+
+// A link of the top bar (always in the DOM; the tab bar has only some of the places)
+export const clickSectionLink = (name: RegExp | string) =>
+  fireEvent.click(
+    within(screen.getByRole("navigation", { name: "Sections" })).getByRole("link", { name }),
+  );
+
 export const clickButton = (name: RegExp | string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 
 // The back link of a screen: "Home" is also a tab in the bar at the bottom, so look inside main only
 export const clickBackLink = (name: RegExp | string) =>
   fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name }));
+
+// The question dialog of the app (it replaced window.confirm). Its first button cancels, its last one confirms.
+export const questionDialog = () => screen.getByRole("alertdialog");
+export const noQuestionDialog = () => screen.queryByRole("alertdialog");
+
+// Answers the open question and lets what follows the answer run
+export async function answerQuestion(isConfirmed: boolean) {
+  const buttons = within(questionDialog()).getAllByRole("button");
+  const button = isConfirmed ? buttons[buttons.length - 1] : buttons[0];
+  await act(async () => {
+    fireEvent.click(button!);
+  });
+}
 
 // the correct option of a test question has the text "option 0", a wrong one "option 1"
 export const correctOption = () => screen.getByRole("button", { name: /option 0/ });

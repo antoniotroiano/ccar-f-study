@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEARN } from "../data/learn";
 import { KEY_PRACTICE } from "../storage";
 import { makeCatalog, makeQuestion } from "../test-helpers";
-import { clickButton, renderApp, clickBackLink } from "../test-render";
+import { renderApp, clickBackLink, clickSectionLink } from "../test-render";
 
 // Topic 1.2 stands for "a topic without extras". The real data fills every topic over time,
 // so the lookup is narrowed here to keep this test independent of the content.
@@ -36,13 +36,13 @@ const NOTE_CATALOG = makeCatalog(
 function openNotes(path = "/") {
   window.history.replaceState(null, "", path);
   renderApp([NOTE_CATALOG]);
-  if (path === "/") clickButton("Study notes");
+  if (path === "/") clickSectionLink("Notes");
 }
 
 describe("study notes", () => {
   it("opens from the start page at the first domain and leads back", () => {
     openNotes();
-    expect(screen.getByRole("heading", { name: "Study notes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^D1 · / })).toBeInTheDocument();
     expect(window.location.hash).toBe("#learn");
     clickBackLink("Home");

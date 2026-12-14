@@ -24,7 +24,7 @@ function lastBackupText(): string {
 }
 
 export function DataSection({ onReport }: { onReport: (report: ImportReport | null) => void }) {
-  const { state, dispatch, showToast, updateSettings } = useApp();
+  const { state, dispatch, showToast, updateSettings, confirm } = useApp();
   const backupInput = useRef<HTMLInputElement>(null);
   const [lastBackup, setLastBackup] = useState(lastBackupText);
 
@@ -53,16 +53,16 @@ export function DataSection({ onReport }: { onReport: (report: ImportReport | nu
       onReport(unreadableFileReport(file.name));
       return;
     }
-    restoreBackupText(file.name, text);
+    await restoreBackupText(file.name, text);
   }
 
-  function restoreBackupText(fileName: string, text: string) {
+  async function restoreBackupText(fileName: string, text: string) {
     const check = checkBackupText(fileName, text);
     if ("report" in check) {
       onReport(check.report);
       return;
     }
-    if (!window.confirm(check.question)) return;
+    if (!(await confirm(check.question, { confirmLabel: "Restore" }))) return;
     const result = restoreBackup(check.backup, state.catalogs);
     dispatch({ type: "setCatalogs", catalogs: result.catalogs });
     onReport(result.report);

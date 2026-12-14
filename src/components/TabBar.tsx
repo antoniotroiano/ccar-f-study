@@ -1,42 +1,62 @@
 /* Navigation at the bottom of a phone (CSS hides it from 640 px up). Not shown while a round or exam runs.
+   Four places and "More", which opens a sheet with Search, Help, Settings and the theme.
    Safe areas: the CSS pads .tab-bar with env(safe-area-inset-bottom) and the sides. */
+import { useRef, useState } from "react";
 import { useApp } from "../context";
-import { tabOfRoute, type Route, type TabName } from "../router";
-import { Icon, type IconName } from "./Icon";
-
-interface Tab {
-  name: TabName;
-  label: string;
-  icon: IconName;
-  route: Route;
-}
-
-const TABS: Tab[] = [
-  { name: "home", label: "Home", icon: "home", route: { name: "home" } },
-  { name: "learn", label: "Notes", icon: "book", route: { name: "learn", taskId: null } },
-  { name: "cards", label: "Cards", icon: "cards", route: { name: "cards" } },
-  { name: "stats", label: "Stats", icon: "chart", route: { name: "stats" } },
-  { name: "search", label: "Search", icon: "search", route: { name: "search" } },
-];
+import { mainItems } from "../nav";
+import { routeToHash, tabOfRoute, type Route } from "../router";
+import { Icon } from "./Icon";
+import { MoreSheet } from "./MoreSheet";
+import { NavLink } from "./NavLink";
 
 export function TabBar() {
-  const { state, navigate } = useApp();
+  const { state } = useApp();
+  // The sheet belongs to the screen it was opened on: Back, Forward or a link elsewhere closes it
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const isMoreOpen = openedOn === routeToHash(state.route);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const activeTab = tabOfRoute(state.route);
 
+  // Escape, the backdrop and Close give the focus back to the tab. A chosen place has its own screen to focus,
+  // unless it is the screen already open.
+  function closeMore() {
+    setOpenedOn(null);
+    moreButton.current?.focus();
+  }
+
+  function closeAfterChoosing(target: Route) {
+    setOpenedOn(null);
+    if (routeToHash(target) === routeToHash(state.route)) moreButton.current?.focus();
+  }
+
   return (
-    <nav className="tab-bar" aria-label="Main">
-      {TABS.map((tab) => (
+    <>
+      <nav className="tab-bar" aria-label="Main">
+        {mainItems(state.catalogs).map((item) => (
+          <NavLink
+            key={item.name}
+            className="tab"
+            route={item.route}
+            isCurrent={item.name === activeTab}
+          >
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
         <button
-          key={tab.name}
+          ref={moreButton}
           className="tab"
           type="button"
-          aria-current={tab.name === activeTab ? "page" : undefined}
-          onClick={() => navigate(tab.route)}
+          aria-haspopup="dialog"
+          aria-expanded={isMoreOpen}
+          aria-current={activeTab === "more" ? "page" : undefined}
+          onClick={() => setOpenedOn(routeToHash(state.route))}
         >
-          <Icon name={tab.icon} />
-          <span>{tab.label}</span>
+          <Icon name="more" />
+          <span>More</span>
         </button>
-      ))}
-    </nav>
+      </nav>
+      {isMoreOpen ? <MoreSheet onClose={closeMore} onChoose={closeAfterChoosing} /> : null}
+    </>
   );
 }

@@ -16,7 +16,7 @@ const DISCARD_EXAM_QUESTION =
   "Discard the exam in progress? Its answers are not counted and the time is gone.";
 
 export function useExamActions() {
-  const { state, dispatch, navigate } = useApp();
+  const { state, dispatch, navigate, confirm } = useApp();
   const examMode = state.settings.examMode;
 
   // Shows the result, or the start page with a message when the result could not be stored
@@ -30,12 +30,17 @@ export function useExamActions() {
   );
 
   const start = useCallback(
-    (catalog: Catalog, byScenario: boolean) => {
-      if (pausedExamOf(catalog) && !window.confirm(REPLACE_EXAM_QUESTION)) return;
+    async (catalog: Catalog, byScenario: boolean) => {
+      if (
+        pausedExamOf(catalog) &&
+        !(await confirm(REPLACE_EXAM_QUESTION, { confirmLabel: "Replace" }))
+      ) {
+        return;
+      }
       const exam = startNewExam(catalog, byScenario, examMode, Date.now());
       dispatch({ type: "startExam", exam });
     },
-    [dispatch, examMode],
+    [dispatch, examMode, confirm],
   );
 
   const resume = useCallback(
@@ -52,11 +57,14 @@ export function useExamActions() {
   );
 
   // Returns true when the exam was discarded
-  const discard = useCallback((catalog: Catalog): boolean => {
-    if (!window.confirm(DISCARD_EXAM_QUESTION)) return false;
-    discardExam(catalog);
-    return true;
-  }, []);
+  const discard = useCallback(
+    async (catalog: Catalog): Promise<boolean> => {
+      if (!(await confirm(DISCARD_EXAM_QUESTION, { confirmLabel: "Discard" }))) return false;
+      discardExam(catalog);
+      return true;
+    },
+    [confirm],
+  );
 
   return { start, resume, discard, submit };
 }

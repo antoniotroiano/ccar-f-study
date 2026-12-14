@@ -35,7 +35,7 @@ export function ReportedQuestionsRow() {
           Export reported questions
         </button>
         <button className="link-button" type="button" onClick={() => navigate({ name: "stats" })}>
-          Review in Statistics
+          Review in Stats
         </button>
       </div>
     </>

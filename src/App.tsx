@@ -7,6 +7,7 @@ import { AppProvider, useApp } from "./context";
 import { BUILT_IN_CATALOGS } from "./data/catalogs";
 import { TASK_STATEMENTS } from "./data/task-statements";
 import { useHashRouter } from "./hooks/use-hash-router";
+import { useSearchShortcut } from "./hooks/shortcuts";
 import { useUpdateBar } from "./hooks/use-update-bar";
 import { showsTabBar } from "./router";
 import { CatalogScreen } from "./screens/CatalogScreen";
@@ -95,13 +96,18 @@ function Shell() {
   const updateBar = useUpdateBar();
   useHashRouter();
   useScreenChange(mainRef);
+  useSearchShortcut();
   const hasTabBar = showsTabBar(state.route);
 
   return (
     <>
+      {/* A link to #app would change the route, so the skip link moves the focus itself */}
+      <button className="skip-link" type="button" onClick={() => mainRef.current?.focus()}>
+        Skip to content
+      </button>
       <TopBar />
       <UpdateBar isVisible={updateBar.isVisible} onReload={updateBar.reload} />
-      <main id="app" ref={mainRef} className={hasTabBar ? "has-tab-bar" : undefined}>
+      <main id="app" ref={mainRef} tabIndex={-1} className={hasTabBar ? "has-tab-bar" : undefined}>
         <Screen />
       </main>
       {hasTabBar ? <TabBar /> : null}

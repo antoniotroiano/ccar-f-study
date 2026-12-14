@@ -92,7 +92,7 @@ describe("round result", () => {
 describe("diagnostic result", () => {
   it("saves the result and shows where to start", () => {
     renderApp();
-    clickButton("Diagnostic");
+    clickButton("Start with a Diagnostic");
     clickButton(/Start diagnostic/);
     // the small test catalog has fewer questions than a full diagnostic
     for (;;) {

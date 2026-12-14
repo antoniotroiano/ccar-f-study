@@ -11,8 +11,10 @@ import {
   type Route,
 } from "../router";
 
+const LEAVE_RUN_OPTIONS = { confirmLabel: "Pause and leave", cancelLabel: "Keep going" };
+
 export function useHashRouter(): void {
-  const { state, navigate, pauseRunAndLeave } = useApp();
+  const { state, navigate, pauseRunAndLeave, confirm } = useApp();
   const stateRef = useRef(state);
   useEffect(() => {
     stateRef.current = state;
@@ -40,14 +42,15 @@ export function useHashRouter(): void {
   }, [state.route]);
 
   useEffect(() => {
-    function onPopState() {
+    async function onPopState() {
       const current = stateRef.current;
       const target = routeFromHash(
         window.location.hash,
         current.catalogs.map((catalog) => catalog.id),
       );
       if (isRunRoute(current.route)) {
-        if (!window.confirm(leaveRunQuestion(current.exam !== null))) {
+        const isLeaving = await confirm(leaveRunQuestion(current.exam !== null), LEAVE_RUN_OPTIONS);
+        if (!isLeaving) {
           // stay: put the run entry back on top
           try {
             window.history.pushState({ route: current.route }, "", routeToHash(current.route));
@@ -74,5 +77,5 @@ export function useHashRouter(): void {
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [navigate, pauseRunAndLeave]);
+  }, [navigate, pauseRunAndLeave, confirm]);
 }

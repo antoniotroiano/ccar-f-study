@@ -71,8 +71,8 @@ export function ExamSetup({ catalog }: { catalog: Catalog }) {
           <button
             className="button ghost"
             type="button"
-            onClick={() => {
-              if (discard(catalog)) refresh();
+            onClick={async () => {
+              if (await discard(catalog)) refresh();
             }}
           >
             Discard exam

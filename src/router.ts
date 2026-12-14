@@ -75,23 +75,38 @@ export function isRunRoute(route: Route): boolean {
   return route.name === "run";
 }
 
-/* The five tabs of the bar at the bottom of a phone */
-export type TabName = "home" | "learn" | "cards" | "stats" | "search";
+/* The places the navigation links to. Phones show four of them as tabs and the rest behind "More". */
+export type NavName =
+  "home" | "practice" | "learn" | "cards" | "stats" | "search" | "help" | "settings";
 
-// Help, Settings and Diagnostic belong to no tab. The catalog page is part of Home.
-export function tabOfRoute(route: Route): TabName | null {
+// The catalog page (round setup, exam) and the diagnostic are Practice. A run and the result belong to no place.
+export function navOfRoute(route: Route): NavName | null {
   switch (route.name) {
     case "home":
-    case "catalog":
       return "home";
+    case "catalog":
+    case "diagnostic":
+      return "practice";
     case "learn":
     case "cards":
     case "stats":
     case "search":
+    case "help":
+    case "settings":
       return route.name;
     default:
       return null;
   }
+}
+
+/* The five tabs of the bar at the bottom of a phone */
+export type TabName = "home" | "practice" | "learn" | "stats" | "more";
+
+// Cards, Search, Help and Settings are behind the "More" tab
+export function tabOfRoute(route: Route): TabName | null {
+  const nav = navOfRoute(route);
+  if (nav === null) return null;
+  return nav === "cards" || nav === "search" || nav === "help" || nav === "settings" ? "more" : nav;
 }
 
 // A running round, an exam and the result have their own bars, and a tab change would leave the run

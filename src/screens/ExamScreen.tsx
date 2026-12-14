@@ -252,7 +252,7 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
 }
 
 function ExamOverview({ exam, now, submit }: ExamViewProps) {
-  const { dispatch, pauseRunAndLeave } = useApp();
+  const { dispatch, pauseRunAndLeave, confirm } = useApp();
   const firstOpen = firstUnansweredIndex(exam);
   const answered = countExamAnswered(exam);
   const unanswered = exam.questions.length - answered;
@@ -263,12 +263,12 @@ function ExamOverview({ exam, now, submit }: ExamViewProps) {
     dispatch({ type: "goToQuestion", index });
   }
 
-  function submitAfterQuestion() {
+  async function submitAfterQuestion() {
     const message =
       unanswered > 0
         ? `${unanswered} question(s) are not answered and will count as wrong. Submit the exam now?`
         : "Submit the exam now?";
-    if (window.confirm(message)) submit(false);
+    if (await confirm(message, { confirmLabel: "Submit" })) submit(false);
   }
 
   return (

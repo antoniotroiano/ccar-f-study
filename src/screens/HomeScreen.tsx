@@ -11,7 +11,8 @@ import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
-import { canDiagnose, computeStats, type CatalogStats } from "../stats";
+import { CONFIG } from "../config";
+import { canDiagnose, computeStats, isNewLearner, type CatalogStats } from "../stats";
 import { clearRun, loadBackupInfo, loadHistory } from "../storage";
 import type { Catalog, Exam, Round } from "../types";
 
@@ -53,7 +54,7 @@ function ExamCounter({ days }: { days: number }) {
 }
 
 export function HomeScreen() {
-  const { state, taskStatements, dispatch, navigate } = useApp();
+  const { state, taskStatements, dispatch, navigate, confirm } = useApp();
   const examActions = useExamActions();
   const { removeCatalog } = useCatalogActions();
   const [version, setVersion] = useState(0); // raised after a paused round is discarded
@@ -72,6 +73,15 @@ export function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version forces a new read of storage
     [state.catalogs, taskStatements, version],
   );
+
+  // A learner who has not started yet gets the diagnostic as the way in; later it is a quiet extra
+  const diagnosable = entries.find(({ catalog, stats }) => canDiagnose(catalog, stats));
+  const hasDiagnostic = diagnosable !== undefined;
+  const canStartWithDiagnostic =
+    diagnosable !== undefined &&
+    isNewLearner(diagnosable.stats) &&
+    !diagnosable.paused &&
+    !diagnosable.exam;
 
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
   const days = daysToExam(state.settings.examDate, now);
@@ -106,16 +116,13 @@ export function HomeScreen() {
     dispatch({ type: "startRound", round });
   }
 
-  function removeImportedCatalog(catalog: Catalog) {
-    if (removeCatalog(catalog)) navigate({ name: "home" }, "Catalog removed.");
+  async function removeImportedCatalog(catalog: Catalog) {
+    if (await removeCatalog(catalog)) navigate({ name: "home" }, "Catalog removed.");
   }
 
-  function discard(catalog: Catalog) {
-    if (
-      !window.confirm("Discard the paused round? Answers already given stay in your statistics.")
-    ) {
-      return;
-    }
+  async function discard(catalog: Catalog) {
+    const question = "Discard the paused round? Answers already given stay in your statistics.";
+    if (!(await confirm(question, { confirmLabel: "Discard" }))) return;
     clearRun(catalog.id);
     setVersion((value) => value + 1);
   }
@@ -130,6 +137,12 @@ export function HomeScreen() {
           <p className="home-subtitle">
             Learn in short rounds. Your progress is saved in this browser.
           </p>
+          {canStartWithDiagnostic ? (
+            <p className="home-subtitle">
+              Not sure where to begin? {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains
+              show which ones to practise first.
+            </p>
+          ) : null}
           {days !== null ? (
             <ExamCounter days={days} />
           ) : (
@@ -143,14 +156,16 @@ export function HomeScreen() {
           )}
         </div>
         <div className="home-buttons">
-          <button
-            className="button secondary home-quick-link"
-            type="button"
-            onClick={() => navigate({ name: "learn", taskId: null })}
-          >
-            Study notes
-          </button>
-          {entries.some(({ catalog, stats }) => canDiagnose(catalog, stats)) ? (
+          {canStartWithDiagnostic ? (
+            <button
+              className="button"
+              type="button"
+              onClick={() => navigate({ name: "diagnostic" })}
+            >
+              Start with a Diagnostic
+            </button>
+          ) : null}
+          {hasDiagnostic && !canStartWithDiagnostic ? (
             <button
               className="button secondary"
               type="button"
@@ -159,22 +174,9 @@ export function HomeScreen() {
               Diagnostic
             </button>
           ) : null}
-          <button
-            className="button secondary home-quick-link"
-            type="button"
-            onClick={() => navigate({ name: "cards" })}
-          >
-            Flashcards
-          </button>
-          <button
-            className="button secondary home-quick-link"
-            type="button"
-            onClick={() => navigate({ name: "stats" })}
-          >
-            Statistics
-          </button>
         </div>
       </div>
+
       {reminder ? (
         <p className="backup-reminder">
           {reminder}.{" "}
@@ -255,8 +257,8 @@ export function HomeScreen() {
                   <button
                     className="button ghost"
                     type="button"
-                    onClick={() => {
-                      if (examActions.discard(catalog)) {
+                    onClick={async () => {
+                      if (await examActions.discard(catalog)) {
                         setVersion((value) => value + 1);
                         navigate({ name: "home" }, "Exam discarded.");
                       }
@@ -270,7 +272,7 @@ export function HomeScreen() {
                 <div className="button-row">
                   {paused ? null : (
                     <button
-                      className={`button${exam ? " secondary" : ""}`}
+                      className={`button${exam || canStartWithDiagnostic ? " secondary" : ""}`}
                       type="button"
                       onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
                     >

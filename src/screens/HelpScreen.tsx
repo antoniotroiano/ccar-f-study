@@ -141,11 +141,12 @@ export function HelpScreen() {
             <strong>Sure</strong>. Wrong and guessed questions come back.
           </li>
           <li>
-            Not sure where to begin? Take the <strong>Diagnostic</strong> on the start page.
+            Not sure where to begin? Take the <strong>Diagnostic</strong>: it is the main button on
+            the start page until you have answered your first question.
           </li>
           <li>
-            Use <strong>Practice my mistakes</strong> and the <strong>Study notes</strong> to close
-            the gaps, and try an <strong>exam simulation</strong> before the real one.
+            Use <strong>Practice my mistakes</strong> and the <strong>Notes</strong> to close the
+            gaps, and try an <strong>exam simulation</strong> before the real one.
           </li>
           <li>
             Export a <strong>backup</strong> now and then (in Settings).
@@ -155,16 +156,16 @@ export function HelpScreen() {
       </>,
     ],
     [
-      "Study notes",
+      "Notes",
       <>
         <p>
-          The Study notes button on the start page opens short notes for the 30 task statements of
-          the Exam Guide, one domain at a time. Each task statement has key points, exam traps
-          (answers that sound right but are not), the current state of the docs where it matters,
-          links to the docs, a collapsible deep dive, a Build it exercise, one practice question
-          that is never saved, and a Practice button for its questions. Each domain also has a
-          "Which one when?" table and a Build it once checklist of small exercises. The checklist is
-          saved in this browser.
+          The Notes link (bottom bar on a phone, top bar on wider screens) opens short notes for the
+          30 task statements of the Exam Guide, one domain at a time. Each task statement has key
+          points, exam traps (answers that sound right but are not), the current state of the docs
+          where it matters, links to the docs, a collapsible deep dive, a Build it exercise, one
+          practice question that is never saved, and a Practice button for its questions. Each
+          domain also has a "Which one when?" table and a Build it once checklist of small
+          exercises. The checklist is saved in this browser.
         </p>
         <p className="hint">
           The notes were written by AI from the official docs and are not independently reviewed.
@@ -173,12 +174,13 @@ export function HelpScreen() {
       </>,
     ],
     [
-      "Flashcards",
+      "Cards",
       <>
         <p>
-          The Flashcards button on the start page opens cards for plain facts, such as lists and
-          names. Pick a domain, read the question, press Show answer, then Again or Got it. Again
-          brings the card back later in the same session. Space or Enter shows the answer.
+          The Cards link (behind More on a phone, in the top bar on wider screens) opens cards for
+          plain facts, such as lists and names. Pick a domain, read the question, press Show answer,
+          then Again or Got it. Again brings the card back later in the same session. Space or Enter
+          shows the answer.
         </p>
         <p className="hint">
           Nothing is saved: closing the screen starts over. The cards were written by AI from the
@@ -190,14 +192,14 @@ export function HelpScreen() {
       "Diagnostic and search",
       <ul>
         <li>
-          <strong>Diagnostic</strong> (start page) is a round of {CONFIG.DIAGNOSTIC_QUESTIONS}{" "}
-          questions across the domains. The result names the domains to practise first, with a
-          Practice button for each. It is a rough guide, not a measurement. The last result is saved
-          on the Diagnostic page.
+          <strong>Diagnostic</strong> (start page and Practice page) is a round of{" "}
+          {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains. The result names the domains
+          to practise first, with a Practice button for each. It is a rough guide, not a
+          measurement. The last result is saved on the Diagnostic page.
         </li>
         <li>
-          <strong>Search</strong> (top of every page, in the bottom bar on a phone) finds words in
-          the study notes and in the explanations of the questions.
+          <strong>Search</strong> (top bar, or behind More on a phone; the / key opens it) finds
+          words in the study notes and in the explanations of the questions.
         </li>
       </ul>,
     ],
@@ -288,12 +290,12 @@ export function HelpScreen() {
       </>,
     ],
     [
-      "Statistics and weak areas",
+      "Stats and weak areas",
       <p>
-        The statistics show your rate for the last {CONFIG.LAST_ANSWERS_WINDOW} answers and for all
-        answers, your rate per domain, how much of a catalog you have seen, your latest rounds and
-        exams. A domain is a weak area when its rate is below {CONFIG.WEAK_THRESHOLD} % after at
-        least {CONFIG.MIN_ANSWERS} answers. The ready indicator is only a guide based on this app's
+        Stats show your rate for the last {CONFIG.LAST_ANSWERS_WINDOW} answers and for all answers,
+        your rate per domain, how much of a catalog you have seen, your latest rounds and exams. A
+        domain is a weak area when its rate is below {CONFIG.WEAK_THRESHOLD} % after at least{" "}
+        {CONFIG.MIN_ANSWERS} answers. The ready indicator is only a guide based on this app's
         questions and no promise for the real exam.
       </p>,
     ],
@@ -362,8 +364,8 @@ export function HelpScreen() {
           You can add the app to your home screen so it opens like a normal app, in full screen and
           with its own icon. After the first visit it also opens without a connection. This works
           when the app is opened from a web address (https), not from a file. On a phone a bar at
-          the bottom takes you to Home, Notes, Cards, Stats and Search; it is hidden during a round
-          and an exam. Settings is the gear at the top.
+          the bottom takes you to Home, Practice, Notes and Stats; More opens Cards, Search, Help
+          and Settings. The bar is hidden during a round and an exam.
         </p>
         <ul>
           <li>

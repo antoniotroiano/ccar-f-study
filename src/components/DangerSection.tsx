@@ -11,18 +11,20 @@ import {
 import { loadBackupInfo, resolveTheme, systemPrefersDark } from "../storage";
 import type { Catalog } from "../types";
 
+const DELETE_OPTIONS = { confirmLabel: "Delete" };
+
 export function DangerSection() {
-  const { state, dispatch, navigate, showToast } = useApp();
+  const { state, dispatch, navigate, showToast, confirm } = useApp();
   const { resetCatalog } = useCatalogActions();
 
-  function reset(catalog: Catalog) {
-    if (resetCatalog(catalog)) showToast("Progress reset.");
+  async function reset(catalog: Catalog) {
+    if (await resetCatalog(catalog)) showToast("Progress reset.");
   }
 
-  function deleteEverything() {
-    if (!window.confirm(DELETE_ALL_QUESTION)) return;
+  async function deleteEverything() {
+    if (!(await confirm(DELETE_ALL_QUESTION, DELETE_OPTIONS))) return;
     const hasBackup = loadBackupInfo().lastExportAt !== null;
-    if (!hasBackup && !window.confirm(DELETE_ALL_NO_BACKUP_QUESTION)) return;
+    if (!hasBackup && !(await confirm(DELETE_ALL_NO_BACKUP_QUESTION, DELETE_OPTIONS))) return;
     const result = deleteAllData(state.catalogs);
     if (!result) {
       showToast(DELETE_ALL_FAILED_MESSAGE);

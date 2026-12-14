@@ -7,15 +7,21 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
   type Dispatch,
   type ReactNode,
 } from "react";
+import {
+  ConfirmDialog,
+  type ConfirmOptions,
+  type ConfirmRequest,
+} from "./components/ConfirmDialog";
 import { appReducer, createInitialState, type Action, type AppState } from "./app-state";
 import { loadImportedCatalogs } from "./catalog-import";
 import type { TaskStatements } from "./focus";
 import { pauseAndSave } from "./exam-flow";
 import { saveRound, type FlowContext } from "./round-flow";
-import { routeFromHash, type Route } from "./router";
+import { routeFromHash, routeToHash, type Route } from "./router";
 import {
   clearTheme,
   loadSavedTheme,
@@ -42,6 +48,9 @@ interface AppContextValue {
   chooseTheme: (choice: Theme | "device") => void;
   showToast: (message: string) => void;
   announce: (text: string) => void;
+  // Asks in a dialog of the app. Resolves true only when the learner confirms; a new question, a new screen
+  // or Escape answer a question that is still open with false.
+  confirm: (question: string, options?: ConfirmOptions) => Promise<boolean>;
   // Saves and closes the round or exam on screen, then shows the start page. The message goes into the page
   // (or into a toast when asToast is set).
   pauseRunAndLeave: (asToast?: boolean) => void;
@@ -101,6 +110,8 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
     stateRef.current = state;
   });
   const toastTimer = useRef<number | undefined>(undefined);
+  // the open question, if any
+  const [asked, setAsked] = useState<ConfirmRequest | null>(null);
 
   useEffect(() => {
     applyTheme(state.theme);
@@ -127,6 +138,38 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
   const navigate = useCallback((route: Route, notice?: string | null) => {
     dispatch({ type: "navigate", route, notice });
   }, []);
+
+  // The promise of the open question; settling it also closes the dialog
+  const pendingAnswer = useRef<((answer: boolean) => void) | null>(null);
+  const settleConfirm = useCallback((answer: boolean) => {
+    const answerPromise = pendingAnswer.current;
+    pendingAnswer.current = null;
+    setAsked(null);
+    answerPromise?.(answer);
+  }, []);
+
+  const confirm = useCallback(
+    (question: string, options: ConfirmOptions = {}) => {
+      settleConfirm(false);
+      return new Promise<boolean>((resolve) => {
+        pendingAnswer.current = resolve;
+        setAsked({ ...options, question, resolve: settleConfirm });
+      });
+    },
+    [settleConfirm],
+  );
+
+  // A question about the screen that was just left no longer makes sense: close it and answer it with false
+  const routeHash = routeToHash(state.route);
+  const [shownRouteHash, setShownRouteHash] = useState(routeHash);
+  if (shownRouteHash !== routeHash) {
+    setShownRouteHash(routeHash);
+    setAsked(null);
+  }
+  useEffect(() => {
+    pendingAnswer.current?.(false);
+    pendingAnswer.current = null;
+  }, [routeHash]);
 
   const announce = useCallback((text: string) => dispatch({ type: "announce", text }), []);
 
@@ -200,6 +243,7 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
       chooseTheme,
       showToast,
       announce,
+      confirm,
       pauseRunAndLeave,
     }),
     [
@@ -212,9 +256,15 @@ export function AppProvider({ builtInCatalogs, taskStatements, children }: AppPr
       chooseTheme,
       showToast,
       announce,
+      confirm,
       pauseRunAndLeave,
     ],
   );
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+      {asked ? <ConfirmDialog request={asked} /> : null}
+    </AppContext.Provider>
+  );
 }

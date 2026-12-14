@@ -5,6 +5,7 @@ import {
   routeFromHash,
   routeToHash,
   showsTabBar,
+  navOfRoute,
   tabOfRoute,
   type Route,
 } from "./router";
@@ -116,9 +117,13 @@ describe("isSameRoute", () => {
 });
 
 describe("tabOfRoute", () => {
-  it("maps the home and catalog pages to Home", () => {
+  it("maps the home page to Home", () => {
     expect(tabOfRoute({ name: "home" })).toBe("home");
-    expect(tabOfRoute({ name: "catalog", catalogId: "core-ccar-f" })).toBe("home");
+  });
+
+  it("maps the catalog page and the diagnostic to Practice", () => {
+    expect(tabOfRoute({ name: "catalog", catalogId: "core-ccar-f" })).toBe("practice");
+    expect(tabOfRoute({ name: "diagnostic" })).toBe("practice");
   });
 
   it("maps the study notes to Notes, with or without a task statement", () => {
@@ -126,22 +131,39 @@ describe("tabOfRoute", () => {
     expect(tabOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
   });
 
-  it("maps cards, statistics and search to their own tab", () => {
-    expect(tabOfRoute({ name: "cards" })).toBe("cards");
+  it("maps statistics to its own tab", () => {
     expect(tabOfRoute({ name: "stats" })).toBe("stats");
-    expect(tabOfRoute({ name: "search" })).toBe("search");
   });
 
-  it("gives no tab for help, settings, diagnostic, run and end", () => {
+  it("maps cards, search, help and settings to More", () => {
     for (const route of [
+      { name: "cards" },
+      { name: "search" },
       { name: "help" },
       { name: "settings" },
-      { name: "diagnostic" },
-      { name: "run" },
-      { name: "end" },
     ] as Route[]) {
+      expect(tabOfRoute(route)).toBe("more");
+    }
+  });
+
+  it("gives no tab for run and end", () => {
+    for (const route of [{ name: "run" }, { name: "end" }] as Route[]) {
       expect(tabOfRoute(route)).toBeNull();
     }
+  });
+});
+
+describe("navOfRoute", () => {
+  it("names every place of the navigation", () => {
+    expect(navOfRoute({ name: "help" })).toBe("help");
+    expect(navOfRoute({ name: "settings" })).toBe("settings");
+    expect(navOfRoute({ name: "search" })).toBe("search");
+    expect(navOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
+  });
+
+  it("gives no place for run and end", () => {
+    expect(navOfRoute({ name: "run" })).toBeNull();
+    expect(navOfRoute({ name: "end" })).toBeNull();
   });
 });
 
