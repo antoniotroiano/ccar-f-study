@@ -833,8 +833,9 @@ describe("keyboard access to the navigation", () => {
 
   it("moves the focus to the content from the skip link", () => {
     renderApp();
-    fireEvent.click(screen.getByRole("button", { name: "Skip to content" }));
+    fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
     expect(screen.getByRole("main")).toHaveFocus();
+    expect(window.location.hash).not.toBe("#app");
   });
 });
 

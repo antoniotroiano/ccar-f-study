@@ -101,10 +101,17 @@ function Shell() {
 
   return (
     <>
-      {/* A link to #app would change the route, so the skip link moves the focus itself */}
-      <button className="skip-link" type="button" onClick={() => mainRef.current?.focus()}>
+      {/* The link's own jump to #app would change the route, so the click moves the focus itself */}
+      <a
+        className="skip-link"
+        href="#app"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
         Skip to content
-      </button>
+      </a>
       <TopBar />
       <UpdateBar isVisible={updateBar.isVisible} onReload={updateBar.reload} />
       <main id="app" ref={mainRef} tabIndex={-1} className={hasTabBar ? "has-tab-bar" : undefined}>

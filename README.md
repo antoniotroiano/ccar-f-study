@@ -33,9 +33,9 @@ production build, including the service worker for the offline mode.
 - **Practice my mistakes, weak domains, one scenario or one task statement.**
 - **Diagnostic:** 20 questions that show which domains to practise first.
 - **Exam simulation:** 60 questions in 120 minutes, or without a time limit, or with an explanation after each answer. A scenario exam picks 4 of the 6 scenarios like the real one.
-- **Study notes** for all 30 task statements, with exam traps and links to the docs (written by AI, not independently reviewed), a deep dive and a Build it exercise for each of them, a practice question in every topic, and a **search** over notes and explanations.
-- **Flashcards** for plain facts by domain (written by AI, not independently reviewed). Nothing is saved.
-- **Statistics** per domain and task statement, weak areas and a ready indicator.
+- **Notes** (study notes) for all 30 task statements, with exam traps and links to the docs (written by AI, not independently reviewed), a deep dive and a Build it exercise for each of them, a practice question in every topic, and a **search** over notes and explanations.
+- **Cards** (flashcards) for plain facts by domain (written by AI, not independently reviewed). Nothing is saved.
+- **Stats** (statistics) per domain and task statement, weak areas and a ready indicator.
 - **Your own catalogs** from a JSON file (template and AI prompt on the Help page), **backup** of your progress to a file, a **Settings** page, light and dark theme, works offline once installed.
 
 The full description is on the Help page inside the app.

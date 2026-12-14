@@ -1696,6 +1696,7 @@ p {
 .site-brand {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap; /* the title never wraps next to the links (640 to 700 px) */
 }
 @media (hover: hover) {
   .site-brand:hover {
@@ -2697,6 +2698,7 @@ code {
   color: var(--ink);
   font: inherit;
   font-weight: 600;
+  text-decoration: none;
   transform: translateY(-200%);
 }
 .skip-link:focus {
