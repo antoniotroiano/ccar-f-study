@@ -9,7 +9,13 @@ import {
   TEST_TASK_STATEMENTS,
   wholeText,
 } from "./test-helpers";
-import { answerQuestion, noQuestionDialog, questionDialog } from "./test-render";
+import {
+  answerQuestion,
+  noQuestionDialog,
+  openFocus,
+  openRoundOptions,
+  questionDialog,
+} from "./test-render";
 import type { Catalog } from "./types";
 
 const SCENARIOS = ["s1", "s2", "s3", "s4", "s5", "s6"].map((id) => ({
@@ -96,7 +102,7 @@ describe("start page", () => {
     clickButton(/Pause/);
     expect(screen.getByText("Round paused. Your progress is saved.")).toBeInTheDocument();
     expect(screen.getByText(/0 of 5 done/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New round" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Discard" })).toBeInTheDocument();
   });
@@ -108,11 +114,11 @@ describe("start page", () => {
 
     clickButton("Discard");
     await answerQuestion(false);
-    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
 
     clickButton("Discard");
     await answerQuestion(true);
-    expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resume round" })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(KEY_RUNS) ?? "{}")).toEqual({});
   });
 
@@ -122,7 +128,7 @@ describe("start page", () => {
     fireEvent.click(wrongOption());
     clickButton("Next");
     clickButton(/Pause/);
-    clickButton("Resume");
+    clickButton("Resume round");
     expect(screen.getByRole("heading", { name: "Question 2 of 5" })).toBeInTheDocument();
   });
 });
@@ -133,7 +139,9 @@ describe("catalog page", () => {
     clickButton("Practice");
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
+    openFocus();
     expect(screen.getByRole("group", { name: "Domain filter" })).toBeInTheDocument();
+    clickButton("By scenario");
     expect(screen.getByRole("group", { name: "Scenario filter" })).toBeInTheDocument();
     expect(screen.getByText("Your domains")).toBeInTheDocument();
   });
@@ -151,25 +159,31 @@ describe("catalog page", () => {
   it("says when fewer questions are available than the round length", () => {
     renderApp();
     clickButton("Practice");
-    clickButton(/^D1 · /);
+    openFocus();
+    clickButton(/^D1 Agentic/);
     clickButton("10");
     expect(
       screen.getByText(/Only 4 questions available here, so this round has 4/),
     ).toBeInTheDocument();
   });
 
-  it("gives the domain and scenario chips their full name", () => {
+  it("shows the code and the full name of every domain and scenario in the focus list", () => {
     renderApp();
     clickButton("Practice");
-    expect(screen.getByRole("button", { name: /^D1 · Agentic Architecture/ })).toHaveTextContent(
-      /^D1$/,
+    openFocus();
+    expect(screen.getByRole("button", { name: /^D1 Agentic Architecture/ })).toHaveTextContent(
+      /^D1 Agentic Architecture/,
     );
-    expect(screen.getByRole("button", { name: "S1 · Scenario s1" })).toHaveTextContent(/^S1$/);
+    clickButton("By scenario");
+    expect(screen.getByRole("button", { name: "S1 Scenario s1" })).toHaveTextContent(
+      /^S1 Scenario s1$/,
+    );
   });
 
   it("puts Start round before the switches", () => {
     renderApp();
     clickButton("Practice");
+    openRoundOptions();
     const start = screen.getByRole("button", { name: "Start round" });
     const repeatSwitch = screen.getByRole("switch", { name: /Repeat wrong questions/ });
     expect(
@@ -177,11 +191,11 @@ describe("catalog page", () => {
     ).toBeTruthy();
   });
 
-  it("disables mistakes and weak domains while there are none", () => {
+  it("offers no mistakes or weak domains button while there are none", () => {
     renderApp();
     clickButton("Practice");
-    expect(screen.getByRole("button", { name: "Practice my mistakes (0)" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Practice weak domains/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Practice my mistakes/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Practice weak domains/ })).not.toBeInTheDocument();
     expect(screen.getByText(/No mistakes yet\./)).toBeInTheDocument();
   });
 
@@ -208,7 +222,7 @@ describe("catalog page", () => {
     renderApp([tasked]);
     clickButton("Practice");
     fireEvent.click(screen.getByText(/By task statement/));
-    clickButton("Practice task statement 1.1");
+    clickButton(/^Practice task statement 1\.1: /);
     expect(screen.getByRole("heading", { name: /Question 1 of 4/ })).toBeInTheDocument();
   });
 
@@ -252,31 +266,10 @@ describe("catalog page", () => {
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
   });
 
-  it("asks before resetting progress", async () => {
+  it("leaves resetting the progress to Settings", () => {
     renderApp();
     clickButton("Practice");
-    clickButton("Reset progress");
-    expect(questionDialog()).toHaveTextContent("cannot be undone");
-    await answerQuestion(false);
-    expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
-  });
-
-  it("resets progress after confirming and returns home", async () => {
-    saveProgress({
-      "test::d1-0": {
-        box: 3,
-        right: 2,
-        wrong: 0,
-        last: 5,
-        byDevice: { legacy: { right: 2, wrong: 0 } },
-      },
-    });
-    renderApp();
-    clickButton("Practice");
-    clickButton("Reset progress");
-    await answerQuestion(true);
-    expect(screen.getByText("Progress reset.")).toBeInTheDocument();
-    expect(screen.getByText(/20 questions · 0 practiced/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Reset progress/ })).not.toBeInTheDocument();
   });
 });
 
@@ -432,7 +425,7 @@ describe("question screen", () => {
     expect(loadHistory()).toHaveLength(5);
     expect(window.location.hash).toBe("#end");
     clickButton("Back to catalogs");
-    expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resume round" })).not.toBeInTheDocument();
   });
 
   it("goes back to the previous question and shows its feedback again", () => {
@@ -560,7 +553,7 @@ describe("leaving a round", () => {
     clickLink("CCAR-F Study");
     await answerQuestion(true);
     expect(screen.getByText("Round paused. Your progress is saved.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
   });
 
   it("asks before Help replaces a round", async () => {
@@ -916,7 +909,7 @@ describe("question dialog", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     await answerQuestion(true);
-    expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
   });
 
   it("closes an open question when the screen changes", async () => {

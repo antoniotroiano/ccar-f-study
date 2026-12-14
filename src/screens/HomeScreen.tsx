@@ -2,21 +2,28 @@
 import { Fragment, useMemo, useState } from "react";
 import { HomeDomains } from "../components/HomeDomains";
 import { Bar } from "../components/parts";
+import { RunningExam } from "../components/RunningExam";
 import { useApp } from "../context";
-import { examRemainingMs } from "../exam";
 import { pausedExamOf } from "../exam-flow";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useExamActions } from "../hooks/use-exam-actions";
+import { useResumeRound } from "../hooks/use-resume-round";
 import { useStartRound } from "../hooks/use-start-round";
-import { READY_CRITERIA_TOTAL, nextStep, readyCriteriaMet } from "../home-focus";
+import {
+  READY_CRITERIA_TOTAL,
+  nextStep,
+  readyCriteriaMet,
+  shouldStartWithDiagnostic,
+  stepHint,
+  stepLabel,
+} from "../home-focus";
 import type { NextStep } from "../home-focus";
-import { examCountdown, formatDuration } from "../lib/format";
+import { examCountdown } from "../lib/format";
 import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
-import { CONFIG } from "../config";
-import { canDiagnose, computeStats, isNewLearner, type CatalogStats } from "../stats";
+import { canDiagnose, computeStats, type CatalogStats } from "../stats";
 import { clearRun, loadBackupInfo, loadHistory } from "../storage";
 import type { Catalog, Exam, Round } from "../types";
 
@@ -25,22 +32,6 @@ interface CatalogEntry {
   stats: CatalogStats;
   paused: Round | null;
   exam: Exam | null;
-}
-
-function RunningExam({ exam, now }: { exam: Exam; now: number }) {
-  const remaining = examRemainingMs(exam, now);
-  return (
-    <div className="paused-run exam-running">
-      <div className="paused-label">
-        <span>{exam.pausedAt === null ? "Exam in progress" : "Exam paused"}</span>
-        <span>
-          {Number.isFinite(remaining)
-            ? `${formatDuration(remaining / 1000)} left`
-            : "no time limit"}
-        </span>
-      </div>
-    </div>
-  );
 }
 
 function ExamCounter({ days }: { days: number }) {
@@ -55,20 +46,6 @@ function ExamCounter({ days }: { days: number }) {
       <span>{label}</span>
     </p>
   );
-}
-
-const DIAGNOSTIC_HINT = `Not sure where to begin? ${CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains show which ones to practise first.`;
-
-function labelOf(step: NextStep): string {
-  if (step.kind === "diagnostic") return "Start with a Diagnostic";
-  if (step.kind === "domain") return `Start a ${step.domain} round`;
-  return "Practice";
-}
-
-function hintOf(step: NextStep): string {
-  if (step.kind === "diagnostic") return DIAGNOSTIC_HINT;
-  if (step.kind === "domain") return step.reason;
-  return "Every domain has been seen. Pick a focus on the catalog page.";
 }
 
 // The big numbers of the main panel: questions seen and how many conditions of the ready indicator are met
@@ -94,9 +71,10 @@ function HomeFigures({ stats }: { stats: CatalogStats }) {
 }
 
 export function HomeScreen() {
-  const { state, taskStatements, dispatch, navigate, confirm } = useApp();
+  const { state, taskStatements, navigate, confirm } = useApp();
   const examActions = useExamActions();
   const startRound = useStartRound();
+  const resume = useResumeRound();
   const { removeCatalog } = useCatalogActions();
   const [version, setVersion] = useState(0); // raised after a paused round is discarded
 
@@ -120,9 +98,11 @@ export function HomeScreen() {
   const hasDiagnostic = diagnosable !== undefined;
   const canStartWithDiagnostic =
     diagnosable !== undefined &&
-    isNewLearner(diagnosable.stats) &&
-    !diagnosable.paused &&
-    !diagnosable.exam;
+    shouldStartWithDiagnostic(
+      diagnosable.catalog,
+      diagnosable.stats,
+      diagnosable.paused !== null || diagnosable.exam !== null,
+    );
 
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
   const days = daysToExam(state.settings.examDate, now);
@@ -149,19 +129,6 @@ export function HomeScreen() {
     else if (step.kind === "domain")
       void startRound(catalog, step.domain, state.settings.length, "mixed");
     else navigate({ name: "catalog", catalogId: catalog.id });
-  }
-
-  function resume(catalog: Catalog) {
-    const round = pausedRoundOf(catalog);
-    if (!round) {
-      clearRun(catalog.id);
-      navigate(
-        { name: "home" },
-        "The paused round no longer matches the catalog and was discarded.",
-      );
-      return;
-    }
-    dispatch({ type: "startRound", round });
   }
 
   async function removeImportedCatalog(catalog: Catalog) {
@@ -228,7 +195,7 @@ export function HomeScreen() {
                   {isMain ? <HomeFigures stats={stats} /> : null}
                   <div className="catalog-body">
                     {isMain && !paused && !exam ? (
-                      <p className="home-hint">{hintOf(step)}</p>
+                      <p className="home-hint">{stepHint(step)}</p>
                     ) : null}
                     {paused ? (
                       <div className="paused-run">
@@ -248,7 +215,7 @@ export function HomeScreen() {
                           type="button"
                           onClick={() => resume(catalog)}
                         >
-                          Resume
+                          Resume round
                         </button>
                         <button
                           className="button secondary"
@@ -298,7 +265,7 @@ export function HomeScreen() {
                             type="button"
                             onClick={() => runStep(catalog, step)}
                           >
-                            {labelOf(step)}
+                            {stepLabel(step)}
                           </button>
                         ) : null}
                         {paused ? null : (

@@ -30,6 +30,21 @@ export function renderApp(catalogs: Catalog[] = [TEST_CATALOG]) {
   return render(<App catalogs={catalogs} taskStatements={TEST_TASK_STATEMENTS} />);
 }
 
+// The Practice page shows the round first; the exam setup sits behind "Mock exam"
+export const openMockExam = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Mock exam" }));
+
+// Mode, scenario exam and a new exam sit behind "Options" of the exam setup
+export const openExamOptions = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Options" }));
+
+// The two switches of a round sit behind "Options" on the round view
+export const openRoundOptions = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Options" }));
+
+// The focus of a round sits closed on its current choice; "Change" lists the choices
+export const openFocus = () => fireEvent.click(screen.getByRole("button", { name: /Change$/ }));
+
 // A place of the navigation (top bar, tab bar, "More" sheet) is a link
 export const clickLink = (name: RegExp | string) =>
   fireEvent.click(screen.getByRole("link", { name }));

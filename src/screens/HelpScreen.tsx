@@ -207,8 +207,9 @@ export function HelpScreen() {
       "Learning rounds",
       <ul>
         <li>
-          Choose a catalog and press Practice. Pick 5, 10, 15 or 20 questions and, if you like, one
-          domain.
+          Choose a catalog and press Practice. The page suggests a first step (the Diagnostic, or
+          the domain you should practise next). Or pick 5, 10, 15 or 20 questions and, under Focus,
+          one domain or scenario. A paused round shows Resume round at the top.
         </li>
         <li>
           After each answer you see why it is right or wrong and where the question comes from.
@@ -224,33 +225,33 @@ export function HelpScreen() {
           mixes in new ones.
         </li>
         <li>
-          Repeat wrong questions (switch on the catalog page, off by default): a wrong question
+          Repeat wrong questions (switch on the Practice page, off by default): a wrong question
           comes back at the end of the round, up to {CONFIG.MAX_REPEATS} times. Repeats do not count
           towards your score.
         </li>
         <li>
-          Practice my mistakes (button on the catalog page) starts a round with only the questions
-          in box 1: answered wrong or guessed, or right but rated Unsure on the first try. A
-          question leaves box 1 when you answer it right and rate it Sure.
+          Practice my mistakes (button on the Practice page, for the chosen focus) starts a round
+          with only the questions in box 1: answered wrong or guessed, or right but rated Unsure on
+          the first try. A question leaves box 1 when you answer it right and rate it Sure.
         </li>
         <li>
-          Scenario (catalog page, under Domain) starts a round with only the questions of one of the
-          six scenarios of the Exam Guide. The real exam picks 4 of the 6 at random, so practise all
-          of them. Domain and scenario are one choice: picking one clears the other.
+          Scenario (Practice page, Focus, By scenario) starts a round with only the questions of one
+          of the six scenarios of the Exam Guide. The real exam picks 4 of the 6 at random, so
+          practise all of them. Domain and scenario are one choice: picking one replaces the other.
         </li>
         <li>
-          By task statement (catalog page, under your domains) shows the rate for each of the 30
+          By task statement (Practice page, under your domains) shows the rate for each of the 30
           task statements of the Exam Guide, from {TASK_MIN_ANSWERS} answers. Every task statement
           has only a few questions, so one wrong answer moves the value a lot.
         </li>
         <li>
-          Practice weak domains (catalog page, catalogs with more than one domain) starts a round
+          Practice weak domains (Practice page, catalogs with more than one domain) starts a round
           with questions only from the domains marked weak: below {CONFIG.WEAK_THRESHOLD} % over
           your last answers, with at least {CONFIG.MIN_ANSWERS} answers. The button is grey while no
           domain is weak.
         </li>
         <li>
-          Check before answering (switch on the catalog page): tapping an answer only selects it,
+          Check before answering (switch on the Practice page): tapping an answer only selects it,
           and it counts when you press Check answer. Useful on a phone, where a slipped tap would
           count.
         </li>
@@ -264,11 +265,12 @@ export function HelpScreen() {
       "Exam simulation",
       <>
         <p>
-          Before you start, choose one of three modes. <strong>{EXAM.MINUTES} minutes</strong> is
-          like the real exam. <strong>No time limit</strong> has no clock and no feedback until you
-          submit. <strong>Review each answer</strong> has no clock either, and after each answer you
-          check it and see the explanation. Only timed exams count for the ready indicator. A timed
-          exam shows a pace hint, and the result shows where the time went.
+          The exam sits behind <strong>Mock exam</strong> on the Practice page. Under Options choose
+          one of three modes. <strong>Timed · {EXAM.MINUTES} min</strong> is like the real exam.{" "}
+          <strong>No time limit</strong> has no clock and no feedback until you submit.{" "}
+          <strong>Review each answer</strong> has no clock either, and after each answer you check
+          it and see the explanation. Only timed exams count for the ready indicator. A timed exam
+          shows a pace hint, and the result shows where the time went.
         </p>
         <p>
           Catalogs with enough questions offer an exam: {EXAM.QUESTIONS} questions in {EXAM.MINUTES}{" "}

@@ -1,22 +1,39 @@
 /* Catalog page: round setup (length, domain or scenario, switches), mistakes, weak domains,
    status per domain and task statement, reset */
-import { Fragment, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExamSetup } from "../components/ExamSetup";
-import { BackLink, Choice, DomainStatus, SwitchRow, WeakBadge, Bar } from "../components/parts";
-import { CONFIG, DOMAIN_NAMES, TASK_MIN_ANSWERS } from "../config";
+import { TaskList } from "../components/TaskList";
+import { FocusPicker } from "../components/FocusPicker";
+import type { FocusOption } from "../components/FocusPicker";
+import { Choice, DomainStatus, SwitchRow } from "../components/parts";
+import {
+  PausedRound,
+  PracticeTitle,
+  PracticeViewSwitch,
+  RunningExamNote,
+  SuggestedStep,
+} from "../components/PracticeHead";
+import type { PracticeView } from "../components/PracticeHead";
+import { CONFIG, DOMAIN_NAMES } from "../config";
 import { useApp } from "../context";
 import { LEARN } from "../data/learn";
+import { pausedExamOf } from "../exam-flow";
 import { SCENARIO_PREFIX, TASK_PREFIX } from "../focus";
+import { nextStep, shouldStartWithDiagnostic } from "../home-focus";
+import { describeRound } from "../lib/format";
 import { availableQuestionCount } from "../learning";
-import { useCatalogActions } from "../hooks/use-catalog-actions";
+import { useExamActions } from "../hooks/use-exam-actions";
+import { useResumeRound } from "../hooks/use-resume-round";
 import { useStartRound } from "../hooks/use-start-round";
 import { mistakeCountFor, pausedRoundOf } from "../round-flow";
 import { noteDomainOf } from "../search";
 import { canDiagnose, computeStats } from "../stats";
-import { repeatWrongEnabled } from "../storage";
+import { clearRun, repeatWrongEnabled } from "../storage";
 import type { Catalog, RoundMode } from "../types";
 
 // Scenarios that at least one question of the catalog belongs to
+const ALL_FOCUS: FocusOption = { value: "all", code: "All", name: "All domains" };
+
 function scenariosInCatalog(catalog: Catalog) {
   return (catalog.scenarios ?? []).filter((scenario) =>
     catalog.questions.some((question) => question.scenario === scenario.id),
@@ -24,9 +41,14 @@ function scenariosInCatalog(catalog: Catalog) {
 }
 
 export function CatalogScreen({ catalogId }: { catalogId: string }) {
-  const { state, taskStatements, navigate, updateSettings } = useApp();
-  const { resetCatalog } = useCatalogActions();
+  const { state, taskStatements, navigate, updateSettings, confirm } = useApp();
   const startRound = useStartRound();
+  const resumeRound = useResumeRound();
+  const examActions = useExamActions();
+  const [view, setView] = useState<PracticeView>("round");
+  const [showsOptions, setShowsOptions] = useState(false);
+  const [, setVersion] = useState(0); // raised after a paused round is discarded
+  const [now] = useState(() => Date.now()); // the page is drawn again on every visit
   const { settings } = state;
   const catalog = state.catalogs.find((item) => item.id === catalogId);
 
@@ -55,313 +77,292 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const roundSize = Math.min(roundLength, availableCount);
   const isShort = availableCount < settings.length;
   const mistakeCount = mistakeCountFor(catalog, roundFilter, taskStatements);
-  const hasPausedRound = pausedRoundOf(catalog) !== null;
+  const pausedRound = pausedRoundOf(catalog);
+  const hasPausedRound = pausedRound !== null;
+  const runningExam = catalog.noExam ? null : pausedExamOf(catalog);
+  const hasExamView = !catalog.noExam && !catalog.fixedRound;
+  const activeView = hasExamView ? view : "round";
+  const startsWithDiagnostic = shouldStartWithDiagnostic(
+    catalog,
+    stats,
+    hasPausedRound || runningExam !== null,
+  );
+  const suggestion = nextStep(stats, startsWithDiagnostic);
+  const showsSuggestion =
+    !catalog.fixedRound &&
+    !hasPausedRound &&
+    runningExam === null &&
+    suggestion.kind !== "practice";
+  // One filled button per panel: a paused round or a suggestion comes first, Start round is the second action
+  const startClass = hasPausedRound || showsSuggestion ? "button secondary" : "button";
   const isRepeatOn = repeatWrongEnabled(settings, catalog);
-  const chosenScenario = scenarios.find((scenario) => SCENARIO_PREFIX + scenario.id === focus);
+  const domainOptions: FocusOption[] = domainsInCatalog.map((domain) => ({
+    value: domain,
+    code: domain,
+    name: DOMAIN_NAMES[domain],
+    domain,
+  }));
+  const scenarioOptions: FocusOption[] = scenarios.map((scenario, index) => ({
+    value: SCENARIO_PREFIX + scenario.id,
+    code: `S${index + 1}`,
+    name: scenario.title,
+  }));
+  // The code of the chosen domain or scenario, for the label of the button that follows the focus
+  const focusCode =
+    [...domainOptions, ...scenarioOptions].find((option) => option.value === roundFilter)?.code ??
+    null;
 
   function start(filter: string, length: number, mode: RoundMode) {
     if (catalog) startRound(catalog, filter, length, mode);
   }
 
-  async function resetProgress() {
-    if (catalog && (await resetCatalog(catalog))) navigate({ name: "home" }, "Progress reset.");
+  // Inside the round panel the headings sit one level below "Round"; the fixed round has no such panel
+  const SectionHeading = isFixedRound ? "h2" : "h3";
+
+  async function discardRound() {
+    const question = "Discard the paused round? Answers already given stay in your statistics.";
+    if (!catalog || !(await confirm(question, { confirmLabel: "Discard" }))) return;
+    clearRun(catalog.id);
+    setVersion((value) => value + 1);
+  }
+
+  function runSuggestion() {
+    if (suggestion.kind === "diagnostic") navigate({ name: "diagnostic" });
+    else if (suggestion.kind === "domain") start(suggestion.domain, settings.length, "mixed");
   }
 
   const switches = (
     <>
-      <h2>Options</h2>
-      <SwitchRow
-        id="repeat-label"
-        label="Repeat wrong questions"
-        isOn={isRepeatOn}
-        onToggle={() =>
-          updateSettings({ repeat: { ...settings.repeat, [catalog.id]: !isRepeatOn } })
-        }
+      <button
+        className="text-toggle options-toggle"
+        type="button"
+        aria-expanded={showsOptions}
+        onClick={() => setShowsOptions(!showsOptions)}
       >
-        A wrong question comes back at the end of the round, up to {CONFIG.MAX_REPEATS} times. If it
-        is still wrong after that, it goes to box 1 and returns in a later round. Repeats do not
-        count towards your score.
-      </SwitchRow>
-      <SwitchRow
-        id="check-first-label"
-        label="Check before answering"
-        isOn={settings.checkFirst}
-        onToggle={() => updateSettings({ checkFirst: !settings.checkFirst })}
-      >
-        Tapping an answer only selects it. The answer counts when you press &quot;Check
-        answer&quot;. Useful on a phone.
-      </SwitchRow>
-    </>
-  );
-
-  const mistakes = (
-    <>
-      <div className="button-row">
-        <button
-          className="button secondary"
-          type="button"
-          disabled={mistakeCount === 0}
-          onClick={() => start(roundFilter, roundLength, "mistakes")}
-        >
-          Practice my mistakes ({mistakeCount})
-        </button>
-      </div>
-      <p className="hint">
-        {mistakeCount === 0 ? "No mistakes yet. " : ""}Mistakes are the questions in box 1: answered
-        wrong or guessed, or right but rated Unsure on the first try. They leave it when you answer
-        them right and rate them Sure.
-      </p>
-    </>
-  );
-
-  const resetZone = (
-    <div className="button-row danger-zone">
-      <button className="button ghost danger" type="button" onClick={resetProgress}>
-        Reset progress
+        Options
       </button>
-    </div>
+      {showsOptions ? (
+        <>
+          <SwitchRow
+            id="repeat-label"
+            label="Repeat wrong questions"
+            isOn={isRepeatOn}
+            onToggle={() =>
+              updateSettings({ repeat: { ...settings.repeat, [catalog.id]: !isRepeatOn } })
+            }
+          >
+            A wrong question comes back at the end of the round, up to {CONFIG.MAX_REPEATS} times.
+          </SwitchRow>
+          <SwitchRow
+            id="check-first-label"
+            label="Check before answering"
+            isOn={settings.checkFirst}
+            onToggle={() => updateSettings({ checkFirst: !settings.checkFirst })}
+          >
+            Tapping an answer only selects it. It counts when you press &quot;Check answer&quot;.
+          </SwitchRow>
+        </>
+      ) : null}
+    </>
+  );
+
+  // Without a mistake there is nothing to start, so the button only appears when it can be used
+  const mistakes =
+    mistakeCount === 0 ? (
+      <p className="hint">No mistakes yet.</p>
+    ) : (
+      <>
+        <div className="button-row">
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => start(roundFilter, roundLength, "mistakes")}
+          >
+            Practice my mistakes{focusCode ? ` in ${focusCode}` : ""} ({mistakeCount})
+          </button>
+        </div>
+        <p className="hint">Questions you got wrong, guessed or rated Unsure.</p>
+      </>
+    );
+
+  const helpLink = (
+    <p className="hint">
+      <button className="link-button" type="button" onClick={() => navigate({ name: "help" })}>
+        How rounds work
+      </button>
+    </p>
   );
 
   if (isFixedRound) {
     return (
       <section className="screen">
-        <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-        <h1 className="page-title">{catalog.title}</h1>
+        <PracticeTitle title={catalog.title} />
         <div className="two-col">
           <div>
+            {pausedRound ? (
+              <PausedRound
+                round={pausedRound}
+                onResume={() => resumeRound(catalog)}
+                onDiscard={discardRound}
+              />
+            ) : null}
             <p className="round-summary">
               This catalog has {catalog.questions.length} questions. Every round uses all of them.
             </p>
-            {hasPausedRound ? (
-              <p className="hint">Starting a new round replaces your paused round.</p>
-            ) : null}
-            <div className="button-row">
+            <div className="button-row practice-start">
               <button
-                className="button"
+                className={startClass}
                 type="button"
                 onClick={() => start("all", catalog.questions.length, "mixed")}
               >
                 Start round
               </button>
             </div>
-            <h2>Focused practice</h2>
+            <SectionHeading>Focused practice</SectionHeading>
             {mistakes}
             {switches}
+            {helpLink}
           </div>
           <div>
             <DomainStatus domains={stats.domains} />
           </div>
         </div>
-        {resetZone}
       </section>
     );
   }
 
   const weakCount = stats.weakDomains.length;
+  const showsDiagnosticSuggestion = showsSuggestion && suggestion.kind === "diagnostic";
+  // The suggestion already starts the one weak domain, so a second button for it would repeat the action
+  const suggestionCoversWeak = showsSuggestion && suggestion.kind === "domain" && weakCount === 1;
+  const showsWeak = domainsInCatalog.length > 1 && weakCount > 0 && !suggestionCoversWeak;
+  const showsDiagnostic = canDiagnose(catalog, stats) && !showsDiagnosticSuggestion;
+  const showsFocusedPractice = showsWeak || showsDiagnostic;
+  const roundSummary = describeRound(availableCount, roundSize, isShort, focusCode);
   return (
     <section className="screen">
-      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-      <h1 className="page-title">{catalog.title}</h1>
+      <PracticeTitle title={catalog.title} />
+      {hasExamView ? <PracticeViewSwitch view={activeView} onChange={setView} /> : null}
       <div className="two-col">
-        <div className="panel">
-          <h2>Round</h2>
-          <h3>Questions per round</h3>
-          <div className="choice-group" role="group" aria-label="Questions per round">
-            {CONFIG.ROUND_LENGTHS.map((length) => (
-              <Choice
-                key={length}
-                label={String(length)}
-                isSelected={settings.length === length}
-                onSelect={() => updateSettings({ length })}
-              />
-            ))}
-          </div>
-          {domainsInCatalog.length > 1 ? (
-            <>
-              <h2>Domain</h2>
-              <div className="choice-group" role="group" aria-label="Domain filter">
-                <Choice
-                  label="All"
-                  isSelected={focus === "all"}
-                  onSelect={() => updateSettings({ domain: "all" })}
-                />
-                {domainsInCatalog.map((domain) => (
-                  <Choice
-                    key={domain}
-                    label={domain}
-                    fullName={`${domain} · ${DOMAIN_NAMES[domain]}`}
-                    isSelected={focus === domain}
-                    onSelect={() => updateSettings({ domain })}
-                  />
-                ))}
-              </div>
-              {focus in DOMAIN_NAMES ? (
-                <p className="hint">
-                  <strong>{DOMAIN_NAMES[focus as keyof typeof DOMAIN_NAMES]}</strong>
-                </p>
-              ) : null}
-            </>
-          ) : null}
-          {scenarios.length > 1 ? (
-            <>
-              <h2>Scenario</h2>
-              <div className="choice-group" role="group" aria-label="Scenario filter">
-                {scenarios.map((scenario, index) => (
-                  <Choice
-                    key={scenario.id}
-                    label={`S${index + 1}`}
-                    fullName={`S${index + 1} · ${scenario.title}`}
-                    isSelected={focus === SCENARIO_PREFIX + scenario.id}
-                    onSelect={() => updateSettings({ domain: SCENARIO_PREFIX + scenario.id })}
-                  />
-                ))}
-              </div>
-              {chosenScenario ? (
-                <p className="hint">
-                  <strong>{chosenScenario.title}</strong>
-                </p>
-              ) : null}
-              <p className="hint choice-note">
-                A round uses one focus: all questions, one domain or one scenario. Choosing one
-                clears the other.
-              </p>
-            </>
-          ) : null}
-          <p className={`round-summary${isShort ? " short" : ""}`}>
-            {isShort
-              ? `Only ${availableCount} question${availableCount === 1 ? "" : "s"} available here, so this round has ${roundSize}.`
-              : `This round has ${roundSize} questions.`}
-          </p>
-          {hasPausedRound ? (
-            <p className="hint">Starting a new round replaces your paused round.</p>
-          ) : null}
-          <div className="button-row">
-            <button
-              className="button"
-              type="button"
-              disabled={roundSize === 0}
-              onClick={() => start(roundFilter, roundLength, "mixed")}
-            >
-              Start round
-            </button>
-          </div>
-          <h2>Focused practice</h2>
-          {mistakes}
-          {domainsInCatalog.length > 1 ? (
-            <>
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  type="button"
-                  disabled={weakCount === 0}
-                  onClick={() => start("all", settings.length, "weak")}
-                >
-                  Practice weak domains
-                  {weakCount > 0
-                    ? ` (${stats.weakDomains.map((item) => item.domain).join(", ")})`
-                    : ""}
-                </button>
-              </div>
-              <p className="hint">
-                {weakCount === 0 ? "No weak areas yet. " : ""}A round with questions only from the
-                domains where your last answers are below {CONFIG.WEAK_THRESHOLD} % (at least{" "}
-                {CONFIG.MIN_ANSWERS} answers in the domain).
-              </p>
-            </>
-          ) : null}
-          {canDiagnose(catalog, stats) ? (
-            <>
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  type="button"
-                  onClick={() => navigate({ name: "diagnostic" })}
-                >
-                  Diagnostic
-                </button>
-              </div>
-              <p className="hint">
-                A round of {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains. The result
-                names the domains to practise first.
-              </p>
-            </>
-          ) : null}
-          {switches}
-        </div>
         <div className="panel-column">
-          {catalog.noExam ? null : (
+          {activeView === "exam" ? (
             <div className="panel">
               <ExamSetup catalog={catalog} />
             </div>
+          ) : (
+            <>
+              <div className="panel">
+                <h2 className="sr-only">Round</h2>
+                {pausedRound ? (
+                  <PausedRound
+                    round={pausedRound}
+                    onResume={() => resumeRound(catalog)}
+                    onDiscard={discardRound}
+                  />
+                ) : null}
+                {runningExam ? (
+                  <RunningExamNote
+                    exam={runningExam}
+                    now={now}
+                    onResume={() => examActions.resume(catalog)}
+                  />
+                ) : null}
+                {showsSuggestion ? <SuggestedStep step={suggestion} onRun={runSuggestion} /> : null}
+                {hasPausedRound || runningExam ? <h3>New round</h3> : null}
+                <h3>Questions per round</h3>
+                <div className="choice-group" role="group" aria-label="Questions per round">
+                  {CONFIG.ROUND_LENGTHS.map((length) => (
+                    <Choice
+                      key={length}
+                      label={String(length)}
+                      isSelected={settings.length === length}
+                      onSelect={() => updateSettings({ length })}
+                    />
+                  ))}
+                </div>
+                {domainsInCatalog.length > 1 || scenarios.length > 1 ? (
+                  <>
+                    <h3>Focus</h3>
+                    <FocusPicker
+                      all={ALL_FOCUS}
+                      domains={domainsInCatalog.length > 1 ? domainOptions : []}
+                      scenarios={scenarios.length > 1 ? scenarioOptions : []}
+                      focus={focus}
+                      onSelect={(value) => updateSettings({ domain: value })}
+                    />
+                  </>
+                ) : null}
+                <p className={`round-summary${isShort ? " short" : ""}`}>{roundSummary}</p>
+                <div className="button-row practice-start">
+                  <button
+                    className={startClass}
+                    type="button"
+                    disabled={roundSize === 0}
+                    onClick={() => start(roundFilter, roundLength, "mixed")}
+                  >
+                    Start round
+                  </button>
+                </div>
+                {mistakes}
+                {switches}
+                {helpLink}
+              </div>
+              {showsFocusedPractice ? (
+                <div className="panel">
+                  <h2>Focused practice</h2>
+                  <p className="hint">Ignores the focus above.</p>
+                  {showsWeak ? (
+                    <>
+                      <div className="button-row">
+                        <button
+                          className="button secondary"
+                          type="button"
+                          onClick={() => start("all", settings.length, "weak")}
+                        >
+                          Practice weak domains (
+                          {stats.weakDomains.map((item) => item.domain).join(", ")})
+                        </button>
+                      </div>
+                      <p className="hint">
+                        Only domains below {CONFIG.WEAK_THRESHOLD} % over your last answers.
+                      </p>
+                    </>
+                  ) : null}
+                  {showsDiagnostic ? (
+                    <>
+                      <div className="button-row">
+                        <button
+                          className="button secondary"
+                          type="button"
+                          onClick={() => navigate({ name: "diagnostic" })}
+                        >
+                          Diagnostic
+                        </button>
+                      </div>
+                      <p className="hint">
+                        {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains.
+                      </p>
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
+            </>
           )}
+        </div>
+        <div className="panel-column">
           {stats.domains.length > 0 ? (
             <div className="panel">
               <DomainStatus domains={stats.domains} />
             </div>
           ) : null}
-          {stats.statements.length > 0 ? (
-            <details className="task-details panel">
-              <summary>By task statement ({stats.statements.length})</summary>
-              <p className="hint">
-                The task statements of the Exam Guide. Rate of all your answers to questions of this
-                task statement, shown from {TASK_MIN_ANSWERS} answers. Every task statement has only
-                a few questions, so treat single values with care. Safe: questions in box{" "}
-                {CONFIG.SAFE_BOX} or higher, which takes about three right answers in a row rated
-                Sure.
-              </p>
-              <ul className="task-list">
-                {stats.statements.map((item) => (
-                  <li className="task-row" key={item.id}>
-                    <span className="domain-name">{item.id}</span>
-                    <span className="task-title">
-                      {item.title}
-                      {item.isWeak ? (
-                        <Fragment>
-                          {" "}
-                          <WeakBadge />
-                        </Fragment>
-                      ) : null}
-                    </span>
-                    <span className="domain-score">
-                      {item.hasData && item.allTime.rate !== null
-                        ? `${item.allTime.rate} % · `
-                        : ""}
-                      {item.allTime.total} {item.allTime.total === 1 ? "answer" : "answers"}
-                    </span>
-                    {item.hasData && item.allTime.rate !== null ? (
-                      <Bar percent={item.allTime.rate} />
-                    ) : (
-                      <div className="bar" />
-                    )}
-                    <span className="task-safe">
-                      {item.safe} of {item.questions} safe
-                    </span>
-                    {noteDomainOf(item.id, LEARN) ? (
-                      <button
-                        className="button ghost task-note"
-                        type="button"
-                        aria-label={`Read the study note for task statement ${item.id}`}
-                        onClick={() => navigate({ name: "learn", taskId: item.id })}
-                      >
-                        Note
-                      </button>
-                    ) : null}
-                    <button
-                      className="button ghost task-practice"
-                      type="button"
-                      aria-label={`Practice task statement ${item.id}`}
-                      onClick={() => start(TASK_PREFIX + item.id, settings.length, "mixed")}
-                    >
-                      Practice
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
+          <TaskList
+            statements={stats.statements}
+            hasNote={(taskId) => noteDomainOf(taskId, LEARN) !== null}
+            onPractice={(taskId) => start(TASK_PREFIX + taskId, settings.length, "mixed")}
+            onNote={(taskId) => navigate({ name: "learn", taskId })}
+          />
         </div>
       </div>
-      {resetZone}
     </section>
   );
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { tallyCounts } from "../stats";
 import {
+  describePausedRound,
+  describeRound,
   examCountdown,
   formatCheckedDate,
   formatDuration,
@@ -108,5 +110,52 @@ describe("formatTableRate and rateNote", () => {
   it("shows the rate with enough answers", () => {
     expect(formatTableRate(tallyCounts(8, 10))).toBe("80 %");
     expect(rateNote(tallyCounts(8, 10))).toBeUndefined();
+  });
+});
+
+describe("describeRound", () => {
+  it("names the size of a full round", () => {
+    expect(describeRound(40, 10, false)).toBe("This round has 10 questions.");
+  });
+
+  it("names the focus of the round", () => {
+    expect(describeRound(40, 10, false, "D3")).toBe("This round has 10 questions in D3.");
+  });
+
+  it("says why a round is shorter than chosen", () => {
+    expect(describeRound(6, 6, true)).toBe("Only 6 questions available here, so this round has 6.");
+  });
+
+  it("uses the singular for one question", () => {
+    expect(describeRound(1, 1, true)).toBe("Only 1 question available here, so this round has 1.");
+  });
+
+  it("asks for another focus when nothing is available", () => {
+    expect(describeRound(0, 0, true)).toBe(
+      "No questions in this focus yet. Choose another domain.",
+    );
+  });
+});
+
+describe("describePausedRound", () => {
+  it("is empty for a mixed round over everything", () => {
+    expect(describePausedRound("all", "mixed", [])).toBe("");
+  });
+
+  it("names a domain, a task statement and a scenario", () => {
+    expect(describePausedRound("D3", "mixed", [])).toBe("D3");
+    expect(describePausedRound("task:1.3", "mixed", [])).toBe("Task 1.3");
+    expect(describePausedRound("scenario:b", "mixed", ["a", "b"])).toBe("S2");
+  });
+
+  it("falls back to Scenario when the scenario is unknown", () => {
+    expect(describePausedRound("scenario:x", "mixed", ["a"])).toBe("Scenario");
+  });
+
+  it("puts the mode in front and says mistakes happen in a place", () => {
+    expect(describePausedRound("D1", "mistakes", [])).toBe("Mistakes in D1");
+    expect(describePausedRound("all", "weak", [])).toBe("Weak domains");
+    expect(describePausedRound("D2", "weak", [])).toBe("Weak domains · D2");
+    expect(describePausedRound("all", "mistakes", [])).toBe("Mistakes");
   });
 });

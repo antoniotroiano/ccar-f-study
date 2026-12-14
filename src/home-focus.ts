@@ -1,7 +1,9 @@
 /* What the start page recommends next. Pure logic over the statistics, nothing is stored. */
-import { DOMAIN_NAMES } from "./config";
+import { CONFIG, DOMAIN_NAMES } from "./config";
 import type { Domain } from "./config";
+import { canDiagnose, isNewLearner } from "./stats";
 import type { CatalogStats, DomainStats } from "./stats";
+import type { Catalog } from "./types";
 
 export type NextStep =
   | { kind: "diagnostic" }
@@ -24,6 +26,29 @@ function leastSeenDomain(domains: DomainStats[]): DomainStats | null {
   return open.reduce((lowest, item) =>
     item.coverage.percent < lowest.coverage.percent ? item : lowest,
   );
+}
+
+// The diagnostic is the way in for a learner who has not started and has nothing paused or running
+export function shouldStartWithDiagnostic(
+  catalog: Catalog,
+  stats: CatalogStats,
+  hasRunInProgress: boolean,
+): boolean {
+  return canDiagnose(catalog, stats) && isNewLearner(stats) && !hasRunInProgress;
+}
+
+const DIAGNOSTIC_HINT = `Not sure where to begin? ${CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains show which ones to practise first.`;
+
+export function stepLabel(step: NextStep): string {
+  if (step.kind === "diagnostic") return "Start with a Diagnostic";
+  if (step.kind === "domain") return `Start a ${step.domain} round`;
+  return "Practice";
+}
+
+export function stepHint(step: NextStep): string {
+  if (step.kind === "diagnostic") return DIAGNOSTIC_HINT;
+  if (step.kind === "domain") return step.reason;
+  return "Every domain has been seen. Pick a focus on the catalog page.";
 }
 
 // A learner who has not started gets the diagnostic. Later: the weakest domain, else the least seen one.

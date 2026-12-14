@@ -13,9 +13,23 @@ beforeEach(() => {
 const SAVED_AT = Date.UTC(2026, 11, 13, 12);
 
 describe("diagnostic on the catalog page", () => {
-  it("starts the diagnostic from the Practice page", () => {
+  it("suggests the diagnostic to a new learner on the Practice page", () => {
     renderApp();
     clickButton("Practice");
+    clickButton("Start with a Diagnostic");
+    expect(window.location.hash).toBe("#diagnostic");
+  });
+
+  it("keeps the Diagnostic button under Focused practice for a learner who has started", () => {
+    renderApp();
+    clickButton("Practice");
+    clickButton("5");
+    clickButton("Start round");
+    clickButton(/Pause/);
+    clickButton("New round");
+    expect(
+      screen.queryByRole("button", { name: "Start with a Diagnostic" }),
+    ).not.toBeInTheDocument();
     clickButton("Diagnostic");
     expect(window.location.hash).toBe("#diagnostic");
   });

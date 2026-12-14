@@ -26,6 +26,25 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - **Backup reminder:** the start page offers "Back up now" when the last backup is more than 30 days old (or missing)
   and at least 20 answers exist. It can be switched off in Settings.
 - Reported questions can be exported from Settings, too.
+- **Practice page rebuilt** (`#catalog/<id>`): a switch at the top shows either **Round** or **Mock exam**, so each
+  has only its own setup. In Round, the page suggests your next step (the Diagnostic for a new learner, later a round in
+  your weakest domain, or **Resume round** with its progress for a paused round) as the one filled button, and Start
+  round is the second action. The focus of a round is one choice
+  with the full names of the domains and the colour tag D1 to D5; it sits closed on the current focus and opens with
+  "Change", the scenarios are behind "By scenario", and choosing one replaces the other. **Start round** is a full-width
+  button that is in reach of the thumb on a phone. "Practice my mistakes" names the focus it follows and appears only
+  when there is a mistake. The two switches (repeat wrong questions, check before answering) are behind "Options". The
+  weak domains and the Diagnostic sit in their own card "Focused practice", which only shows what can be used.
+  "Your domains" is one line until you have answered a question, and a weak domain keeps its bar at full width. In Mock exam, one **Start exam** button and the
+  length and mode above it; the mode, the scenario exam and, for a running exam, a new exam and Discard are behind
+  "Options". The task statements are grouped by domain (the domain with the most weak statements opens by itself), a
+  whole row is one tap to practise it, and the study note is the book button next to it. Hints are one line each, and
+  "How rounds work" opens the Help. The open focus choice is a two-column grid, "Options" and "By scenario" are plain
+  text folds, and all buttons of a panel are full width on a phone. A paused round names what it is (for example
+  "Paused round · D3"), can be discarded right there, and the setup below it is headed "New round". The weak-domains
+  button is left out when the suggestion already starts the one weak domain. A task row says "Practise" and counts
+  "learned" questions instead of "safe". The domain bars in "Your domains" use the colour of their domain, as on Home.
+  Home says "Resume round", and the exam block is called "Mock exam" like the switch.
 
 **Changed**
 
@@ -60,8 +79,7 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   (not red) when little time is left, because red only means a wrong answer. Buttons have a 1 px border, and the
   domains in the diagnostic cards carry their tag. Other pages take the new colours and font; their layout follows in
   later steps.
-- The catalog page shows **Start round** right after the choice of focus; the switches and focused practice follow.
-  The domain and scenario buttons have their full names as tooltips.
+- **Reset progress** moved from the Practice page to Settings, where it was already offered for each catalog.
 - After you answer, the explanation repeats the text of the answer (in rounds, in exam review and in "Try a
   question"), so you do not have to scroll back up. On a wide screen it stays hidden because the answers are beside it.
 - The exam header on phones is shorter: the first answer is higher on the screen.
@@ -69,7 +87,7 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - Study notes have a readable line length on wide screens.
 - The statistics table shows a dash for too little data and the name of each domain.
 - The app starts in dark mode when your device is set to dark and you have not chosen a theme yet.
-- Disabled buttons are drawn as an outline instead of a grey area, and the search field has a clearer border.
+- Disabled buttons keep their look at 45 % opacity, and the search field has a clearer border.
 - **Home redesigned:** a dark header from edge to edge with a soft glow of the five domain colours (the top bar lies on it) and
   the title "CCAR-F Study" in one large line, and below it a panel with two large figures (questions seen, and how many of the three conditions of the ready indicator are met), one
   recommended next step and a list of the five domains with the share of their questions seen. The next step is the
@@ -89,6 +107,10 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - Safe areas: bars, toast and content respect the notch in landscape too, and the toast no longer hides behind the
   bottom bar.
 - Domain and scenario buttons in the catalog no longer leave single buttons alone on a second line.
+- The Practice page has a clean heading outline (Round, Focused practice and their parts), no "Home" back link on a
+  tab page, and a plain line instead of "Only 0 questions available" when a focus has no questions.
+- A paused round no longer warns that a new round replaces it without offering to resume it.
+- No word stands alone on the last line of a hint.
 
 ## 0.4.0 (2026-12-13)
 

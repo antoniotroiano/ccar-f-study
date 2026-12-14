@@ -19,6 +19,7 @@ import { APP_VERSION } from "../version";
 import {
   answerQuestion,
   clickBackLink,
+  openRoundOptions,
   clickButton,
   clickLink,
   noQuestionDialog,
@@ -242,6 +243,7 @@ describe("learning settings", () => {
     expect(loadSettings().checkFirst).toBe(true);
     clickBackLink("Home");
     clickButton("Practice");
+    openRoundOptions();
     expect(switchNamed("Check before answering")).toHaveAttribute("aria-checked", "true");
   });
 
@@ -251,6 +253,7 @@ describe("learning settings", () => {
     expect(loadSettings().repeatDefault).toBe(true);
     clickBackLink("Home");
     clickButton("Practice");
+    openRoundOptions();
     expect(switchNamed("Repeat wrong questions")).toHaveAttribute("aria-checked", "true");
   });
 

@@ -219,9 +219,7 @@ p {
 }
 
 .button:disabled {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--ink-soft);
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -386,7 +384,7 @@ p {
   cursor: pointer;
 }
 .catalog-add-plus {
-  font-size: 2rem;
+  font-size: 1.5rem; /* headline step of the type ramp */
   font-weight: 300;
   line-height: 1;
 }
@@ -608,7 +606,7 @@ p {
 .bar-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--primary);
+  background: var(--domain-color, var(--primary));
 }
 
 .topbar {
@@ -1261,6 +1259,161 @@ p {
   letter-spacing: -0.01em;
 }
 
+.page-title strong {
+  font-weight: 700;
+}
+
+/* Practice: switch between round and mock exam, and the next step above the round setup */
+.practice-switch {
+  margin: 16px 0;
+}
+.practice-suggestion {
+  margin-bottom: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.practice-suggestion .paused-run {
+  margin-top: 0;
+}
+.practice-suggestion .button-row {
+  margin-top: 12px;
+}
+
+/* The start button spans the width of the panel on phones, where the thumb reaches it */
+@media (max-width: 639px) {
+  .panel-column .button-row .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* Focus of a round: closed it shows the current choice, open it lists all choices */
+.focus-picker {
+  display: grid;
+  gap: 8px;
+}
+.focus-current,
+.focus-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.focus-current {
+  font-weight: 600;
+}
+.focus-option[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 600;
+}
+/* The choices sit in two columns: code and tick on top, the name below, so 11 choices stay short */
+.focus-option {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 8px 10px;
+}
+.focus-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.focus-option .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.focus-option-name {
+  min-width: 0;
+  line-height: 1.3;
+}
+.focus-code {
+  flex: none;
+  min-width: 48px;
+  padding: 2px 10px;
+  border: 1px solid var(--domain-text, var(--line-ui));
+  border-radius: var(--radius-full);
+  color: var(--domain-text, var(--ink));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.focus-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+.focus-current[aria-expanded]:not([aria-expanded="false"]) .focus-action {
+  color: var(--ink);
+}
+/* The same chevron as the other fold-outs */
+.focus-action::after,
+.text-toggle::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-bottom: 3px;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+.focus-current[aria-expanded="true"] .focus-action::after,
+.text-toggle[aria-expanded="true"]::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+.focus-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.focus-list .focus-option-name {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+/* A fold that only opens more: plain text with a chevron, so it does not look like an action */
+.text-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.exam-options-toggle,
+.options-toggle {
+  margin-top: 20px;
+}
+.exam-options {
+  margin-top: 12px;
+}
+@media (hover: hover) {
+  .focus-current:hover,
+  .focus-option:hover {
+    border-color: var(--primary);
+  }
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -1279,10 +1432,7 @@ p {
   margin-bottom: 8px;
   font-size: 0.875rem;
   color: var(--ink-soft);
-}
-
-.hint.choice-note {
-  margin-top: 14px;
+  text-wrap: pretty; /* no single word alone on the last line */
 }
 
 .page-title + .choice-group {
@@ -1345,9 +1495,6 @@ p {
   font-weight: 700; /* a plain warning: red is only for wrong answers */
 }
 
-.danger-zone {
-  margin-top: 32px;
-}
 /* Red only ever means "wrong" (DESIGN.md), so the dangerous buttons are plain outlined buttons. The confirmation
    dialog and the text above them carry the warning. */
 .button.ghost.danger {
@@ -1374,7 +1521,19 @@ p {
 }
 
 .domain-list-wide .domain-row {
-  grid-template-columns: 2.5rem 1fr auto auto;
+  grid-template-columns: 2.5rem 1fr auto 7rem;
+}
+/* Phones: the weak mark goes under the bar, so the bar keeps its width in every row */
+@media (max-width: 639px) {
+  .domain-list-wide .domain-row {
+    grid-template-columns: 2.5rem minmax(80px, 1fr) auto;
+  }
+  .domain-flag {
+    grid-column: 2 / -1;
+  }
+  .domain-flag:empty {
+    display: none;
+  }
 }
 
 /* Question: repeat chip and rating bar */
@@ -2743,42 +2902,137 @@ code {
   cursor: pointer;
 }
 
-/* Task statement list (catalog page) */
-.task-details {
-  margin-top: 16px;
-}
-.task-details summary {
-  font-weight: 600;
+/* Task statements (Practice page): grouped by domain, one tap on a row practises it */
+.task-details > summary,
+.task-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
   cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.task-details > summary::-webkit-details-marker,
+.task-group > summary::-webkit-details-marker {
+  display: none;
+}
+/* The same chevron as the other fold-outs */
+.task-details > summary::after,
+.task-group > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 3px 0;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+.task-details > summary {
+  justify-content: space-between;
+}
+.task-details[open] > summary::after,
+.task-group[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+.task-group {
+  border-top: 1px solid var(--line);
+}
+.task-group-name {
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.task-group-count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 .task-list {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
 }
 .task-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.task-main {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto auto;
-  gap: 2px 8px;
+  align-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.task-head {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
   align-items: baseline;
+  gap: 2px 6px;
 }
-.task-row .bar {
-  grid-column: 2 / 5;
+.task-head .badge-weak {
+  grid-column: 2;
+  justify-self: start;
 }
-.task-safe {
-  grid-column: 5;
-  grid-row: 2;
-  font-size: 0.75rem;
-  color: var(--ink-soft);
-  text-align: right;
-  white-space: nowrap;
+.task-id {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .task-title {
   font-size: 0.875rem;
+  line-height: 1.3;
 }
-
+.task-facts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.task-facts > span:nth-child(2) {
+  margin-left: auto;
+}
+.task-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.task-main .icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.task-row .task-note {
+  flex: none;
+  align-self: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+@media (hover: hover) {
+  .task-main:hover {
+    border-color: var(--primary);
+  }
+}
 /* "More" sheet of the phone. Safe areas: bottom inset and sides are added to its padding. */
 .sheet-backdrop {
   position: fixed;
@@ -2915,64 +3169,6 @@ code {
 }
 [tabindex="-1"]:focus {
   outline: none;
-}
-
-/* Catalog screen: main entry and task statement practice */
-.task-row .task-note,
-.task-row .task-practice {
-  min-height: 44px;
-  padding: 0 12px;
-  grid-row: 1;
-  align-self: center;
-}
-.task-row .task-note {
-  grid-column: 4;
-}
-.task-row .task-practice {
-  grid-column: 5;
-}
-.task-title .badge-weak {
-  margin-left: 4px;
-}
-
-/* Narrow screens: title on its own line, then rate and safe count, the bar, and the buttons (no sideways scrolling) */
-@media (max-width: 600px) {
-  .task-row {
-    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  }
-  .task-row .domain-name {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .task-row .task-title {
-    grid-row: 1;
-    grid-column: 2 / 4;
-  }
-  .task-row .domain-score {
-    grid-row: 2;
-    grid-column: 2;
-    text-align: left;
-  }
-  .task-row .task-safe {
-    grid-row: 2;
-    grid-column: 3;
-  }
-  .task-row .bar {
-    grid-row: 3;
-    grid-column: 2 / 4;
-  }
-  .task-row .task-note,
-  .task-row .task-practice {
-    grid-row: 4;
-    margin-top: 4px;
-  }
-  .task-row .task-note {
-    grid-column: 2;
-    justify-self: start;
-  }
-  .task-row .task-practice {
-    grid-column: 3;
-  }
 }
 
 /* Search and note links */

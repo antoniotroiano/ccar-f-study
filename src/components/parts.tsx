@@ -1,13 +1,15 @@
 /* Small building blocks used on several screens. They use the class names of the old stylesheet. */
 import type { ReactNode } from "react";
 import { CONFIG } from "../config";
+import type { Domain } from "../config";
 import { formatRate } from "../lib/format";
 import type { DomainStats } from "../stats";
 import { Icon } from "./Icon";
 
-export function Bar({ percent }: { percent: number }) {
+// With a domain the fill takes its colour, as on Home; the code next to the bar carries the meaning
+export function Bar({ percent, domain }: { percent: number; domain?: Domain }) {
   return (
-    <div className="bar">
+    <div className="bar" data-domain={domain}>
       <div className="bar-fill" style={{ width: `${percent}%` }} />
     </div>
   );
@@ -112,6 +114,15 @@ export function SwitchRow({ id, label, isOn, onToggle, children }: SwitchRowProp
 
 export function DomainStatus({ domains }: { domains: DomainStats[] }) {
   if (domains.length === 0) return null;
+  // Without an answer every row would be a dash: one line says when the rates appear
+  if (!domains.some((item) => item.recent.total > 0)) {
+    return (
+      <>
+        <h2>Your domains</h2>
+        <p className="hint">Your rate per domain appears after your first answers.</p>
+      </>
+    );
+  }
   return (
     <>
       <h2>Your domains</h2>
@@ -126,12 +137,12 @@ export function DomainStatus({ domains }: { domains: DomainStats[] }) {
               {item.domain}
             </span>
             {item.recent.total >= CONFIG.MIN_ANSWERS && item.recent.rate !== null ? (
-              <Bar percent={item.recent.rate} />
+              <Bar percent={item.recent.rate} domain={item.domain} />
             ) : (
               <div className="bar" />
             )}
             <span className="domain-score">{formatRate(item.recent, true)}</span>
-            <span>{item.isWeak ? <WeakBadge /> : null}</span>
+            <span className="domain-flag">{item.isWeak ? <WeakBadge /> : null}</span>
           </li>
         ))}
       </ul>

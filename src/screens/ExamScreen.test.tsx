@@ -7,6 +7,8 @@ import {
   clickButton,
   clickLink,
   correctOption,
+  openExamOptions,
+  openMockExam,
   renderApp,
   wrongOption,
   answerQuestion,
@@ -24,11 +26,15 @@ beforeEach(() => {
 function openCatalogPage() {
   renderApp([EXAM_CATALOG]);
   clickButton("Practice");
+  openMockExam();
 }
 
 function startExam(modeLabel?: string) {
   openCatalogPage();
-  if (modeLabel) clickButton(modeLabel);
+  if (modeLabel) {
+    openExamOptions();
+    clickButton(modeLabel);
+  }
   clickButton("Start exam");
 }
 
@@ -37,8 +43,10 @@ const timer = () => document.querySelector(".timer")?.textContent;
 describe("exam setup", () => {
   it("offers the three modes and the start", () => {
     openCatalogPage();
-    expect(screen.getByRole("heading", { name: "Exam simulation" })).toBeInTheDocument();
-    for (const label of ["120 minutes", "No time limit", "Review each answer"]) {
+    expect(screen.getByRole("heading", { name: "Mock exam" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Exam mode" })).not.toBeInTheDocument();
+    openExamOptions();
+    for (const label of ["Timed · 120 min", "No time limit", "Review each answer"]) {
       expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "Start exam" })).toBeEnabled();
@@ -47,6 +55,7 @@ describe("exam setup", () => {
 
   it("remembers the chosen mode", () => {
     openCatalogPage();
+    openExamOptions();
     clickButton("No time limit");
     expect(screen.getByRole("button", { name: "No time limit" })).toHaveAttribute(
       "aria-pressed",
@@ -58,8 +67,67 @@ describe("exam setup", () => {
   it("is not available for a catalog with too few questions", () => {
     renderApp();
     clickButton("Practice");
+    openMockExam();
     expect(screen.getByText(/Not available yet/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start exam" })).toBeDisabled();
+  });
+});
+
+describe("exam setup, short form", () => {
+  it("shows the length and the mode above one Start button", () => {
+    openCatalogPage();
+    expect(screen.getByText("60 questions · 120 minutes")).toBeInTheDocument();
+    const filled = screen
+      .getAllByRole("button")
+      .filter(
+        (button) =>
+          button.classList.contains("button") &&
+          !button.classList.contains("secondary") &&
+          !button.classList.contains("ghost"),
+      )
+      .map((button) => button.textContent);
+    expect(filled).toEqual(["Start exam"]);
+  });
+
+  it("names the chosen mode in the summary and explains only that mode", () => {
+    openCatalogPage();
+    openExamOptions();
+    clickButton("Review each answer");
+    expect(screen.getByText("60 questions · review each answer")).toBeInTheDocument();
+    expect(screen.getByText(/You check each answer and see the explanation/)).toBeInTheDocument();
+    expect(screen.queryByText(/No clock and no feedback until you submit/)).not.toBeInTheDocument();
+  });
+
+  it("folds the options away again", () => {
+    openCatalogPage();
+    openExamOptions();
+    expect(screen.getByRole("button", { name: "Options" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    openExamOptions();
+    expect(screen.queryByRole("group", { name: "Exam mode" })).not.toBeInTheDocument();
+  });
+
+  it("has no options while the exam is not available", () => {
+    renderApp();
+    clickButton("Practice");
+    openMockExam();
+    expect(screen.queryByRole("button", { name: "Options" })).not.toBeInTheDocument();
+  });
+
+  it("makes Resume exam the only main button of a running exam and hides the rest in the options", () => {
+    startExam();
+    clickButton(/Pause the exam/);
+    clickButton("Practice");
+    openMockExam();
+    expect(screen.getByRole("button", { name: "Resume exam" })).not.toHaveClass("secondary");
+    expect(screen.queryByRole("button", { name: "Start a new exam" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Discard exam" })).not.toBeInTheDocument();
+    openExamOptions();
+    expect(screen.getByRole("button", { name: "Start a new exam" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start a new scenario exam" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Discard exam" })).toBeInTheDocument();
   });
 });
 
@@ -249,7 +317,7 @@ describe("pausing and resuming", () => {
       !screen.getByRole("button", { name }).classList.contains("secondary") &&
       !screen.getByRole("button", { name }).classList.contains("ghost");
     expect(isPrimary("Resume exam")).toBe(true);
-    expect(isPrimary("Resume")).toBe(false);
+    expect(isPrimary("Resume round")).toBe(false);
   });
 
   it("keeps the time that was left while paused", () => {
@@ -300,6 +368,8 @@ describe("pausing and resuming", () => {
     startExam();
     clickButton(/Pause the exam/);
     clickButton("Practice");
+    openMockExam();
+    openExamOptions();
     clickButton("Start a new exam");
     expect(questionDialog()).toHaveTextContent(
       "Starting a new exam discards the exam in progress. Continue?",
@@ -312,6 +382,7 @@ describe("pausing and resuming", () => {
 describe("scenario exam", () => {
   it("draws the questions from four scenarios", () => {
     openCatalogPage();
+    openExamOptions();
     clickButton("Start scenario exam");
     expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByText(/Scenario s\d/)).toBeInTheDocument();

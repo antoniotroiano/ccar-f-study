@@ -4,10 +4,12 @@ import {
   canDiagnose,
   computeStats,
   domainLight,
+  groupStatementsByDomain,
   isNewLearner,
   tallyCounts,
+  weakestGroup,
 } from "./stats";
-import type { StatsContext } from "./stats";
+import type { StatementStats, StatsContext } from "./stats";
 import { saveExamResults, saveHistory, saveProgress, saveRounds } from "./storage";
 import {
   TEST_TASK_STATEMENTS,
@@ -325,5 +327,70 @@ describe("isNewLearner", () => {
       },
     });
     expect(isNewLearner(computeStats(catalog, context(catalog)))).toBe(false);
+  });
+});
+
+describe("groupStatementsByDomain", () => {
+  function statement(id: string, isWeak = false): StatementStats {
+    return {
+      id,
+      title: `Task ${id}`,
+      questions: 3,
+      safe: 0,
+      allTime: { correct: 0, total: 0, rate: null, exact: null },
+      hasData: isWeak,
+      isWeak,
+    };
+  }
+
+  it("groups by the first number and keeps the order of the exam", () => {
+    const groups = groupStatementsByDomain([
+      statement("2.1"),
+      statement("1.2"),
+      statement("1.1"),
+      statement("5.3"),
+    ]);
+    expect(groups.map((group) => group.domain)).toEqual(["D1", "D2", "D5"]);
+    expect(groups[0]?.statements.map((item) => item.id)).toEqual(["1.2", "1.1"]);
+  });
+
+  it("counts the weak statements of each group", () => {
+    const [first, second] = groupStatementsByDomain([
+      statement("1.1", true),
+      statement("1.2", true),
+      statement("1.3"),
+      statement("2.1"),
+    ]);
+    expect(first?.weakCount).toBe(2);
+    expect(second?.weakCount).toBe(0);
+  });
+
+  it("returns no group for no statements", () => {
+    expect(groupStatementsByDomain([])).toEqual([]);
+  });
+
+  it("leaves out an id of an unknown domain", () => {
+    expect(groupStatementsByDomain([statement("9.1"), statement("0.2")])).toEqual([]);
+  });
+});
+
+describe("weakestGroup", () => {
+  const group = (domain: "D1" | "D2" | "D3", weakCount: number) => ({
+    domain,
+    statements: [],
+    weakCount,
+  });
+
+  it("returns the group with the most weak statements", () => {
+    expect(weakestGroup([group("D1", 1), group("D2", 3), group("D3", 2)])?.domain).toBe("D2");
+  });
+
+  it("takes the first group on a tie", () => {
+    expect(weakestGroup([group("D1", 2), group("D2", 2)])?.domain).toBe("D1");
+  });
+
+  it("returns null when no statement is weak", () => {
+    expect(weakestGroup([group("D1", 0), group("D2", 0)])).toBeNull();
+    expect(weakestGroup([])).toBeNull();
   });
 });

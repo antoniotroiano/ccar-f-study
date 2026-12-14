@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { READY_CRITERIA_TOTAL, nextStep, readyCriteriaMet } from "./home-focus";
+import {
+  READY_CRITERIA_TOTAL,
+  nextStep,
+  readyCriteriaMet,
+  shouldStartWithDiagnostic,
+  stepHint,
+  stepLabel,
+} from "./home-focus";
 import { computeStats } from "./stats";
 import { saveHistory, saveProgress } from "./storage";
-import { TEST_TASK_STATEMENTS, makeFullCatalog } from "./test-helpers";
+import { TEST_TASK_STATEMENTS, makeCatalog, makeFullCatalog, makeQuestion } from "./test-helpers";
 import type { Catalog, HistoryEntry, ProgressEntry } from "./types";
 
 beforeEach(() => localStorage.clear());
@@ -99,5 +106,51 @@ describe("readyCriteriaMet", () => {
 
   it("never exceeds the total", () => {
     expect(readyCriteriaMet(statsOf(makeFullCatalog(4)))).toBeLessThanOrEqual(READY_CRITERIA_TOTAL);
+  });
+});
+
+describe("shouldStartWithDiagnostic", () => {
+  it("is true for a new learner with nothing in progress", () => {
+    const catalog = makeFullCatalog(4);
+    expect(shouldStartWithDiagnostic(catalog, statsOf(catalog), false)).toBe(true);
+  });
+
+  it("is false when a round or an exam is paused", () => {
+    const catalog = makeFullCatalog(4);
+    expect(shouldStartWithDiagnostic(catalog, statsOf(catalog), true)).toBe(false);
+  });
+
+  it("is false once a question has been answered", () => {
+    const catalog = makeFullCatalog(4);
+    seeDomains(catalog, ["D1"]);
+    expect(shouldStartWithDiagnostic(catalog, statsOf(catalog), false)).toBe(false);
+  });
+
+  it("is false for a catalog with one domain", () => {
+    const catalog = makeCatalog([makeQuestion("q1"), makeQuestion("q2")]);
+    expect(shouldStartWithDiagnostic(catalog, statsOf(catalog), false)).toBe(false);
+  });
+
+  it("is false for a fixed-round catalog", () => {
+    const catalog = makeFullCatalog(4, { fixedRound: true });
+    expect(shouldStartWithDiagnostic(catalog, statsOf(catalog), false)).toBe(false);
+  });
+});
+
+describe("stepLabel and stepHint", () => {
+  it("name the diagnostic for a learner who has not started", () => {
+    expect(stepLabel({ kind: "diagnostic" })).toBe("Start with a Diagnostic");
+    expect(stepHint({ kind: "diagnostic" })).toMatch(/Not sure where to begin\?/);
+  });
+
+  it("name the domain and give the reason", () => {
+    const step = { kind: "domain", domain: "D3", name: "Name", reason: "Because." } as const;
+    expect(stepLabel(step)).toBe("Start a D3 round");
+    expect(stepHint(step)).toBe("Because.");
+  });
+
+  it("fall back to a plain practice step", () => {
+    expect(stepLabel({ kind: "practice" })).toBe("Practice");
+    expect(stepHint({ kind: "practice" })).toMatch(/Every domain has been seen/);
   });
 });

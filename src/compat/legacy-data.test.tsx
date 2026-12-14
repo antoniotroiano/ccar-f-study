@@ -124,7 +124,7 @@ describe("the app on top of old data", () => {
 
   it("offers to resume the paused round and the exam and shows the exam countdown", () => {
     render(<App catalogs={BUILT_IN_CATALOGS} taskStatements={TASK_STATEMENTS} />);
-    expect(screen.getByRole("button", { name: /^Resume$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Resume round$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Resume exam/ })).toBeInTheDocument();
     expect(screen.getByText(wholeText(/^55 days/))).toBeInTheDocument();
   });

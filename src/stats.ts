@@ -179,6 +179,30 @@ function computeStatements(
     });
 }
 
+export interface StatementGroup {
+  domain: Domain;
+  statements: StatementStats[];
+  weakCount: number;
+}
+
+// The task statements of a domain share its first number ("2.3" belongs to D2). Domains in exam order; a
+// domain without a statement and an id of no known domain are left out.
+export function groupStatementsByDomain(statements: StatementStats[]): StatementGroup[] {
+  return DOMAINS.map((domain) => {
+    const own = statements.filter((statement) => `D${statement.id.split(".")[0]}` === domain);
+    return { domain, statements: own, weakCount: own.filter((item) => item.isWeak).length };
+  }).filter((group) => group.statements.length > 0);
+}
+
+// The group with the most weak task statements (the first one on a tie), or null when none is weak
+export function weakestGroup(groups: StatementGroup[]): StatementGroup | null {
+  let weakest: StatementGroup | null = null;
+  for (const group of groups) {
+    if (group.weakCount > (weakest?.weakCount ?? 0)) weakest = group;
+  }
+  return weakest;
+}
+
 export function computeStats(catalog: Catalog, context: StatsContext): CatalogStats {
   const catalogKey = dataId(catalog);
   const questionIds = new Set(catalog.questions.map((question) => question.id));

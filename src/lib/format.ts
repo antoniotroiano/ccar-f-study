@@ -1,6 +1,8 @@
 /* Text formatting shared by the screens */
 import { CONFIG } from "../config";
+import { SCENARIO_PREFIX, TASK_PREFIX } from "../focus";
 import type { Tally } from "../stats";
+import type { RoundMode } from "../types";
 
 export const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
@@ -58,4 +60,38 @@ export function examCountdown(days: number): ExamCountdown {
   if (days === 1) return { figure: "1", label: "day to your exam (tomorrow)" };
   if (days === 0) return { figure: null, label: "Your exam is today" };
   return { figure: null, label: "Your exam date has passed" };
+}
+
+// The line under the round setup: how many questions the round will have, and why there are fewer than chosen
+export function describeRound(
+  availableCount: number,
+  roundSize: number,
+  isShort: boolean,
+  focusCode: string | null = null,
+): string {
+  if (availableCount === 0) return "No questions in this focus yet. Choose another domain.";
+  if (!isShort)
+    return `This round has ${roundSize} questions${focusCode ? ` in ${focusCode}` : ""}.`;
+  return `Only ${availableCount} question${availableCount === 1 ? "" : "s"} available here, so this round has ${roundSize}.`;
+}
+
+const MODE_LABELS: Record<RoundMode, string> = {
+  mixed: "",
+  mistakes: "Mistakes",
+  weak: "Weak domains",
+  diagnostic: "Diagnostic",
+};
+
+// What a paused round is about, e.g. "D3" or "Mistakes in D1"; empty for a mixed round over everything
+export function describePausedRound(focus: string, mode: RoundMode, scenarioIds: string[]): string {
+  let place = "";
+  if (focus.startsWith(SCENARIO_PREFIX)) {
+    const index = scenarioIds.indexOf(focus.slice(SCENARIO_PREFIX.length));
+    place = index < 0 ? "Scenario" : `S${index + 1}`;
+  } else if (focus.startsWith(TASK_PREFIX)) place = `Task ${focus.slice(TASK_PREFIX.length)}`;
+  else if (focus !== "all") place = focus;
+  const modeLabel = MODE_LABELS[mode];
+  if (modeLabel && place)
+    return mode === "mistakes" ? `${modeLabel} in ${place}` : `${modeLabel} · ${place}`;
+  return modeLabel || place;
 }
