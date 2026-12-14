@@ -3,7 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildBackup } from "../backup";
 import { catalogTemplateText } from "../catalog-template";
 import { localDateString } from "../lib/dates";
-import { KEY_IMPORTED, KEY_THEME, loadBackupInfo, loadSettings } from "../storage";
+import {
+  KEY_IMPORTED,
+  KEY_THEME,
+  loadBackupInfo,
+  loadHistory,
+  loadSettings,
+  saveBackupInfo,
+  saveFlag,
+  saveHistory,
+  saveSettings,
+} from "../storage";
+import { makeHistory } from "../test-helpers";
 import { clickBackLink, clickButton, renderApp } from "../test-render";
 
 const DAY_MILLISECONDS = 86_400_000;
@@ -309,5 +320,132 @@ describe("appearance settings", () => {
     renderSettings();
     fireEvent.click(screen.getByRole("switch", { name: /Letter and digit shortcuts/ }));
     expect(loadSettings().shortcuts).toBe(false);
+  });
+});
+
+const TEST_CATALOG_ID = "test";
+const storeAnswers = (count: number) =>
+  saveHistory(makeHistory(TEST_CATALOG_ID, "D1", Array<boolean>(count).fill(true)));
+
+describe("storage overview and reported questions", () => {
+  it("lists the storage areas and how many answers are kept", () => {
+    storeAnswers(3);
+    renderSettings();
+    expect(screen.getByRole("heading", { name: "Storage used" })).toBeInTheDocument();
+    expect(screen.getByText("Answer history")).toBeInTheDocument();
+    expect(screen.getByText(/Answers kept: 3 of 1000/)).toBeInTheDocument();
+  });
+
+  it("says when there are no reported questions", () => {
+    renderSettings();
+    expect(screen.getByText(/None yet\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Export reported questions" })).toBeNull();
+  });
+
+  it("exports the reported questions and links to the statistics", () => {
+    saveFlag(TEST_CATALOG_ID, "d1-0", "wrong answer");
+    const createObjectURL = vi.fn(() => "blob:test");
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    renderSettings();
+    expect(screen.getByText(/1 reported question\./)).toBeInTheDocument();
+    clickButton("Export reported questions");
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    clickButton("Review in Statistics");
+    expect(window.location.hash).toBe("#stats");
+  });
+});
+
+describe("danger zone", () => {
+  it("resets one catalog after the learner agrees and stays on the page", () => {
+    storeAnswers(3);
+    renderSettings();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    clickButton("Reset progress for Test catalog");
+    expect(loadHistory()).toHaveLength(0);
+    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+  });
+
+  it("keeps the progress when the learner declines the reset", () => {
+    storeAnswers(3);
+    renderSettings();
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    clickButton("Reset progress for Test catalog");
+    expect(loadHistory()).toHaveLength(3);
+  });
+
+  it("changes nothing when the first question of Delete all data is declined", () => {
+    storeAnswers(3);
+    renderSettings();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    clickButton("Delete all data");
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(loadHistory()).toHaveLength(3);
+  });
+
+  it("asks a second time without a backup and keeps the data when that is declined", () => {
+    storeAnswers(3);
+    renderSettings();
+    const confirm = vi
+      .spyOn(window, "confirm")
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
+    clickButton("Delete all data");
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(loadHistory()).toHaveLength(3);
+  });
+
+  it("deletes everything after both confirmations and returns to the start page", () => {
+    storeAnswers(3);
+    saveSettings({ ...loadSettings(), length: 20 });
+    renderSettings();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    clickButton("Delete all data");
+    expect(loadHistory()).toHaveLength(0);
+    expect(loadSettings().length).toBe(10);
+    expect(screen.getByRole("heading", { level: 1, name: "CCAR-F Study" })).toBeInTheDocument();
+    expect(screen.getAllByText("All data deleted.").length).toBeGreaterThan(0);
+  });
+
+  it("asks only once when a backup exists", () => {
+    saveBackupInfo({ lastExportAt: new Date().toISOString() });
+    renderSettings();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    clickButton("Delete all data");
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("backup reminder", () => {
+  const oldBackup = () => new Date(Date.now() - 40 * DAY_MILLISECONDS).toISOString();
+
+  it("shows on the start page for an old backup and goes away after the export", () => {
+    storeAnswers(25);
+    saveBackupInfo({ lastExportAt: oldBackup() });
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:test"), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    renderApp();
+    expect(screen.getByText(/Last backup 40 days ago/)).toBeInTheDocument();
+    clickButton("Back up now");
+    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    clickButton("Export progress");
+    clickBackLink("Home");
+    expect(screen.queryByText(/Last backup \d+ days ago/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();
+  });
+
+  it("does not show with too few answers", () => {
+    storeAnswers(5);
+    renderApp();
+    expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();
+  });
+
+  it("is switched off in Settings", () => {
+    storeAnswers(25);
+    renderSettings();
+    fireEvent.click(screen.getByRole("switch", { name: /Remind me to back up/ }));
+    expect(loadSettings().backupReminder).toBe(false);
+    clickBackLink("Home");
+    expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();
   });
 });

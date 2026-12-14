@@ -1923,6 +1923,28 @@ html[data-font-size="large"] {
   border-top: 1px solid var(--line-ui);
 }
 
+/* Storage overview in Settings */
+.storage-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.storage-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-ui);
+}
+.storage-total {
+  font-weight: 700;
+}
+
+.backup-reminder {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+}
+
 /* Gear in the top bar: a square button like the theme switch on phones */
 .site-icon-button {
   display: inline-flex;

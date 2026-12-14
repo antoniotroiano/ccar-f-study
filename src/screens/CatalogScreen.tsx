@@ -8,11 +8,12 @@ import { useApp } from "../context";
 import { LEARN } from "../data/learn";
 import { SCENARIO_PREFIX, TASK_PREFIX } from "../focus";
 import { availableQuestionCount } from "../learning";
+import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useStartRound } from "../hooks/use-start-round";
 import { mistakeCountFor, pausedRoundOf } from "../round-flow";
 import { noteDomainOf } from "../search";
 import { computeStats } from "../stats";
-import { repeatWrongEnabled, resetCatalogProgress, loadBackupInfo } from "../storage";
+import { repeatWrongEnabled } from "../storage";
 import type { Catalog, RoundMode } from "../types";
 
 // Scenarios that at least one question of the catalog belongs to
@@ -24,6 +25,7 @@ function scenariosInCatalog(catalog: Catalog) {
 
 export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const { state, taskStatements, navigate, updateSettings } = useApp();
+  const { resetCatalog } = useCatalogActions();
   const startRound = useStartRound();
   const { settings } = state;
   const catalog = state.catalogs.find((item) => item.id === catalogId);
@@ -62,14 +64,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   }
 
   function resetProgress() {
-    if (!catalog) return;
-    const tip = loadBackupInfo().lastExportAt
-      ? ""
-      : "\n\nTip: you have not exported a backup yet. Cancel and export one first.";
-    const question = `Reset all progress, statistics, exam results and paused work for "${catalog.title}"? This cannot be undone.${tip}`;
-    if (!window.confirm(question)) return;
-    resetCatalogProgress(catalog, state.catalogs);
-    navigate({ name: "home" }, "Progress reset.");
+    if (catalog && resetCatalog(catalog)) navigate({ name: "home" }, "Progress reset.");
   }
 
   const switches = (

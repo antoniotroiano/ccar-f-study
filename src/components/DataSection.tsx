@@ -1,5 +1,6 @@
 /* Settings, "Your data": backup export and restore. Safe areas: the page sits inside the padded .screen. */
 import { useRef, useState, type ChangeEvent } from "react";
+import { CONFIG } from "../config";
 import { useApp } from "../context";
 import { downloadText } from "../lib/download";
 import {
@@ -11,6 +12,9 @@ import {
   type ImportReport,
 } from "../more-flow";
 import { loadBackupInfo } from "../storage";
+import { ReportedQuestionsRow } from "./ReportedQuestionsRow";
+import { StorageOverview } from "./StorageOverview";
+import { SwitchRow } from "./parts";
 import { APP_VERSION } from "../version";
 
 function lastBackupText(): string {
@@ -20,7 +24,7 @@ function lastBackupText(): string {
 }
 
 export function DataSection({ onReport }: { onReport: (report: ImportReport | null) => void }) {
-  const { state, dispatch, showToast } = useApp();
+  const { state, dispatch, showToast, updateSettings } = useApp();
   const backupInput = useRef<HTMLInputElement>(null);
   const [lastBackup, setLastBackup] = useState(lastBackupText);
 
@@ -84,6 +88,17 @@ export function DataSection({ onReport }: { onReport: (report: ImportReport | nu
         </button>
       </div>
       <p className="hint">Last backup: {lastBackup}</p>
+      <SwitchRow
+        id="settings-backup-reminder-label"
+        label="Remind me to back up"
+        isOn={state.settings.backupReminder}
+        onToggle={() => updateSettings({ backupReminder: !state.settings.backupReminder })}
+      >
+        Shows a line on the start page when your last backup is more than{" "}
+        {CONFIG.BACKUP_REMINDER_DAYS} days old.
+      </SwitchRow>
+      <ReportedQuestionsRow />
+      <StorageOverview />
       <input
         ref={backupInput}
         type="file"

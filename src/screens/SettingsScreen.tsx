@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AppearanceSection } from "../components/AppearanceSection";
 import { CatalogsSection } from "../components/CatalogsSection";
+import { DangerSection } from "../components/DangerSection";
 import { DataSection } from "../components/DataSection";
 import { ImportReportBox } from "../components/ImportReportBox";
 import { LearningSection } from "../components/LearningSection";
@@ -49,7 +50,7 @@ export function SettingsScreen() {
       {reportOf("catalogs")}
 
       <h2 className="group-title">Danger zone</h2>
-      <p className="hint">Coming in the next steps.</p>
+      <DangerSection />
 
       <h2 className="group-title">About</h2>
       <p className="hint">Coming in the next steps.</p>

@@ -7,11 +7,12 @@ import { pausedExamOf } from "../exam-flow";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useExamActions } from "../hooks/use-exam-actions";
 import { examCounterText, formatDuration } from "../lib/format";
+import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
 import { canDiagnose, computeStats, type CatalogStats } from "../stats";
-import { clearRun } from "../storage";
+import { clearRun, loadBackupInfo, loadHistory } from "../storage";
 import { APP_VERSION } from "../version";
 import type { Catalog, Exam, Round } from "../types";
 
@@ -61,6 +62,23 @@ export function HomeScreen() {
 
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
   const days = daysToExam(state.settings.examDate, now);
+  const [reminder] = useState(() =>
+    backupReminderText({
+      isEnabled: state.settings.backupReminder,
+      lastExportAt: loadBackupInfo().lastExportAt,
+      answerCount: loadHistory().length,
+      now,
+    }),
+  );
+
+  function openBackupSettings() {
+    navigate({ name: "settings" });
+    // The screen change scrolls to the top first, so scroll to the section afterwards
+    window.setTimeout(
+      () => document.getElementById("settings-data")?.scrollIntoView?.({ block: "start" }),
+      0,
+    );
+  }
 
   function resume(catalog: Catalog) {
     const round = pausedRoundOf(catalog);
@@ -144,6 +162,14 @@ export function HomeScreen() {
           </button>
         </div>
       </div>
+      {reminder ? (
+        <p className="backup-reminder">
+          {reminder}.{" "}
+          <button className="link-button" type="button" onClick={openBackupSettings}>
+            Back up now
+          </button>
+        </p>
+      ) : null}
       {state.notice ? (
         <p className="notice" role="status">
           {state.notice}

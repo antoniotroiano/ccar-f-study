@@ -1,7 +1,7 @@
-/* Actions on catalogs that the start page and Settings share */
+/* Actions on catalogs that the start page, the catalog page and Settings share */
 import { useApp } from "../context";
-import { removeImported, removeQuestion } from "../more-flow";
-import { loadBackupInfo } from "../storage";
+import { removeImported, removeQuestion, resetQuestion } from "../more-flow";
+import { loadBackupInfo, resetCatalogProgress } from "../storage";
 import type { Catalog } from "../types";
 
 export function useCatalogActions() {
@@ -15,5 +15,13 @@ export function useCatalogActions() {
     return true;
   }
 
-  return { removeCatalog };
+  // Asks first. Returns true when the progress of the catalog was reset.
+  function resetCatalog(catalog: Catalog): boolean {
+    const hasBackup = loadBackupInfo().lastExportAt !== null;
+    if (!window.confirm(resetQuestion(catalog, hasBackup))) return false;
+    resetCatalogProgress(catalog, state.catalogs);
+    return true;
+  }
+
+  return { removeCatalog, resetCatalog };
 }

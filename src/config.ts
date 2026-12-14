@@ -21,6 +21,9 @@ export const CONFIG = {
   HISTORY_LIMIT: 1000, // stored answers
   ROUNDS_LIMIT: 200, // stored rounds
   ROUNDS_SHOWN: 10, // rounds listed in the statistics
+
+  BACKUP_REMINDER_DAYS: 30, // the start page reminds of a backup when the last one is older
+  BACKUP_REMINDER_MIN_ANSWERS: 20, // ... but only once this many answers exist
 } as const;
 
 // Share of a round filled with new questions, by the choice in Settings. "balanced" is the default.

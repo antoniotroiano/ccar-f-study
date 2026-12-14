@@ -431,6 +431,7 @@ export function loadSettings(): Settings {
     reduceMotion: isOneOf(MOTION_SETTINGS, settings.reduceMotion)
       ? settings.reduceMotion
       : "device",
+    backupReminder: settings.backupReminder !== false,
   };
 }
 
@@ -478,6 +479,63 @@ export function resetCatalogProgress(catalog: Catalog, allCatalogs: Catalog[]): 
     delete diagnostics[id];
   }
   saveDiagnostics(diagnostics);
+}
+
+/* Storage overview and "Delete all data" */
+const KEY_PREFIX = "ccarf.";
+
+const STORAGE_AREAS: { label: string; keys: string[] }[] = [
+  { label: "Progress", keys: [KEY_PROGRESS] },
+  { label: "Answer history", keys: [KEY_HISTORY] },
+  {
+    label: "Rounds and exams",
+    keys: [KEY_ROUNDS, KEY_RUNS, KEY_EXAMS, KEY_EXAM_RESULTS, KEY_DIAGNOSTIC],
+  },
+  { label: "Imported catalogs", keys: [KEY_IMPORTED] },
+  {
+    label: "Settings and notes",
+    keys: [KEY_SETTINGS, KEY_THEME, KEY_BACKUP, KEY_PRACTICE, KEY_FLAGS],
+  },
+];
+
+export interface StorageSummary {
+  areas: { label: string; characters: number }[];
+  totalCharacters: number;
+  answers: number;
+  rounds: number;
+}
+
+// Only reads. Returns null when the browser does not let the page read its storage.
+export function storageSummary(): StorageSummary | null {
+  try {
+    const areas = STORAGE_AREAS.map(({ label, keys }) => ({
+      label,
+      characters: keys.reduce((sum, key) => sum + (localStorage.getItem(key)?.length ?? 0), 0),
+    }));
+    return {
+      areas,
+      totalCharacters: areas.reduce((sum, area) => sum + area.characters, 0),
+      answers: loadHistory().length,
+      rounds: loadRounds().length,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Removes every ccarf.* key except the id of this browser, and nothing else. Returns false when storage is blocked.
+export function clearAllData(): boolean {
+  try {
+    const keys: string[] = [];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith(KEY_PREFIX) && key !== KEY_DEVICE) keys.push(key);
+    }
+    for (const key of keys) localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /* Imported catalogs. They are stored as given and checked again on every load by the import module,

@@ -17,6 +17,7 @@ const SETTINGS: Settings = {
   newQuestionShare: "balanced",
   fontSize: "normal",
   reduceMotion: "device",
+  backupReminder: true,
 };
 
 function initial(overrides: Partial<Parameters<typeof createInitialState>[0]> = {}): AppState {

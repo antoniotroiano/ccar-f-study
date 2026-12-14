@@ -14,8 +14,13 @@ import {
   removeImported,
   removeQuestion,
   restoreBackup,
+  backupReminderText,
+  deleteAllData,
+  resetQuestion,
 } from "./more-flow";
 import {
+  KEY_PROGRESS,
+  KEY_IMPORTED,
   loadBackupInfo,
   loadImportedRaw,
   countAnswer,
@@ -222,5 +227,77 @@ describe("exam date", () => {
 
   it("removes the date for an empty field", () => {
     expect(chooseExamDate("", NOW)).toEqual({ date: null });
+  });
+});
+
+describe("reset and delete texts", () => {
+  const catalog = makeCatalog([makeQuestion("q1")], { title: "Core" });
+
+  it("names the catalog and warns without a backup", () => {
+    const text = resetQuestion(catalog, false);
+    expect(text).toContain('"Core"');
+    expect(text).toContain("not exported a backup");
+  });
+
+  it("has no backup tip when a backup exists", () => {
+    expect(resetQuestion(catalog, true)).not.toContain("backup");
+  });
+});
+
+describe("deleteAllData", () => {
+  it("clears the storage and returns the built-in catalogs with default settings", () => {
+    const builtIn = makeCatalog([makeQuestion("q1")], { id: "core" });
+    const imported = makeCatalog([makeQuestion("q2")], { id: "own", imported: true });
+    localStorage.setItem(KEY_PROGRESS, "{}");
+    localStorage.setItem(KEY_IMPORTED, "{}");
+    const result = deleteAllData([builtIn, imported]);
+    expect(result?.catalogs).toEqual([builtIn]);
+    expect(result?.settings.length).toBe(10);
+    expect(localStorage.getItem(KEY_PROGRESS)).toBeNull();
+  });
+
+  it("returns null when the storage is blocked", () => {
+    localStorage.setItem(KEY_PROGRESS, "{}");
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(deleteAllData([])).toBeNull();
+  });
+});
+
+describe("backupReminderText", () => {
+  const NOW = Date.UTC(2026, 11, 14);
+  const DAY = 86_400_000;
+  const base = { isEnabled: true, answerCount: 50, now: NOW };
+  const daysAgo = (days: number) => new Date(NOW - days * DAY).toISOString();
+
+  it("asks for a first backup when there is none", () => {
+    expect(backupReminderText({ ...base, lastExportAt: null })).toBe("No backup yet");
+  });
+
+  it("stays quiet after a fresh backup", () => {
+    expect(backupReminderText({ ...base, lastExportAt: daysAgo(3) })).toBeNull();
+  });
+
+  it("stays quiet at exactly 30 days", () => {
+    expect(backupReminderText({ ...base, lastExportAt: daysAgo(30) })).toBeNull();
+  });
+
+  it("names the age of an older backup", () => {
+    expect(backupReminderText({ ...base, lastExportAt: daysAgo(45) })).toBe(
+      "Last backup 45 days ago",
+    );
+  });
+
+  it("stays quiet with too few answers", () => {
+    expect(backupReminderText({ ...base, answerCount: 19, lastExportAt: null })).toBeNull();
+  });
+
+  it("stays quiet when the reminder is off", () => {
+    expect(backupReminderText({ ...base, isEnabled: false, lastExportAt: null })).toBeNull();
+  });
+
+  it("treats an invalid date like no backup", () => {
+    expect(backupReminderText({ ...base, lastExportAt: "not a date" })).toBe("No backup yet");
   });
 });

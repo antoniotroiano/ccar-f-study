@@ -27,6 +27,7 @@ const SETTINGS: Settings = {
   newQuestionShare: "balanced",
   fontSize: "normal",
   reduceMotion: "device",
+  backupReminder: true,
 };
 
 const catalog = makeFullCatalog(4);

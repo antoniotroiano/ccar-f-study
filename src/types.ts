@@ -237,6 +237,7 @@ export interface Settings {
   newQuestionShare: NewQuestionShare;
   fontSize: FontSize;
   reduceMotion: MotionSetting;
+  backupReminder: boolean; // the start page reminds of a backup when the last one is old
 }
 
 export interface BackupInfo {

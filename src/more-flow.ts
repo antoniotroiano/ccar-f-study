@@ -3,14 +3,17 @@
 import { BACKUP_MAX_BYTES, buildBackup, mergeBackup, parseBackup, summarizeBackup } from "./backup";
 import type { ParsedBackup } from "./backup";
 import { IMPORT_LIMITS, validateCatalogJson } from "./catalog-import";
+import { CONFIG } from "./config";
 import { daysToExam, isValidDateString } from "./lib/dates";
 import {
+  clearAllData,
+  loadSettings,
   removeImportedCatalog,
   resetCatalogProgress,
   saveBackupInfo,
   saveImportedCatalog,
 } from "./storage";
-import type { Catalog } from "./types";
+import type { Catalog, Settings } from "./types";
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 const STORAGE_FULL_IMPORT =
@@ -116,6 +119,28 @@ export function removeQuestion(catalog: Catalog, hasBackup: boolean): string {
   return `Remove "${catalog.title}"? Your progress and statistics for it are deleted too.${hasBackup ? "" : BACKUP_TIP}`;
 }
 
+// Text of the confirmation for "Reset progress"; the same on the catalog page and in Settings
+export function resetQuestion(catalog: Pick<Catalog, "title">, hasBackup: boolean): string {
+  const tip = hasBackup
+    ? ""
+    : "\n\nTip: you have not exported a backup yet. Cancel and export one first.";
+  return `Reset all progress, statistics, exam results and paused work for "${catalog.title}"? This cannot be undone.${tip}`;
+}
+
+export const DELETE_ALL_QUESTION =
+  "Delete all data of this app in this browser? This removes your progress, answer history, rounds, exams, imported catalogs, reports and settings. This cannot be undone.";
+export const DELETE_ALL_NO_BACKUP_QUESTION =
+  "You have not exported a backup yet. Without one, your progress is gone for good. Delete everything anyway?";
+export const DELETE_ALL_FAILED_MESSAGE = "Could not delete: this browser blocks local storage.";
+
+// Deletes all stored data and returns the built-in catalogs and the default settings, or null when the storage is blocked
+export function deleteAllData(
+  catalogs: Catalog[],
+): { catalogs: Catalog[]; settings: Settings } | null {
+  if (!clearAllData()) return null;
+  return { catalogs: catalogs.filter((catalog) => !catalog.imported), settings: loadSettings() };
+}
+
 // Deletes an imported catalog with its progress and returns the remaining catalogs
 export function removeImported(catalog: Catalog, catalogs: Catalog[]): Catalog[] {
   resetCatalogProgress(catalog, catalogs);
@@ -197,4 +222,22 @@ export function chooseExamDate(value: string, now: number): ExamDateChoice {
     return { error: EXAM_DATE_PAST_MESSAGE };
   }
   return { date: value };
+}
+
+/* Backup reminder on the start page: text, or null when no reminder is due */
+const DAY_MILLISECONDS = 86_400_000;
+
+export interface BackupReminderInput {
+  isEnabled: boolean;
+  lastExportAt: string | null;
+  answerCount: number;
+  now: number;
+}
+
+export function backupReminderText(input: BackupReminderInput): string | null {
+  if (!input.isEnabled || input.answerCount < CONFIG.BACKUP_REMINDER_MIN_ANSWERS) return null;
+  const exportedAt = input.lastExportAt ? new Date(input.lastExportAt).getTime() : Number.NaN;
+  if (Number.isNaN(exportedAt)) return "No backup yet";
+  const days = Math.floor((input.now - exportedAt) / DAY_MILLISECONDS);
+  return days > CONFIG.BACKUP_REMINDER_DAYS ? `Last backup ${days} days ago` : null;
 }

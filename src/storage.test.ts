@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   KEY_DEVICE,
+  KEY_FLAGS,
+  KEY_IMPORTED,
+  KEY_ROUNDS,
+  clearAllData,
+  storageSummary,
   KEY_HISTORY,
   KEY_PROGRESS,
   KEY_SETTINGS,
@@ -252,6 +257,7 @@ describe("settings", () => {
       newQuestionShare: "balanced",
       fontSize: "normal",
       reduceMotion: "device",
+      backupReminder: true,
     });
   });
 
@@ -279,6 +285,7 @@ describe("settings", () => {
         newQuestionShare: "all",
         fontSize: "huge",
         reduceMotion: "off",
+        backupReminder: "no",
       }),
     );
     expect(loadSettings()).toMatchObject({
@@ -286,7 +293,13 @@ describe("settings", () => {
       newQuestionShare: "balanced",
       fontSize: "normal",
       reduceMotion: "device",
+      backupReminder: true,
     });
+  });
+
+  it("keeps the backup reminder switched off", () => {
+    localStorage.setItem(KEY_SETTINGS, JSON.stringify({ backupReminder: false }));
+    expect(loadSettings().backupReminder).toBe(false);
   });
 
   it("keeps valid saved values", () => {
@@ -302,6 +315,7 @@ describe("settings", () => {
       newQuestionShare: "many",
       fontSize: "large",
       reduceMotion: "on",
+      backupReminder: false,
     });
     const settings = loadSettings();
     expect(settings).toMatchObject({
@@ -446,5 +460,59 @@ describe("snapshotKeys and restoreKeys", () => {
     restoreKeys(snapshot);
     expect(localStorage.getItem("a")).toBe("1");
     expect(localStorage.getItem("b")).toBeNull();
+  });
+});
+
+describe("storage overview", () => {
+  it("is empty without stored data", () => {
+    const summary = storageSummary();
+    expect(summary).toMatchObject({ totalCharacters: 0, answers: 0, rounds: 0 });
+    expect(summary?.areas.every((area) => area.characters === 0)).toBe(true);
+  });
+
+  it("counts the characters per area and the kept answers and rounds", () => {
+    localStorage.setItem(KEY_PROGRESS, "x".repeat(100));
+    localStorage.setItem(KEY_IMPORTED, "y".repeat(50));
+    localStorage.setItem(KEY_ROUNDS, JSON.stringify([]));
+    const summary = storageSummary();
+    expect(summary?.areas.find((area) => area.label === "Progress")?.characters).toBe(100);
+    expect(summary?.areas.find((area) => area.label === "Imported catalogs")?.characters).toBe(50);
+    expect(summary?.totalCharacters).toBe(100 + 50 + 2);
+  });
+
+  it("returns null when the browser blocks reading", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(storageSummary()).toBeNull();
+  });
+});
+
+describe("clearAllData", () => {
+  it("removes every ccarf key but keeps the device id and foreign keys", () => {
+    localStorage.setItem(KEY_PROGRESS, "{}");
+    localStorage.setItem(KEY_FLAGS, "{}");
+    localStorage.setItem(KEY_DEVICE, "abcdefgh12345678");
+    localStorage.setItem("other.app", "keep");
+    expect(clearAllData()).toBe(true);
+    expect(localStorage.getItem(KEY_PROGRESS)).toBeNull();
+    expect(localStorage.getItem(KEY_FLAGS)).toBeNull();
+    expect(localStorage.getItem(KEY_DEVICE)).toBe("abcdefgh12345678");
+    expect(localStorage.getItem("other.app")).toBe("keep");
+  });
+
+  it("is harmless to run twice", () => {
+    localStorage.setItem(KEY_PROGRESS, "{}");
+    expect(clearAllData()).toBe(true);
+    expect(clearAllData()).toBe(true);
+    expect(localStorage.getItem(KEY_PROGRESS)).toBeNull();
+  });
+
+  it("returns false when the browser blocks storage", () => {
+    localStorage.setItem(KEY_PROGRESS, "{}");
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(clearAllData()).toBe(false);
   });
 });
