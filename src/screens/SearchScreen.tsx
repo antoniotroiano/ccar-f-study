@@ -25,7 +25,13 @@ function QuestionResult({ item }: { item: SearchResults["questions"][number] }) 
         <span>{question.question}</span>
       </summary>
       <div className="review-body">
-        <AnswerExplanation catalog={catalog} question={shown} selected={[]} showOptionText />
+        <AnswerExplanation
+          catalog={catalog}
+          question={shown}
+          selected={[]}
+          showOptionText
+          showReview={false}
+        />
         <NoteLink taskId={taskStatementOf(question, taskStatements)} />
       </div>
     </details>

@@ -1,6 +1,8 @@
 /* Why the correct option is right, why the chosen wrong ones are wrong, the remaining options on demand,
    and the sources. Letters follow the order shown on screen. */
+import { reviewOf } from "../data/question-reviews";
 import { formatCheckedDate, joinLetters, letterOf } from "../lib/format";
+import { reviewLabel } from "../lib/review-label";
 import type { Catalog, RoundOption, RoundQuestion, SourceEntry } from "../types";
 
 const HTTP_URL = /^https?:\/\//i;
@@ -57,11 +59,22 @@ function Why({ title, body, optionText }: WhyProps) {
   );
 }
 
+function ReviewLine({ catalog, question }: { catalog: Catalog; question: RoundQuestion }) {
+  // Imported catalogs carry no label at all
+  if (catalog.imported) return null;
+  return (
+    <p className="hint review-label">
+      {reviewLabel(reviewOf(catalog, question), formatCheckedDate)}
+    </p>
+  );
+}
+
 interface AnswerExplanationProps {
   catalog: Catalog;
   question: RoundQuestion;
   selected: number[] | null;
   showOptionText: boolean; // repeat the option text where the options themselves are not on screen
+  showReview?: boolean; // the review label, off in search results
 }
 
 export function AnswerExplanation({
@@ -69,6 +82,7 @@ export function AnswerExplanation({
   question,
   selected,
   showOptionText,
+  showReview = true,
 }: AnswerExplanationProps) {
   const indexOf = (option: RoundOption) => question.options.indexOf(option);
   const correct = question.options.filter((option) => option.isCorrect);
@@ -117,6 +131,7 @@ export function AnswerExplanation({
         </details>
       ) : null}
       <Sources catalog={catalog} question={question} />
+      {showReview ? <ReviewLine catalog={catalog} question={question} /> : null}
     </>
   );
 }

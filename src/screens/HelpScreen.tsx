@@ -120,6 +120,12 @@ export function HelpScreen() {
           in the guide, but the questions were not independently reviewed, so a question can still
           contain a mistake. Use "Report a problem" on a question you doubt.
         </p>
+        <p className="hint">
+          After you answer, a line under the explanation shows the review state of the question.
+          "Second AI review of &lt;date&gt;: no objections" means a second AI pass compared the
+          question with the docs and found nothing to object to. It is not a check by a person, and
+          the AI can be wrong too. "Not independently checked yet" means no such pass has happened.
+        </p>
       </>,
     ],
     [

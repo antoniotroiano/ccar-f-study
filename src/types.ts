@@ -32,6 +32,11 @@ export interface Question {
   scenario?: string; // scenario id
 }
 
+/* Result of the second AI review of one question (not a check by a person), kept in data/question-reviews.ts */
+export interface QuestionReview {
+  at: string; // "YYYY-MM-DD", the day of the review
+}
+
 /* A fact card for the flashcards screen. Nothing about a card is stored, so ids only need to be unique. */
 export interface Flashcard {
   id: string; // stable, for example "fc-d1-001"

@@ -106,3 +106,9 @@ the run before anything is published. The user does the merge; Pages must have t
 Hosting is GitHub Pages. `base` is `/ccar-f-study/` (`build/pwa.ts`, `APP_BASE`). The README has no development section
 beyond how to start the app, on purpose: only the author works on this. A built-in catalog is a module in `src/data/`
 added to `BUILT_IN_CATALOGS`.
+
+## Before a resit or a new Exam Guide version
+
+Check the version of the Exam Guide and its sources, refresh the docs cache in `docs/official/docs-cache/`, then run
+`npm run check-catalog` (source quotes and the flashcard sources). Re-check the study notes and deep dives
+(`data/learn*`, check date in each domain) and the "Current state" hints against the new docs.
