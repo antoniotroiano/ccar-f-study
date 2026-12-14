@@ -16,6 +16,7 @@ describe("routeToHash", () => {
     expect(routeToHash({ name: "home" })).toBe("#home");
     expect(routeToHash({ name: "run" })).toBe("#run");
     expect(routeToHash({ name: "help" })).toBe("#help");
+    expect(routeToHash({ name: "settings" })).toBe("#settings");
     expect(routeToHash({ name: "stats" })).toBe("#stats");
     expect(routeToHash({ name: "diagnostic" })).toBe("#diagnostic");
     expect(routeToHash({ name: "cards" })).toBe("#cards");
@@ -36,6 +37,7 @@ describe("routeFromHash", () => {
   it("reads the screens that can be rebuilt", () => {
     expect(routeFromHash("#search", IDS)).toEqual({ name: "search" });
     expect(routeFromHash("#help", IDS)).toEqual({ name: "help" });
+    expect(routeFromHash("#settings", IDS)).toEqual({ name: "settings" });
     expect(routeFromHash("#catalog/core-ccar-f", IDS)).toEqual({
       name: "catalog",
       catalogId: "core-ccar-f",
@@ -91,6 +93,7 @@ describe("historyMethod", () => {
   it("adds an entry for a new screen", () => {
     expect(historyMethod(home, catalog)).toBe("push");
     expect(historyMethod(catalog, { name: "run" })).toBe("push");
+    expect(historyMethod(home, { name: "settings" })).toBe("push");
   });
 
   it("replaces the entry when the screen stays the same", () => {
@@ -129,9 +132,10 @@ describe("tabOfRoute", () => {
     expect(tabOfRoute({ name: "search" })).toBe("search");
   });
 
-  it("gives no tab for help, diagnostic, run and end", () => {
+  it("gives no tab for help, settings, diagnostic, run and end", () => {
     for (const route of [
       { name: "help" },
+      { name: "settings" },
       { name: "diagnostic" },
       { name: "run" },
       { name: "end" },
@@ -147,7 +151,7 @@ describe("showsTabBar", () => {
     expect(showsTabBar({ name: "end" })).toBe(false);
   });
 
-  it("shows the bar on every other screen, also on Help and Diagnostic", () => {
+  it("shows the bar on every other screen, also on Help, Settings and Diagnostic", () => {
     const routes: Route[] = [
       { name: "home" },
       { name: "catalog", catalogId: "core-ccar-f" },
@@ -156,6 +160,7 @@ describe("showsTabBar", () => {
       { name: "stats" },
       { name: "search" },
       { name: "help" },
+      { name: "settings" },
       { name: "diagnostic" },
     ];
     for (const route of routes) expect(showsTabBar(route)).toBe(true);

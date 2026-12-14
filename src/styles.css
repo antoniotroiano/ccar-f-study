@@ -1898,6 +1898,47 @@ p {
   }
 }
 
+/* Catalog list in Settings */
+.settings-catalogs {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.settings-catalog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-ui);
+}
+
+/* Gear in the top bar: a square button like the theme switch on phones */
+.site-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.site-icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) {
+  .site-icon-button:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+}
+
 .home-buttons {
   display: flex;
   flex-wrap: wrap;

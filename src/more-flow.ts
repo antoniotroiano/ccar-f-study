@@ -1,4 +1,4 @@
-/* The "More" part of the start page: import of own catalogs, backup export and restore, the exam date.
+/* The Settings page: import of own catalogs, backup export and restore, the exam date.
    The functions take the text of a file (the screen reads it) and return what to show, so they can be tested. */
 import { BACKUP_MAX_BYTES, buildBackup, mergeBackup, parseBackup, summarizeBackup } from "./backup";
 import type { ParsedBackup } from "./backup";
@@ -19,10 +19,8 @@ const STORAGE_FULL_RESTORE =
   "The browser has no room left to store it. Nothing was changed. Remove an imported catalog or other data and try again.";
 
 export const EXAM_DATE_PAST_MESSAGE = "Pick today or a later day as your exam date.";
-export const BACKUP_CREATED_MESSAGE =
-  "Backup file created. Check that it appeared in your downloads: if not, try again in the browser instead of the home screen app. Keep it somewhere safe, for example in your cloud folder.";
 export const BACKUP_TIP =
-  "\n\nTip: you have not exported a backup yet. Cancel and use Export progress on the start page first.";
+  "\n\nTip: you have not exported a backup yet. Cancel and use Export progress in Settings first.";
 
 // What an import or restore tells the learner: errors mean nothing was changed
 export interface ImportReport {

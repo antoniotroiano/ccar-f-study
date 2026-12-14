@@ -21,6 +21,7 @@ import { OverviewScreen } from "./screens/OverviewScreen";
 import { QuestionScreen } from "./screens/QuestionScreen";
 import { ResultScreen } from "./screens/ResultScreen";
 import { SearchScreen } from "./screens/SearchScreen";
+import { SettingsScreen } from "./screens/SettingsScreen";
 import { StatsScreen } from "./screens/StatsScreen";
 import type { Catalog } from "./types";
 import type { TaskStatements } from "./focus";
@@ -44,6 +45,8 @@ function Screen() {
       return <SearchScreen />;
     case "help":
       return <HelpScreen />;
+    case "settings":
+      return <SettingsScreen />;
     case "learn":
       return <LearnScreen taskId={route.taskId} key={route.taskId ?? ""} />;
     case "stats":

@@ -1,58 +1,25 @@
 /* Start page: one card per catalog with Practice, or Resume for a paused round */
 import { useMemo, useState } from "react";
-import { MoreSection } from "../components/MoreSection";
 import { Bar } from "../components/parts";
 import { useApp } from "../context";
 import { examRemainingMs } from "../exam";
 import { pausedExamOf } from "../exam-flow";
+import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useExamActions } from "../hooks/use-exam-actions";
 import { examCounterText, formatDuration } from "../lib/format";
 import { daysToExam } from "../lib/dates";
-import { removeImported, removeQuestion, type ImportReport } from "../more-flow";
 import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
 import { canDiagnose, computeStats, type CatalogStats } from "../stats";
-import { clearRun, loadBackupInfo } from "../storage";
+import { clearRun } from "../storage";
 import { APP_VERSION } from "../version";
 import type { Catalog, Exam, Round } from "../types";
-
-const MAX_ERRORS_SHOWN = 12;
-const MAX_WARNINGS_SHOWN = 6;
 
 interface CatalogEntry {
   catalog: Catalog;
   stats: CatalogStats;
   paused: Round | null;
   exam: Exam | null;
-}
-
-function ReportBox({ report }: { report: ImportReport }) {
-  const list = (items: string[], limit: number) => (
-    <ul>
-      {items.slice(0, limit).map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-      {items.length > limit ? <li>…and {items.length - limit} more.</li> : null}
-    </ul>
-  );
-  const hasErrors = report.errors.length > 0;
-  return (
-    <div className={`import-report ${hasErrors ? "failed" : "done"}`} role="status">
-      <strong>{report.title}</strong>
-      {hasErrors ? (
-        <>
-          <p>Nothing was imported. Fix these problems and try again:</p>
-          {list(report.errors, MAX_ERRORS_SHOWN)}
-        </>
-      ) : null}
-      {report.warnings.length > 0 ? (
-        <>
-          <p>Details:</p>
-          {list(report.warnings, MAX_WARNINGS_SHOWN)}
-        </>
-      ) : null}
-    </div>
-  );
 }
 
 function RunningExam({ exam, now }: { exam: Exam; now: number }) {
@@ -74,8 +41,8 @@ function RunningExam({ exam, now }: { exam: Exam; now: number }) {
 export function HomeScreen() {
   const { state, taskStatements, dispatch, navigate } = useApp();
   const examActions = useExamActions();
+  const { removeCatalog } = useCatalogActions();
   const [version, setVersion] = useState(0); // raised after a paused round is discarded
-  const [report, setReport] = useState<ImportReport | null>(null);
 
   const entries = useMemo<CatalogEntry[]>(
     // Catalogs made from another one share its progress, so only the source catalogs are listed
@@ -108,12 +75,8 @@ export function HomeScreen() {
     dispatch({ type: "startRound", round });
   }
 
-  function removeCatalog(catalog: Catalog) {
-    const hasBackup = loadBackupInfo().lastExportAt !== null;
-    if (!window.confirm(removeQuestion(catalog, hasBackup))) return;
-    dispatch({ type: "setCatalogs", catalogs: removeImported(catalog, state.catalogs) });
-    setReport(null);
-    navigate({ name: "home" }, "Catalog removed.");
+  function removeImportedCatalog(catalog: Catalog) {
+    if (removeCatalog(catalog)) navigate({ name: "home" }, "Catalog removed.");
   }
 
   function discard(catalog: Catalog) {
@@ -138,7 +101,15 @@ export function HomeScreen() {
             <p className="exam-counter" role="status">
               {examCounterText(days)}
             </p>
-          ) : null}
+          ) : (
+            <button
+              className="link-button"
+              type="button"
+              onClick={() => navigate({ name: "settings" })}
+            >
+              Set exam date
+            </button>
+          )}
         </div>
         <div className="home-buttons">
           <button
@@ -173,7 +144,6 @@ export function HomeScreen() {
           </button>
         </div>
       </div>
-      {report ? <ReportBox report={report} /> : null}
       {state.notice ? (
         <p className="notice" role="status">
           {state.notice}
@@ -268,7 +238,7 @@ export function HomeScreen() {
                   <button
                     className="button ghost"
                     type="button"
-                    onClick={() => removeCatalog(catalog)}
+                    onClick={() => removeImportedCatalog(catalog)}
                   >
                     Remove
                   </button>
@@ -278,7 +248,6 @@ export function HomeScreen() {
           </article>
         ))}
       </div>
-      <MoreSection onReport={setReport} />
       <p className="app-version">CCAR-F Study · version {APP_VERSION}</p>
     </section>
   );

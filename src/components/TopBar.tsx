@@ -1,6 +1,7 @@
-/* Bar at the top of every screen: title (leads home), Search, Help, theme switch.
+/* Bar at the top of every screen: title (leads home), Search, Help, Settings, theme switch.
    Safe areas: the CSS pads .site-bar with env(safe-area-inset-top) and the sides. */
 import { useApp } from "../context";
+import { Icon } from "./Icon";
 import { isRunRoute, leaveRunQuestion } from "../router";
 
 export function TopBar() {
@@ -17,8 +18,8 @@ export function TopBar() {
     navigate({ name: "home" });
   }
 
-  // Search and Help show answers, so they are not offered while a round is running
-  function open(name: "search" | "help") {
+  // Search, Help and Settings are not offered while a round is running (Search and Help show answers)
+  function open(name: "search" | "help" | "settings") {
     if (isRunRoute(state.route)) {
       if (window.confirm(leaveRunQuestion(state.exam !== null))) {
         pauseRunAndLeave();
@@ -45,6 +46,14 @@ export function TopBar() {
           </button>
           <button className="site-link" type="button" onClick={() => open("help")}>
             Help
+          </button>
+          <button
+            className="site-icon-button"
+            type="button"
+            aria-label="Settings"
+            onClick={() => open("settings")}
+          >
+            <Icon name="gear" />
           </button>
           <button
             className="theme-toggle"

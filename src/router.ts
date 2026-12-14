@@ -8,6 +8,7 @@ export type Route =
   | { name: "end" }
   | { name: "search" }
   | { name: "help" }
+  | { name: "settings" }
   | { name: "stats" }
   | { name: "diagnostic" }
   | { name: "cards" }
@@ -38,6 +39,7 @@ export function routeFromHash(hash: string, catalogIds: string[]): Route {
   if (
     name === "search" ||
     name === "help" ||
+    name === "settings" ||
     name === "stats" ||
     name === "diagnostic" ||
     name === "cards"
@@ -76,7 +78,7 @@ export function isRunRoute(route: Route): boolean {
 /* The five tabs of the bar at the bottom of a phone */
 export type TabName = "home" | "learn" | "cards" | "stats" | "search";
 
-// Help and Diagnostic belong to no tab. The catalog page is part of Home.
+// Help, Settings and Diagnostic belong to no tab. The catalog page is part of Home.
 export function tabOfRoute(route: Route): TabName | null {
   switch (route.name) {
     case "home":
