@@ -51,7 +51,7 @@ done when `lint`, `typecheck` and `test` are green. The same three run in the de
     `hooks/`, `components/`, `screens/`, `styles.css` (plain CSS, classes).
   - Data: `data/core/` (179 questions, written with another Claude session), `data/core-domains.ts` (one catalog per
     domain, same question objects, shares progress via `progressId`), `data/exam-guide-samples.ts`, `data/flashcards.ts` (fact cards from the docs cache, never from the Exam Guide),
-    `data/task-statements.ts`, `data/learn/` and `data/learn.ts` (study notes), `data/learn-extra/` and `data/learn-extra.ts` (deep dive and Build it, only for some task statements), `data/catalogs.ts` (list of built-in
+    `data/task-statements.ts`, `data/learn/` and `data/learn.ts` (study notes), `data/learn-extra/` and `data/learn-extra.ts` (deep dive and Build it for all 30 task statements), `data/catalogs.ts` (list of built-in
     catalogs), `data/legacy-ids.json` (ids of version 0.2.0, see below).
   - Test helpers (not part of the app): `test-helpers.ts`, `test-render.tsx`, `test-setup.ts`, `test-stubs/`.
 - `build/pwa.ts`: manifest and Workbox settings for `vite-plugin-pwa`. `vite.config.ts`, `vitest.config.ts`.

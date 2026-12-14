@@ -155,9 +155,10 @@ export function HelpScreen() {
           The Study notes button on the start page opens short notes for the 30 task statements of
           the Exam Guide, one domain at a time. Each task statement has key points, exam traps
           (answers that sound right but are not), the current state of the docs where it matters,
-          links to the docs and a Practice button for its questions. Each domain also has a "Which
-          one when?" table and a Build it once checklist of small exercises. The checklist is saved
-          in this browser.
+          links to the docs, a collapsible deep dive, a Build it exercise, one practice question
+          that is never saved, and a Practice button for its questions. Each domain also has a
+          "Which one when?" table and a Build it once checklist of small exercises. The checklist is
+          saved in this browser.
         </p>
         <p className="hint">
           The notes were written by AI from the official docs and are not independently reviewed.

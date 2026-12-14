@@ -63,6 +63,15 @@ describe("study note extras", () => {
     }
   });
 
+  it("covers every task statement with a deep dive and a build exercise", () => {
+    const incomplete = Object.keys(TASK_STATEMENTS).filter((taskId) => {
+      const extras = extrasOf(taskId);
+      return !extras?.deepDive || !extras.buildIt;
+    });
+    expect(incomplete).toEqual([]);
+    expect(entries).toHaveLength(Object.keys(TASK_STATEMENTS).length);
+  });
+
   it("returns the extras of a task statement, and undefined for none", () => {
     const [firstId] = entries[0]!;
     expect(extrasOf(firstId)).toBe(LEARN_EXTRA[firstId]);
