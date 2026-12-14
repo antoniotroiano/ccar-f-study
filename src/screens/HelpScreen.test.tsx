@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogPromptText } from "../catalog-template";
 import { APP_VERSION } from "../version";
-import { clickButton, renderApp } from "../test-render";
+import { clickButton, renderApp, clickBackLink } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -16,7 +16,7 @@ describe("help page", () => {
     renderApp();
     clickButton("Help");
     expect(screen.getByRole("heading", { name: "Help" })).toBeInTheDocument();
-    clickButton("Catalogs");
+    clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 

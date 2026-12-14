@@ -73,6 +73,30 @@ export function isRunRoute(route: Route): boolean {
   return route.name === "run";
 }
 
+/* The five tabs of the bar at the bottom of a phone */
+export type TabName = "home" | "learn" | "cards" | "stats" | "search";
+
+// Help and Diagnostic belong to no tab. The catalog page is part of Home.
+export function tabOfRoute(route: Route): TabName | null {
+  switch (route.name) {
+    case "home":
+    case "catalog":
+      return "home";
+    case "learn":
+    case "cards":
+    case "stats":
+    case "search":
+      return route.name;
+    default:
+      return null;
+  }
+}
+
+// A running round, an exam and the result have their own bars, and a tab change would leave the run
+export function showsTabBar(route: Route): boolean {
+  return route.name !== "run" && route.name !== "end";
+}
+
 // The question before a running round or exam is left. It is saved and paused.
 export function leaveRunQuestion(isExam: boolean): string {
   return `Leave the ${isExam ? "exam" : "round"}? It is saved and paused. Resume it from the start page.`;

@@ -207,7 +207,7 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
 
   return (
     <section className="screen">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">Study notes</h1>
       <div className="choice-group" role="group" aria-label="Domain">
         {DOMAINS.map((item) => (

@@ -142,7 +142,7 @@ export function HomeScreen() {
         </div>
         <div className="home-buttons">
           <button
-            className="button secondary"
+            className="button secondary home-quick-link"
             type="button"
             onClick={() => navigate({ name: "learn", taskId: null })}
           >
@@ -158,14 +158,14 @@ export function HomeScreen() {
             </button>
           ) : null}
           <button
-            className="button secondary"
+            className="button secondary home-quick-link"
             type="button"
             onClick={() => navigate({ name: "cards" })}
           >
             Flashcards
           </button>
           <button
-            className="button secondary"
+            className="button secondary home-quick-link"
             type="button"
             onClick={() => navigate({ name: "stats" })}
           >
@@ -208,66 +208,73 @@ export function HomeScreen() {
                 <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
               </div>
             ) : null}
-            {exam ? <RunningExam exam={exam} now={now} /> : null}
-            <div className="button-row">
-              {paused ? (
-                <>
-                  <button className="button" type="button" onClick={() => resume(catalog)}>
-                    Resume
-                  </button>
-                  <button
-                    className="button secondary"
-                    type="button"
-                    onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
-                  >
-                    New round
-                  </button>
-                  <button className="button ghost" type="button" onClick={() => discard(catalog)}>
-                    Discard
-                  </button>
-                </>
-              ) : (
+            {paused ? (
+              <div className="button-row">
                 <button
-                  className="button"
+                  className={`button${exam ? " secondary" : ""}`}
+                  type="button"
+                  onClick={() => resume(catalog)}
+                >
+                  Resume
+                </button>
+                <button
+                  className="button secondary"
                   type="button"
                   onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
                 >
-                  Practice
+                  New round
                 </button>
-              )}
-              {catalog.imported ? (
+                <button className="button ghost" type="button" onClick={() => discard(catalog)}>
+                  Discard
+                </button>
+              </div>
+            ) : null}
+            {exam ? <RunningExam exam={exam} now={now} /> : null}
+            {exam ? (
+              <div className="button-row">
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => examActions.resume(catalog)}
+                >
+                  Resume exam
+                </button>
                 <button
                   className="button ghost"
                   type="button"
-                  onClick={() => removeCatalog(catalog)}
+                  onClick={() => {
+                    if (examActions.discard(catalog)) {
+                      setVersion((value) => value + 1);
+                      navigate({ name: "home" }, "Exam discarded.");
+                    }
+                  }}
                 >
-                  Remove
+                  Discard exam
                 </button>
-              ) : null}
-              {exam ? (
-                <>
+              </div>
+            ) : null}
+            {!paused || catalog.imported ? (
+              <div className="button-row">
+                {paused ? null : (
                   <button
-                    className="button"
+                    className={`button${exam ? " secondary" : ""}`}
                     type="button"
-                    onClick={() => examActions.resume(catalog)}
+                    onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
                   >
-                    Resume exam
+                    Practice
                   </button>
+                )}
+                {catalog.imported ? (
                   <button
                     className="button ghost"
                     type="button"
-                    onClick={() => {
-                      if (examActions.discard(catalog)) {
-                        setVersion((value) => value + 1);
-                        navigate({ name: "home" }, "Exam discarded.");
-                      }
-                    }}
+                    onClick={() => removeCatalog(catalog)}
                   >
-                    Discard exam
+                    Remove
                   </button>
-                </>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
+            ) : null}
           </article>
         ))}
       </div>

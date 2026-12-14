@@ -225,6 +225,22 @@ describe("pausing and resuming", () => {
     expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
   });
 
+  it("makes Resume exam the only primary button when a round is paused as well", () => {
+    startExam();
+    clickButton(/Pause the exam/);
+    // a paused round next to the exam: start one on the catalog page and leave it
+    clickButton("Practice");
+    clickButton("5");
+    clickButton("Start round");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    clickButton("CCAR-F Study");
+    const isPrimary = (name: string) =>
+      !screen.getByRole("button", { name }).classList.contains("secondary") &&
+      !screen.getByRole("button", { name }).classList.contains("ghost");
+    expect(isPrimary("Resume exam")).toBe(true);
+    expect(isPrimary("Resume")).toBe(false);
+  });
+
   it("keeps the time that was left while paused", () => {
     const exam = startNewExam(EXAM_CATALOG, false, "timed", Date.now() - 30 * MINUTE);
     pauseAndSave(exam, Date.now() - 10 * MINUTE);

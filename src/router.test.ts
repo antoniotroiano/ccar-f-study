@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { historyMethod, isSameRoute, routeFromHash, routeToHash, type Route } from "./router";
+import {
+  historyMethod,
+  isSameRoute,
+  routeFromHash,
+  routeToHash,
+  showsTabBar,
+  tabOfRoute,
+  type Route,
+} from "./router";
 
 const IDS = ["core-ccar-f", "my catalog/x"];
 
@@ -101,5 +109,55 @@ describe("isSameRoute", () => {
       isSameRoute({ name: "catalog", catalogId: "a" }, { name: "catalog", catalogId: "b" }),
     ).toBe(false);
     expect(isSameRoute({ name: "home" }, { name: "home" })).toBe(true);
+  });
+});
+
+describe("tabOfRoute", () => {
+  it("maps the home and catalog pages to Home", () => {
+    expect(tabOfRoute({ name: "home" })).toBe("home");
+    expect(tabOfRoute({ name: "catalog", catalogId: "core-ccar-f" })).toBe("home");
+  });
+
+  it("maps the study notes to Notes, with or without a task statement", () => {
+    expect(tabOfRoute({ name: "learn", taskId: null })).toBe("learn");
+    expect(tabOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
+  });
+
+  it("maps cards, statistics and search to their own tab", () => {
+    expect(tabOfRoute({ name: "cards" })).toBe("cards");
+    expect(tabOfRoute({ name: "stats" })).toBe("stats");
+    expect(tabOfRoute({ name: "search" })).toBe("search");
+  });
+
+  it("gives no tab for help, diagnostic, run and end", () => {
+    for (const route of [
+      { name: "help" },
+      { name: "diagnostic" },
+      { name: "run" },
+      { name: "end" },
+    ] as Route[]) {
+      expect(tabOfRoute(route)).toBeNull();
+    }
+  });
+});
+
+describe("showsTabBar", () => {
+  it("hides the bar in a run and on the result", () => {
+    expect(showsTabBar({ name: "run" })).toBe(false);
+    expect(showsTabBar({ name: "end" })).toBe(false);
+  });
+
+  it("shows the bar on every other screen, also on Help and Diagnostic", () => {
+    const routes: Route[] = [
+      { name: "home" },
+      { name: "catalog", catalogId: "core-ccar-f" },
+      { name: "learn", taskId: null },
+      { name: "cards" },
+      { name: "stats" },
+      { name: "search" },
+      { name: "help" },
+      { name: "diagnostic" },
+    ];
+    for (const route of routes) expect(showsTabBar(route)).toBe(true);
   });
 });

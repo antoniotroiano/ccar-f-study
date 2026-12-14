@@ -98,7 +98,7 @@ export function SearchScreen() {
 
   return (
     <section className="screen">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">Search</h1>
       <label className="why-title" htmlFor="search-input">
         Search the study notes and the explanations of the questions

@@ -36,7 +36,11 @@ export function TopBar() {
           CCAR-F Study
         </button>
         <span className="site-actions">
-          <button className="site-link" type="button" onClick={() => open("search")}>
+          <button
+            className="site-link site-link-search"
+            type="button"
+            onClick={() => open("search")}
+          >
             Search
           </button>
           <button className="site-link" type="button" onClick={() => open("help")}>

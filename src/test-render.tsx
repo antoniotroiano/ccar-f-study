@@ -1,5 +1,5 @@
 /* Render helpers for screen tests: the whole App on a small test catalog. */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { App } from "./App";
 import { makeFullCatalog, TEST_TASK_STATEMENTS } from "./test-helpers";
 import type { Catalog } from "./types";
@@ -32,6 +32,10 @@ export function renderApp(catalogs: Catalog[] = [TEST_CATALOG]) {
 
 export const clickButton = (name: RegExp | string) =>
   fireEvent.click(screen.getByRole("button", { name }));
+
+// The back link of a screen: "Home" is also a tab in the bar at the bottom, so look inside main only
+export const clickBackLink = (name: RegExp | string) =>
+  fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name }));
 
 // the correct option of a test question has the text "option 0", a wrong one "option 1"
 export const correctOption = () => screen.getByRole("button", { name: /option 0/ });

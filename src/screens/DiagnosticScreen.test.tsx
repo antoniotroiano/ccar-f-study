@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeCatalog, makeFullCatalog, makeQuestion } from "../test-helpers";
 import { saveDiagnostics } from "../storage";
-import { TEST_CATALOG, clickButton, correctOption, renderApp } from "../test-render";
+import { TEST_CATALOG, clickButton, correctOption, renderApp, clickBackLink } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -79,7 +79,7 @@ describe("diagnostic page", () => {
   it("goes back to the start page", () => {
     renderApp();
     clickButton("Diagnostic");
-    clickButton("Catalogs");
+    clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 });

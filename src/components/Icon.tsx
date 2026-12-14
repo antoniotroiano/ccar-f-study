@@ -17,6 +17,23 @@ const ICON_PATHS = {
     </>
   ),
   flag: <path d="M6 4v17M6 5h11l-2.5 4L17 13H6" />,
+  home: <path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" />,
+  book: (
+    <path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z M12 6v13.5" />
+  ),
+  cards: (
+    <>
+      <rect x="4" y="7" width="13" height="12" rx="1" />
+      <path d="M7 4h13v12" />
+    </>
+  ),
+  chart: <path d="M5 20V10M12 20V4M19 20v-7" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
   grid: (
     <>
       <rect x="4" y="4" width="6" height="6" />

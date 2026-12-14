@@ -74,6 +74,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
 
   const switches = (
     <>
+      <h2>Options</h2>
       <SwitchRow
         id="repeat-label"
         label="Repeat wrong questions"
@@ -100,22 +101,22 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
 
   const mistakes = (
     <>
-      <button
-        className="button secondary"
-        type="button"
-        disabled={mistakeCount === 0}
-        onClick={() => start(roundFilter, roundLength, "mistakes")}
-      >
-        Practice my mistakes ({mistakeCount})
-      </button>
+      <div className="button-row">
+        <button
+          className="button secondary"
+          type="button"
+          disabled={mistakeCount === 0}
+          onClick={() => start(roundFilter, roundLength, "mistakes")}
+        >
+          Practice my mistakes ({mistakeCount})
+        </button>
+      </div>
+      <p className="hint">
+        {mistakeCount === 0 ? "No mistakes yet. " : ""}Mistakes are the questions in box 1: answered
+        wrong or guessed, or right but rated Unsure on the first try. They leave it when you answer
+        them right and rate them Sure.
+      </p>
     </>
-  );
-  const mistakesHint = (
-    <p className="hint">
-      {mistakeCount === 0 ? "No mistakes yet. " : ""}Mistakes are the questions in box 1: answered
-      wrong or guessed, or right but rated Unsure on the first try. They leave it when you answer
-      them right and rate them Sure.
-    </p>
   );
 
   const resetZone = (
@@ -129,14 +130,13 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   if (isFixedRound) {
     return (
       <section className="screen">
-        <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+        <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
         <h1 className="page-title">{catalog.title}</h1>
         <div className="two-col">
           <div>
             <p className="round-summary">
               This catalog has {catalog.questions.length} questions. Every round uses all of them.
             </p>
-            {switches}
             {hasPausedRound ? (
               <p className="hint">Starting a new round replaces your paused round.</p>
             ) : null}
@@ -148,9 +148,10 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
               >
                 Start round
               </button>
-              {mistakes}
             </div>
-            {mistakesHint}
+            <h2>Focused practice</h2>
+            {mistakes}
+            {switches}
           </div>
           <div>
             <DomainStatus domains={stats.domains} />
@@ -164,7 +165,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const weakCount = stats.weakDomains.length;
   return (
     <section className="screen">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">{catalog.title}</h1>
       <div className="two-col">
         <div>
@@ -193,6 +194,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                   <Choice
                     key={domain}
                     label={domain}
+                    fullName={`${domain} · ${DOMAIN_NAMES[domain]}`}
                     isSelected={focus === domain}
                     onSelect={() => updateSettings({ domain })}
                   />
@@ -213,6 +215,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                   <Choice
                     key={scenario.id}
                     label={`S${index + 1}`}
+                    fullName={`S${index + 1} · ${scenario.title}`}
                     isSelected={focus === SCENARIO_PREFIX + scenario.id}
                     onSelect={() => updateSettings({ domain: SCENARIO_PREFIX + scenario.id })}
                   />
@@ -229,7 +232,6 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
               </p>
             </>
           ) : null}
-          {switches}
           <p className={`round-summary${isShort ? " short" : ""}`}>
             {isShort
               ? `Only ${availableCount} question${availableCount === 1 ? "" : "s"} available here, so this round has ${roundSize}.`
@@ -247,9 +249,9 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
             >
               Start round
             </button>
-            {mistakes}
           </div>
-          {mistakesHint}
+          <h2>Focused practice</h2>
+          {mistakes}
           {domainsInCatalog.length > 1 ? (
             <>
               <div className="button-row">
@@ -272,6 +274,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
               </p>
             </>
           ) : null}
+          {switches}
         </div>
         <div>
           {catalog.noExam ? null : <ExamSetup catalog={catalog} />}

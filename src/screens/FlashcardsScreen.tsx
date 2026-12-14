@@ -148,7 +148,7 @@ export function FlashcardsScreen() {
   return (
     <section className="screen">
       <BackLink
-        label={deck ? "Domains" : "Catalogs"}
+        label={deck ? "Domains" : "Home"}
         onClick={deck ? leaveDeck : () => navigate({ name: "home" })}
       />
       <h1 className="page-title">Flashcards</h1>

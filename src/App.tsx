@@ -1,5 +1,6 @@
-/* App shell: top bar, the screen of the current route, live region and toast */
+/* App shell: top bar, the screen of the current route, tab bar (phones), live region and toast */
 import { useEffect, useRef } from "react";
+import { TabBar } from "./components/TabBar";
 import { TopBar } from "./components/TopBar";
 import { UpdateBar } from "./components/UpdateBar";
 import { AppProvider, useApp } from "./context";
@@ -7,6 +8,7 @@ import { BUILT_IN_CATALOGS } from "./data/catalogs";
 import { TASK_STATEMENTS } from "./data/task-statements";
 import { useHashRouter } from "./hooks/use-hash-router";
 import { useUpdateBar } from "./hooks/use-update-bar";
+import { showsTabBar } from "./router";
 import { CatalogScreen } from "./screens/CatalogScreen";
 import { DiagnosticScreen } from "./screens/DiagnosticScreen";
 import { FlashcardsScreen } from "./screens/FlashcardsScreen";
@@ -90,14 +92,16 @@ function Shell() {
   const updateBar = useUpdateBar();
   useHashRouter();
   useScreenChange(mainRef);
+  const hasTabBar = showsTabBar(state.route);
 
   return (
     <>
       <TopBar />
       <UpdateBar isVisible={updateBar.isVisible} onReload={updateBar.reload} />
-      <main id="app" ref={mainRef}>
+      <main id="app" ref={mainRef} className={hasTabBar ? "has-tab-bar" : undefined}>
         <Screen />
       </main>
+      {hasTabBar ? <TabBar /> : null}
       <div className="sr-only" aria-live="polite">
         {state.announcement}
       </div>

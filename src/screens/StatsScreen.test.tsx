@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { saveExamResults, saveFlag, saveHistory, saveRounds } from "../storage";
 import type { Domain } from "../config";
 import type { HistoryEntry } from "../types";
-import { clickButton, renderApp } from "../test-render";
+import { clickButton, renderApp, clickBackLink } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -35,7 +35,7 @@ describe("statistics page", () => {
     openStats();
     expect(screen.getByRole("heading", { name: "Statistics" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#stats");
-    clickButton("Catalogs");
+    clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 

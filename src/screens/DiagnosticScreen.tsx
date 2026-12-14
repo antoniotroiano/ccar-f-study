@@ -26,7 +26,7 @@ export function DiagnosticScreen() {
 
   return (
     <section className="screen">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">Diagnostic</h1>
       {entries.length === 0 ? <p>No catalog with several domains found.</p> : null}
       {entries.map(({ catalog, result }) => (

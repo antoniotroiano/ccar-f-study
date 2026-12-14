@@ -251,7 +251,7 @@ export function StatsScreen() {
 
   return (
     <section className="screen">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">Statistics</h1>
       {entries.map(({ catalog, stats }) => (
         <StatsSection key={catalog.id} catalog={catalog} stats={stats} />

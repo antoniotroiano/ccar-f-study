@@ -55,13 +55,21 @@ export function BackLink({ label, onClick }: { label: string; onClick: () => voi
 
 interface ChoiceProps {
   label: string;
+  fullName?: string; // spoken and shown on hover when the label is only a short code such as D1
   isSelected: boolean;
   onSelect: () => void;
 }
 
-export function Choice({ label, isSelected, onSelect }: ChoiceProps) {
+export function Choice({ label, fullName, isSelected, onSelect }: ChoiceProps) {
   return (
-    <button className="choice" type="button" aria-pressed={isSelected} onClick={onSelect}>
+    <button
+      className="choice"
+      type="button"
+      aria-pressed={isSelected}
+      aria-label={fullName}
+      title={fullName}
+      onClick={onSelect}
+    >
       {label}
     </button>
   );

@@ -454,7 +454,7 @@ export function HelpScreen() {
 
   return (
     <section className="screen help">
-      <BackLink label="Catalogs" onClick={() => navigate({ name: "home" })} />
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">Help</h1>
       {sections.map(([title, body], index) => (
         <HelpSection title={title} isOpen={index < OPEN_SECTIONS} key={title}>

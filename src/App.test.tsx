@@ -143,11 +143,30 @@ describe("catalog page", () => {
   it("says when fewer questions are available than the round length", () => {
     renderApp();
     clickButton("Practice");
-    clickButton("D1");
+    clickButton(/^D1 · /);
     clickButton("10");
     expect(
       screen.getByText(/Only 4 questions available here, so this round has 4/),
     ).toBeInTheDocument();
+  });
+
+  it("gives the domain and scenario chips their full name", () => {
+    renderApp();
+    clickButton("Practice");
+    expect(screen.getByRole("button", { name: /^D1 · Agentic Architecture/ })).toHaveTextContent(
+      /^D1$/,
+    );
+    expect(screen.getByRole("button", { name: "S1 · Scenario s1" })).toHaveTextContent(/^S1$/);
+  });
+
+  it("puts Start round before the switches", () => {
+    renderApp();
+    clickButton("Practice");
+    const start = screen.getByRole("button", { name: "Start round" });
+    const repeatSwitch = screen.getByRole("switch", { name: /Repeat wrong questions/ });
+    expect(
+      start.compareDocumentPosition(repeatSwitch) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("disables mistakes and weak domains while there are none", () => {
@@ -570,5 +589,43 @@ describe("top bar", () => {
     expect(
       within(screen.getByRole("main")).getByRole("heading", { name: "CCAR-F Study" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("tab bar", () => {
+  const tabBar = () => screen.getByRole("navigation", { name: "Main" });
+
+  it("opens a screen from its tab and marks the tab as current", () => {
+    renderApp();
+    fireEvent.click(within(tabBar()).getByRole("button", { name: "Stats" }));
+    expect(window.location.hash).toBe("#stats");
+    expect(within(tabBar()).getByRole("button", { name: "Stats" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(tabBar()).getByRole("button", { name: "Home" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("keeps Home marked on the catalog page", () => {
+    renderApp();
+    clickButton("Practice");
+    expect(within(tabBar()).getByRole("button", { name: "Home" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("marks no tab on the help page", () => {
+    renderApp();
+    clickButton("Help");
+    expect(within(tabBar()).queryByRole("button", { current: "page" })).not.toBeInTheDocument();
+  });
+
+  it("is not there while a round runs", () => {
+    renderApp();
+    openQuestionScreen();
+    expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
   });
 });

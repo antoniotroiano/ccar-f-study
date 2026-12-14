@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clickButton, renderApp } from "../test-render";
+import { clickButton, renderApp, clickBackLink } from "../test-render";
 
 // Two cards in D1, one in D2, none in D3 to D5
 vi.mock("../data/flashcards", () => ({
@@ -106,7 +106,7 @@ describe("flashcards screen", () => {
     renderApp();
     clickButton("Flashcards");
     expect(screen.getByRole("heading", { name: "Flashcards" })).toBeInTheDocument();
-    clickButton("Catalogs");
+    clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
     expect(confirm).not.toHaveBeenCalled();
   });
@@ -116,7 +116,7 @@ describe("flashcards screen", () => {
     renderApp();
     clickButton(/^D1/);
     clickButton("Domains");
-    clickButton("Catalogs");
+    clickBackLink("Home");
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
     expect(confirm).not.toHaveBeenCalled();
   });
