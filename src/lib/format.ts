@@ -46,10 +46,16 @@ export function formatCheckedDate(isoDate: string): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// The counter on the start page; days comes from daysToExam (null without a date)
-export function examCounterText(days: number): string {
-  if (days > 1) return `${days} days to your exam`;
-  if (days === 1) return "1 day to your exam (tomorrow)";
-  if (days === 0) return "Your exam is today";
-  return "Your exam date has passed";
+// The counter on the start page, split so the number can be shown large; days comes from daysToExam.
+// Without days left there is no number, only the sentence.
+export interface ExamCountdown {
+  figure: string | null;
+  label: string;
+}
+
+export function examCountdown(days: number): ExamCountdown {
+  if (days > 1) return { figure: String(days), label: "days to your exam" };
+  if (days === 1) return { figure: "1", label: "day to your exam (tomorrow)" };
+  if (days === 0) return { figure: null, label: "Your exam is today" };
+  return { figure: null, label: "Your exam date has passed" };
 }

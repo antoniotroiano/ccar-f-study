@@ -42,7 +42,9 @@ export function DiagnosticCards({ perDomain, onPractice }: DiagnosticCardsProps)
           return (
             <li className={`diagnostic-domain${isStart ? " start-here" : ""}`} key={domain}>
               <div className="diagnostic-domain-head">
-                <strong>{domain}</strong>
+                <span className="chip" data-domain={domain}>
+                  {domain}
+                </span>
                 <span className="diagnostic-domain-name">{DOMAIN_NAMES[domain]}</span>
                 {isStart ? <span className="badge-start">Start here</span> : null}
               </div>

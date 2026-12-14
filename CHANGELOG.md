@@ -28,6 +28,27 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - The start page is calmer on phones: the top bar fits in one line, and the shortcuts that moved to the bottom bar are
   gone from the page. With a paused round and a paused exam, each has its own buttons and only the exam is the main
   button. The back link to the start page is called "Home".
+- **New look, first step:** neutral grey and white with a black main button, rounder corners (12 px) and the Figtree
+  font, served with the app so it works offline (licence in `fonts/OFL.txt`). Each exam domain has its own colour. On
+  the start page the main catalog has a rim in the five domain colours, the title mixes a thin and a bold word, and the
+  days to the exam are shown as a large number. In a round, the domain tag (D1 to D5) is an outlined pill in the colour
+  of its domain, answer options have a thin border (the chosen one a thicker ring), and answered options no longer
+  change colour when the pointer rests on them. In the statistics, the ready indicator is the page's main card (a rim
+  in the domain colours until it turns green), the percentages are large, the domains carry their tag and the "Close"
+  status is a half-filled grey dot instead of an orange one. In the study notes, the domain has its own card with a rim
+  in its colour, the task statements are one grouped list with a chevron on every fold-out, the tables use only
+  hairlines, and finished exercises are crossed out. The choice buttons (questions per round, domain, scenario) are
+  pills. Settings is one white card per group. The "Reset progress" and "Delete all data" buttons are plain outlined
+  buttons instead of red ones, because red now only means a wrong answer; the confirmation dialogs stay. The result of
+  a round and of an exam is the main card of its page (a rim in the domain colours, one soft glow, the buttons below
+  the score), and the domains in the result lists carry their tag. On the flashcards, the domains are a list with a
+  colour dot and a chevron, and the card shows two cards behind it while more than one is left. The search field is a
+  pill, the matching study notes are one grouped list, and the fold-outs of the Help page use the same chevron as
+  everywhere else instead of a plus and a minus. On the catalog page, the round setup, the exam setup and the domain
+  rates are white cards. In an exam, the timer and the Mark button are pills, and the timer turns into a filled pill
+  (not red) when little time is left, because red only means a wrong answer. Buttons have a 1 px border, and the
+  domains in the diagnostic cards carry their tag. Other pages take the new colours and font; their layout follows in
+  later steps.
 - The catalog page shows **Start round** right after the choice of focus; the switches and focused practice follow.
   The domain and scenario buttons have their full names as tooltips.
 - After you answer, the explanation repeats the text of the answer (in rounds, in exam review and in "Try a

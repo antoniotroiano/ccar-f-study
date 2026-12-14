@@ -122,7 +122,9 @@ export function DomainStatus({ domains }: { domains: DomainStats[] }) {
       <ul className="domain-list domain-list-wide">
         {domains.map((item) => (
           <li className="domain-row" key={item.domain}>
-            <span className="domain-name">{item.domain}</span>
+            <span className="domain-name" data-domain={item.domain}>
+              {item.domain}
+            </span>
             {item.recent.total >= CONFIG.MIN_ANSWERS && item.recent.rate !== null ? (
               <Bar percent={item.recent.rate} />
             ) : (

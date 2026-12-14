@@ -58,7 +58,7 @@ export function pwaOptions(version: string): Partial<VitePWAOptions> {
     workbox: {
       cacheId: cacheId(version),
       cleanupOutdatedCaches: true,
-      globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+      globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,woff2}"],
       importScripts: [CLEANUP_SCRIPT],
       navigateFallback: `${APP_BASE}index.html`,
     },

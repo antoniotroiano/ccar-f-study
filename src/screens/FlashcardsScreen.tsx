@@ -47,9 +47,10 @@ function DomainChoice({ onStart }: { onStart: (filter: FlashcardFilter) => void 
       <div className="flashcard-filters">
         {FILTERS.map((filter) => (
           <button
-            className="button secondary flashcard-filter"
+            className="flashcard-filter"
             type="button"
             key={filter}
+            data-domain={filter === "all" ? undefined : filter}
             onClick={() => onStart(filter)}
           >
             {filterLabel(filter)} ({cardsForFilter(FLASHCARDS, filter).length})
@@ -105,12 +106,16 @@ function DeckView({ deck, onAnswer, onRestart }: DeckViewProps) {
       <p className="hint" role="status">
         {progress.open} left
       </p>
-      <div className="flashcard">
-        <span className="chip">{card.domain}</span>
-        <p className="flashcard-front">{card.front}</p>
-        {isFlipped ? <p className="flashcard-back">{card.back}</p> : null}
+      <div className={`flashcard-deck${progress.open > 1 ? " flashcard-stack" : ""}`}>
+        <div className="flashcard">
+          <span className="chip" data-domain={card.domain}>
+            {card.domain}
+          </span>
+          <p className="flashcard-front">{card.front}</p>
+          {isFlipped ? <p className="flashcard-back">{card.back}</p> : null}
+        </div>
       </div>
-      <div className="button-row">
+      <div className="button-row flashcard-actions">
         {isFlipped ? (
           <>
             <button className="button secondary" type="button" onClick={() => answer("again")}>

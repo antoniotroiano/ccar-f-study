@@ -14,7 +14,7 @@ import {
   saveHistory,
   saveSettings,
 } from "../storage";
-import { makeHistory } from "../test-helpers";
+import { makeHistory, wholeText } from "../test-helpers";
 import { APP_VERSION } from "../version";
 import { clickBackLink, clickButton, renderApp } from "../test-render";
 
@@ -86,7 +86,7 @@ describe("exam date", () => {
     fireEvent.change(examDateField(), { target: { value: dayFromNow(10) } });
     expect(loadSettings().examDate).toBe(dayFromNow(10));
     clickBackLink("Home");
-    expect(screen.getByText("10 days to your exam")).toBeInTheDocument();
+    expect(screen.getByText(wholeText("10 days to your exam"))).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Set exam date" })).not.toBeInTheDocument();
   });
 

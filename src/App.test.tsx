@@ -2,7 +2,13 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { KEY_RUNS, KEY_THEME, loadHistory, saveProgress } from "./storage";
-import { makeCatalog, makeFullCatalog, makeQuestion, TEST_TASK_STATEMENTS } from "./test-helpers";
+import {
+  makeCatalog,
+  makeFullCatalog,
+  makeQuestion,
+  TEST_TASK_STATEMENTS,
+  wholeText,
+} from "./test-helpers";
 import type { Catalog } from "./types";
 
 const SCENARIOS = ["s1", "s2", "s3", "s4", "s5", "s6"].map((id) => ({
@@ -79,7 +85,7 @@ describe("start page", () => {
     const date = `${inFiveDays.getFullYear()}-${pad(inFiveDays.getMonth() + 1)}-${pad(inFiveDays.getDate())}`;
     localStorage.setItem("ccarf.settings.v1", JSON.stringify({ examDate: date }));
     renderApp();
-    expect(screen.getByText(/days to your exam/)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(/^\d+ days to your exam$/))).toBeInTheDocument();
   });
 
   it("shows a paused round with Resume, New round and Discard", () => {

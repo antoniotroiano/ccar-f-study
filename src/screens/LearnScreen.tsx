@@ -117,7 +117,7 @@ function Topic({ topic, isOpen, questionCount, onPractice, onOpenTopic }: TopicP
   return (
     <details className="learn-topic" id={`topic-${topic.id}`} open={isOpen || undefined}>
       <summary>
-        <span className="chip">{topic.id}</span>
+        <span className="topic-number">{topic.id}</span>
         <span>{topic.title}</span>
       </summary>
       <ul>
@@ -236,25 +236,29 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
           />
         ))}
       </div>
-      <h2>
-        {domain} · {DOMAIN_NAMES[domain]}
-      </h2>
-      <p className="hint">
-        Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)}, with
-        a link for every topic. They are not independently reviewed and they do not replace the Exam
-        Guide or the docs. Check anything you doubt at the source.
-      </p>
+      <div className="domain-card" data-domain={domain}>
+        <h2 className="domain-card-title">
+          {domain} · {DOMAIN_NAMES[domain]}
+        </h2>
+        <p className="hint domain-card-body">
+          Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)},
+          with a link for every topic. They are not independently reviewed and they do not replace
+          the Exam Guide or the docs. Check anything you doubt at the source.
+        </p>
+      </div>
       <h2>Task statements</h2>
-      {notes.topics.map((topic) => (
-        <Topic
-          key={topic.id}
-          topic={topic}
-          isOpen={topic.id === taskId}
-          questionCount={counts[topic.id] ?? 0}
-          onPractice={() => practiceTopic(topic.id)}
-          onOpenTopic={(id) => navigate({ name: "learn", taskId: id })}
-        />
-      ))}
+      <div className="topic-list">
+        {notes.topics.map((topic) => (
+          <Topic
+            key={topic.id}
+            topic={topic}
+            isOpen={topic.id === taskId}
+            questionCount={counts[topic.id] ?? 0}
+            onPractice={() => practiceTopic(topic.id)}
+            onOpenTopic={(id) => navigate({ name: "learn", taskId: id })}
+          />
+        ))}
+      </div>
       <h2>Which one when?</h2>
       {notes.guides.map((guide) => (
         <GuideTable guide={guide} key={guide.title} />

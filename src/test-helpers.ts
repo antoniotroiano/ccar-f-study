@@ -4,6 +4,17 @@ import type { Domain } from "./config";
 import type { TaskStatements } from "./focus";
 import type { Catalog, HistoryEntry, Question } from "./types";
 
+// Matcher for getByText when a sentence is split over several elements (a large number and its label).
+// It finds the innermost element whose whole text matches, so parents of that element do not count twice.
+export function wholeText(pattern: string | RegExp) {
+  const matches = (element: Element | null) => {
+    const text = element?.textContent ?? "";
+    return typeof pattern === "string" ? text === pattern : pattern.test(text);
+  };
+  return (_content: string, element: Element | null) =>
+    matches(element) && !Array.from(element?.children ?? []).some(matches);
+}
+
 export function makeQuestion(id: string, overrides: Partial<Question> = {}): Question {
   return {
     id,

@@ -30,17 +30,19 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
   );
 
   return (
-    <section className="screen">
+    <section className="screen result-screen">
       <div className="result-hero">
-        <ScoreRing percent={results.percent} />
-        <div>
-          <h1>{round.catalog.title}</h1>
-          <p>
-            {results.correct} correct, {results.wrong} wrong
-            {results.guessed ? `, ${results.guessed} guessed` : ""}
-            <br />
-            {results.total} questions
-          </p>
+        <h1>{round.catalog.title}</h1>
+        <div className="result-hero-body">
+          <div className="result-hero-summary">
+            <ScoreRing percent={results.percent} />
+            <p>
+              {results.correct} correct, {results.wrong} wrong
+              {results.guessed ? `, ${results.guessed} guessed` : ""}
+              <br />
+              {results.total} questions
+            </p>
+          </div>
           <div className="button-row">
             {isDiagnostic ? null : (
               <button
@@ -74,7 +76,9 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
               const score = percent(entry.correct, total);
               return (
                 <li className="domain-row" key={domain}>
-                  <span className="domain-name">{domain}</span>
+                  <span className="domain-name" data-domain={domain}>
+                    {domain}
+                  </span>
                   <Bar percent={score} />
                   <span className="domain-score">
                     {entry.correct}/{total} · {score} %

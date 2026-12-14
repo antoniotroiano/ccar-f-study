@@ -6,7 +6,7 @@ import { examRemainingMs } from "../exam";
 import { pausedExamOf } from "../exam-flow";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import { useExamActions } from "../hooks/use-exam-actions";
-import { examCounterText, formatDuration } from "../lib/format";
+import { examCountdown, formatDuration } from "../lib/format";
 import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
@@ -35,6 +35,20 @@ function RunningExam({ exam, now }: { exam: Exam; now: number }) {
         </span>
       </div>
     </div>
+  );
+}
+
+function ExamCounter({ days }: { days: number }) {
+  const { figure, label } = examCountdown(days);
+  return (
+    <p className="exam-counter" role="status">
+      {figure ? (
+        <>
+          <span className="exam-counter-figure">{figure}</span>{" "}
+        </>
+      ) : null}
+      <span>{label}</span>
+    </p>
   );
 }
 
@@ -110,14 +124,14 @@ export function HomeScreen() {
     <section className="screen">
       <div className="home-head">
         <div>
-          <h1 className="home-title">CCAR-F Study</h1>
+          <h1 className="home-title">
+            CCAR-F <strong>Study</strong>
+          </h1>
           <p className="home-subtitle">
             Learn in short rounds. Your progress is saved in this browser.
           </p>
           {days !== null ? (
-            <p className="exam-counter" role="status">
-              {examCounterText(days)}
-            </p>
+            <ExamCounter days={days} />
           ) : (
             <button
               className="link-button"
@@ -176,100 +190,105 @@ export function HomeScreen() {
       ) : null}
       <div className="catalog-list">
         {entries.length === 0 ? <p>No catalogs found.</p> : null}
-        {entries.map(({ catalog, stats, paused, exam }) => (
-          <article className="catalog" key={catalog.id}>
-            <h2>
-              {catalog.title}
-              {catalog.imported ? (
-                <>
-                  {" "}
-                  <span className="tag-imported">Imported</span>
-                </>
-              ) : null}
-            </h2>
-            <p>{catalog.description}</p>
-            <p className="catalog-meta">
-              {catalog.questions.length} questions · {stats.coverage.seen} practiced
-              {stats.weakDomains.length > 0 ? ` · ${stats.weakDomains.length} weak area(s)` : ""}
-            </p>
-            {paused ? (
-              <div className="paused-run">
-                <div className="paused-label">
-                  <span>Paused round</span>
-                  <span>
-                    {countCompleted(paused)} of {paused.questions.length} done
-                  </span>
+        {entries.map(({ catalog, stats, paused, exam }, index) => (
+          // The first catalog is the main one: it gets the card with the domain colours as its rim
+          <article className={`catalog${index === 0 ? " catalog-hero" : ""}`} key={catalog.id}>
+            <div className="catalog-head">
+              <h2>
+                {catalog.title}
+                {catalog.imported ? (
+                  <>
+                    {" "}
+                    <span className="tag-imported">Imported</span>
+                  </>
+                ) : null}
+              </h2>
+              <p className="catalog-meta">
+                {catalog.questions.length} questions · {stats.coverage.seen} practiced
+                {stats.weakDomains.length > 0 ? ` · ${stats.weakDomains.length} weak area(s)` : ""}
+              </p>
+            </div>
+            <div className="catalog-body">
+              <p className="catalog-description">{catalog.description}</p>
+              {paused ? (
+                <div className="paused-run">
+                  <div className="paused-label">
+                    <span>Paused round</span>
+                    <span>
+                      {countCompleted(paused)} of {paused.questions.length} done
+                    </span>
+                  </div>
+                  <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
                 </div>
-                <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
-              </div>
-            ) : null}
-            {paused ? (
-              <div className="button-row">
-                <button
-                  className={`button${exam ? " secondary" : ""}`}
-                  type="button"
-                  onClick={() => resume(catalog)}
-                >
-                  Resume
-                </button>
-                <button
-                  className="button secondary"
-                  type="button"
-                  onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
-                >
-                  New round
-                </button>
-                <button className="button ghost" type="button" onClick={() => discard(catalog)}>
-                  Discard
-                </button>
-              </div>
-            ) : null}
-            {exam ? <RunningExam exam={exam} now={now} /> : null}
-            {exam ? (
-              <div className="button-row">
-                <button
-                  className="button"
-                  type="button"
-                  onClick={() => examActions.resume(catalog)}
-                >
-                  Resume exam
-                </button>
-                <button
-                  className="button ghost"
-                  type="button"
-                  onClick={() => {
-                    if (examActions.discard(catalog)) {
-                      setVersion((value) => value + 1);
-                      navigate({ name: "home" }, "Exam discarded.");
-                    }
-                  }}
-                >
-                  Discard exam
-                </button>
-              </div>
-            ) : null}
-            {!paused || catalog.imported ? (
-              <div className="button-row">
-                {paused ? null : (
+              ) : null}
+              {paused ? (
+                <div className="button-row">
                   <button
                     className={`button${exam ? " secondary" : ""}`}
                     type="button"
+                    onClick={() => resume(catalog)}
+                  >
+                    Resume
+                  </button>
+                  <button
+                    className="button secondary"
+                    type="button"
                     onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
                   >
-                    Practice
+                    New round
                   </button>
-                )}
-                {catalog.imported ? (
+                  <button className="button ghost" type="button" onClick={() => discard(catalog)}>
+                    Discard
+                  </button>
+                </div>
+              ) : null}
+              {exam ? <RunningExam exam={exam} now={now} /> : null}
+              {exam ? (
+                <div className="button-row">
+                  <button
+                    className="button"
+                    type="button"
+                    onClick={() => examActions.resume(catalog)}
+                  >
+                    Resume exam
+                  </button>
                   <button
                     className="button ghost"
                     type="button"
-                    onClick={() => removeImportedCatalog(catalog)}
+                    onClick={() => {
+                      if (examActions.discard(catalog)) {
+                        setVersion((value) => value + 1);
+                        navigate({ name: "home" }, "Exam discarded.");
+                      }
+                    }}
                   >
-                    Remove
+                    Discard exam
                   </button>
-                ) : null}
-              </div>
-            ) : null}
+                </div>
+              ) : null}
+              {!paused || catalog.imported ? (
+                <div className="button-row">
+                  {paused ? null : (
+                    <button
+                      className={`button${exam ? " secondary" : ""}`}
+                      type="button"
+                      onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                    >
+                      Practice
+                    </button>
+                  )}
+                  {catalog.imported ? (
+                    <button
+                      className="button ghost"
+                      type="button"
+                      onClick={() => removeImportedCatalog(catalog)}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           </article>
         ))}
       </div>

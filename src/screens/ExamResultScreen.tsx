@@ -59,21 +59,23 @@ export function ExamResultScreen() {
   const { exam, score } = finished;
 
   return (
-    <section className="screen">
+    <section className="screen result-screen">
       {score.timedOut ? (
         <p className="notice" role="status">
           Time ran out, so the exam was submitted automatically.
         </p>
       ) : null}
       <div className="result-hero">
-        <ScoreRing percent={score.percent} />
-        <div>
-          <h1>Exam: {exam.catalog.title}</h1>
-          <p>
-            {score.correct} of {score.total} correct
-            <br />
-            {score.unanswered} not answered · {formatDuration(score.durationSeconds)} used
-          </p>
+        <h1>Exam: {exam.catalog.title}</h1>
+        <div className="result-hero-body">
+          <div className="result-hero-summary">
+            <ScoreRing percent={score.percent} />
+            <p>
+              {score.correct} of {score.total} correct
+              <br />
+              {score.unanswered} not answered · {formatDuration(score.durationSeconds)} used
+            </p>
+          </div>
           <div className="button-row">
             <button className="button" type="button" onClick={() => navigate({ name: "home" })}>
               Back to catalogs
@@ -86,10 +88,12 @@ export function ExamResultScreen() {
           {score.isAbovePass ? "Above" : "Below"} the approximate pass threshold of{" "}
           {EXAM.PASS_PERCENT} %
         </h3>
-        <p className="hint">
-          Approximation only. The real exam passes at 720 of 1000 points on a scaled score, and the
-          conversion from correct answers is not known.
-        </p>
+        <div className="ready-body">
+          <p className="hint">
+            Approximation only. The real exam passes at 720 of 1000 points on a scaled score, and
+            the conversion from correct answers is not known.
+          </p>
+        </div>
       </div>
       <ModeNote mode={score.mode} />
       {score.wasPaused ? (
@@ -108,7 +112,9 @@ export function ExamResultScreen() {
               const rate = percent(entry.correct, entry.total);
               return (
                 <li className="domain-row" key={domain}>
-                  <span className="domain-name">{domain}</span>
+                  <span className="domain-name" data-domain={domain}>
+                    {domain}
+                  </span>
                   <Bar percent={rate} />
                   <span className="domain-score">
                     {entry.correct}/{entry.total} · {rate} %

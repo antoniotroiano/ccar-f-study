@@ -32,27 +32,29 @@ function Mark({ isOk }: { isOk: boolean }) {
 function ReadyIndicator({ stats }: { stats: CatalogStats }) {
   const { ready } = stats;
   return (
-    <div className={`ready ${ready.isReady ? "ready-yes" : "ready-no"}`}>
+    <div className={`ready ${ready.isReady ? "ready-yes" : "ready-no ready-hero"}`}>
       <h3>Ready indicator: {ready.isReady ? "green" : "not yet"}</h3>
-      <ul>
-        <li>
-          <Mark isOk={ready.allGreen} /> Every domain at {CONFIG.READY_TARGET} % or more over its
-          last {CONFIG.LAST_ANSWERS_WINDOW} answers
-        </li>
-        <li>
-          <Mark isOk={ready.coverageOk} /> At least {CONFIG.READY_COVERAGE} % of the questions
-          answered once (now {stats.coverage.percent} %)
-        </li>
-        <li>
-          <Mark isOk={ready.examsOk} /> Your last {EXAM.READY_EXAM_COUNT} timed exam simulations at{" "}
-          {EXAM.PASS_PERCENT} % or more (approximate threshold)
-        </li>
-      </ul>
-      <p className="hint">
-        Orientation only, not a forecast. It is based on this app&apos;s questions. The real exam
-        passes at 720 of 1000 points on a scaled score, which is not the same as {EXAM.PASS_PERCENT}{" "}
-        % correct.
-      </p>
+      <div className="ready-body">
+        <ul>
+          <li>
+            <Mark isOk={ready.allGreen} /> Every domain at {CONFIG.READY_TARGET} % or more over its
+            last {CONFIG.LAST_ANSWERS_WINDOW} answers
+          </li>
+          <li>
+            <Mark isOk={ready.coverageOk} /> At least {CONFIG.READY_COVERAGE} % of the questions
+            answered once (now {stats.coverage.percent} %)
+          </li>
+          <li>
+            <Mark isOk={ready.examsOk} /> Your last {EXAM.READY_EXAM_COUNT} timed exam simulations
+            at {EXAM.PASS_PERCENT} % or more (approximate threshold)
+          </li>
+        </ul>
+        <p className="hint">
+          Orientation only, not a forecast. It is based on this app&apos;s questions. The real exam
+          passes at 720 of 1000 points on a scaled score, which is not the same as{" "}
+          {EXAM.PASS_PERCENT} % correct.
+        </p>
+      </div>
     </div>
   );
 }
@@ -114,7 +116,9 @@ function StatsSection({ catalog, stats }: { catalog: Catalog; stats: CatalogStat
               {stats.domains.map((item) => (
                 <tr key={item.domain}>
                   <th scope="row">
-                    {item.domain}
+                    <span className="chip" data-domain={item.domain}>
+                      {item.domain}
+                    </span>
                     <span className="stats-domain-name">{DOMAIN_NAMES[item.domain]}</span>
                   </th>
                   <td title={rateNote(item.recent)}>{formatTableRate(item.recent)}</td>

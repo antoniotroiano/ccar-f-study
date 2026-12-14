@@ -163,7 +163,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
       <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
       <h1 className="page-title">{catalog.title}</h1>
       <div className="two-col">
-        <div>
+        <div className="panel">
           <h2>Round</h2>
           <h3>Questions per round</h3>
           <div className="choice-group" role="group" aria-label="Questions per round">
@@ -271,11 +271,19 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
           ) : null}
           {switches}
         </div>
-        <div>
-          {catalog.noExam ? null : <ExamSetup catalog={catalog} />}
-          <DomainStatus domains={stats.domains} />
+        <div className="panel-column">
+          {catalog.noExam ? null : (
+            <div className="panel">
+              <ExamSetup catalog={catalog} />
+            </div>
+          )}
+          {stats.domains.length > 0 ? (
+            <div className="panel">
+              <DomainStatus domains={stats.domains} />
+            </div>
+          ) : null}
           {stats.statements.length > 0 ? (
-            <details className="task-details">
+            <details className="task-details panel">
               <summary>By task statement ({stats.statements.length})</summary>
               <p className="hint">
                 The task statements of the Exam Guide. Rate of all your answers to questions of this

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tallyCounts } from "../stats";
 import {
-  examCounterText,
+  examCountdown,
   formatCheckedDate,
   formatDuration,
   formatRate,
@@ -66,12 +66,21 @@ describe("letterOf", () => {
   });
 });
 
-describe("examCounterText", () => {
-  it("names the days, tomorrow, today and a past date", () => {
-    expect(examCounterText(12)).toBe("12 days to your exam");
-    expect(examCounterText(1)).toBe("1 day to your exam (tomorrow)");
-    expect(examCounterText(0)).toBe("Your exam is today");
-    expect(examCounterText(-3)).toBe("Your exam date has passed");
+describe("examCountdown", () => {
+  it("gives the number of days and its label while the exam is ahead", () => {
+    expect(examCountdown(12)).toEqual({ figure: "12", label: "days to your exam" });
+  });
+
+  it("says tomorrow for one day left", () => {
+    expect(examCountdown(1)).toEqual({ figure: "1", label: "day to your exam (tomorrow)" });
+  });
+
+  it("has no number on the day of the exam", () => {
+    expect(examCountdown(0)).toEqual({ figure: null, label: "Your exam is today" });
+  });
+
+  it("has no number once the date has passed", () => {
+    expect(examCountdown(-3)).toEqual({ figure: null, label: "Your exam date has passed" });
   });
 });
 

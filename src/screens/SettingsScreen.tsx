@@ -32,29 +32,41 @@ export function SettingsScreen() {
   return (
     <section className="screen">
       <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-      <h1>Settings</h1>
+      <h1 className="page-title">Settings</h1>
 
-      <h2 className="group-title">Learning</h2>
-      <LearningSection />
+      <div className="panel">
+        <h2 className="group-title">Learning</h2>
+        <LearningSection />
+      </div>
 
-      <h2 className="group-title">Appearance and input</h2>
-      <AppearanceSection />
+      <div className="panel">
+        <h2 className="group-title">Appearance and input</h2>
+        <AppearanceSection />
+      </div>
 
-      <h2 className="group-title" id="settings-data">
-        Your data
-      </h2>
-      <DataSection onReport={reportFrom("data")} />
-      {reportOf("data")}
+      <div className="panel">
+        <h2 className="group-title" id="settings-data">
+          Your data
+        </h2>
+        <DataSection onReport={reportFrom("data")} />
+        {reportOf("data")}
+      </div>
 
-      <h2 className="group-title">Catalogs</h2>
-      <CatalogsSection onReport={reportFrom("catalogs")} />
-      {reportOf("catalogs")}
+      <div className="panel">
+        <h2 className="group-title">Catalogs</h2>
+        <CatalogsSection onReport={reportFrom("catalogs")} />
+        {reportOf("catalogs")}
+      </div>
 
-      <h2 className="group-title">Danger zone</h2>
-      <DangerSection />
+      <div className="panel panel-danger">
+        <h2 className="group-title">Danger zone</h2>
+        <DangerSection />
+      </div>
 
-      <h2 className="group-title">About</h2>
-      <AboutSection />
+      <div className="panel">
+        <h2 className="group-title">About</h2>
+        <AboutSection />
+      </div>
     </section>
   );
 }

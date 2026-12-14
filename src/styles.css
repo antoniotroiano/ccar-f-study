@@ -1,49 +1,90 @@
-/* Design tokens: slate and teal, light */
+/* Figtree (SIL OFL, licence in public/fonts/OFL.txt), served from the app itself so it also works offline */
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree-latin-wght.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens (DESIGN.md): neutral ground, black accent, colour only with a meaning. Light. */
 :root {
-  --bg: #f2f4f5;
+  --bg: #f3f4f6;
   --surface: #ffffff;
-  --ink: #14202b;
-  --ink-soft: #4b5a66;
-  --line: #c9d1d7;
-  --line-ui: #7a8791; /* borders of controls: at least 3:1 against the page (WCAG 1.4.11) */
-  --primary: #0f6b63;
-  --primary-hover: #0b554f;
+  --ink: #15171a;
+  --ink-soft: #5a616b;
+  --line: #e3e6ea;
+  --line-ui: #868d96; /* borders of controls: at least 3:1 against the page (WCAG 1.4.11) */
+  --primary: #15171a;
+  --primary-hover: #33373d;
   --on-primary: #ffffff;
-  --primary-soft: #e3efee;
-  --right: #1e7a3c;
-  --right-bg: #e7f3ea;
-  --right-line: #3e9a5e;
-  --wrong: #b3261e;
-  --wrong-bg: #fbe9e7;
-  --wrong-line: #d4574e;
-  --radius: 3px;
-  --radius-small: 2px;
+  --primary-soft: #eceef1;
+  --right: #1e7a45;
+  --right-bg: #e8f4ec;
+  --right-line: #4fa36f;
+  --wrong: #b42318;
+  --wrong-bg: #fcebe9;
+  --wrong-line: #d2473d;
+  /* One colour per exam domain: only ever means "belongs to this domain", never good or bad */
+  --d1: #2f5bd3;
+  --d2: #7a4bd6;
+  --d3: #b8890b;
+  --d3-text: #8a6508; /* mustard as text on white is only 3.2:1 */
+  --d4: #b83a9e;
+  --d5: #16789a;
+  /* The two gradients of the main card of a page: a rim in the five domain colours and one soft glow behind it */
+  --rim-domains: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--d1) 34%, var(--surface)),
+    color-mix(in srgb, var(--d2) 30%, var(--surface)) 30%,
+    color-mix(in srgb, var(--d4) 26%, var(--surface)) 58%,
+    color-mix(in srgb, var(--d3) 30%, var(--surface)) 80%,
+    color-mix(in srgb, var(--d5) 34%, var(--surface))
+  );
+  --glow-domains: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--d2) 34%, transparent),
+    color-mix(in srgb, var(--d1) 16%, transparent) 60%,
+    transparent
+  );
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --radius-small: 8px;
+  --radius-full: 999px;
   --shadow: none;
+  --shadow-float: 0 8px 24px rgba(21, 23, 26, 0.12);
   --column: 640px;
   --site-bar-h: 52px;
   --tab-bar-h: 56px;
   color-scheme: light;
 }
 
-/* Dark theme: not switched on yet. A later toggle only needs to set data-theme="dark" on <html>. */
+/* Dark theme: layers of cool grey instead of shadows, the accent turns light */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #13181b;
-  --surface: #1b2126;
-  --ink: #e6eaec;
-  --ink-soft: #9aa7b0;
-  --line: #2c363d;
-  --line-ui: #6b7a85;
-  --primary: #3fb6a8;
-  --primary-hover: #62c8bc;
-  --on-primary: #0c1a18;
-  --primary-soft: #1e2f2d;
-  --right: #62c283;
-  --right-bg: #1a2b21;
+  --bg: #121417;
+  --surface: #1b1e23;
+  --ink: #eceef1;
+  --ink-soft: #a3aab3;
+  --line: #2c3037;
+  --line-ui: #6e7680;
+  --primary: #eceef1;
+  --primary-hover: #ffffff;
+  --on-primary: #121417;
+  --primary-soft: #24282e;
+  --right: #5cc98a;
+  --right-bg: #17291f;
   --right-line: #3e8f5c;
-  --wrong: #f0786e;
-  --wrong-bg: #33201f;
+  --wrong: #f2776b;
+  --wrong-bg: #331e1c;
   --wrong-line: #b5544c;
+  --d1: #7c9bf0;
+  --d2: #b193f0;
+  --d3: #e0b84a;
+  --d3-text: #e0b84a;
+  --d4: #e583cf;
+  --d5: #5bc0e0;
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 /* Base */
@@ -55,14 +96,9 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--font);
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -111,12 +147,12 @@ p {
   gap: 8px;
   min-height: 52px;
   padding: 0 24px;
-  border: 2px solid var(--primary);
+  border: 1px solid var(--primary);
   border-radius: var(--radius);
   background: var(--primary);
   color: var(--on-primary);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 150ms ease-out,
@@ -174,21 +210,35 @@ p {
   margin-top: 20px;
 }
 
-/* Home */
+/* Home: thin title with one bold word, the exam countdown as a large number */
 .home-title {
-  font-size: 2rem;
-  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.home-title strong {
+  font-weight: 700;
 }
 
 .home-subtitle {
-  margin: 4px 0 24px;
+  margin: 8px 0 0;
   color: var(--ink-soft);
 }
 
 .exam-counter {
-  margin: 4px 0 0;
-  font-size: 0.9375rem;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 20px 0 0;
   color: var(--ink-soft);
+}
+.exam-counter-figure {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .exam-date {
@@ -226,24 +276,71 @@ p {
 }
 
 .catalog {
-  margin-bottom: 16px;
-  padding: 20px;
+  margin-bottom: 12px;
+  padding: 16px;
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
 }
 
 .catalog h2 {
-  font-size: 1.25rem;
-  margin-bottom: 4px;
-}
-.catalog p {
-  color: var(--ink-soft);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .catalog .catalog-meta {
-  margin-top: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.catalog-description {
+  max-width: 65ch;
+  margin-top: 12px;
+  color: var(--ink-soft);
+}
+
+/* The main catalog: the five domain colours as a soft rim around a white inner card (DESIGN.md, signature card).
+   Only the rim and the top carry colour; everything to read and tap sits on white. */
+.catalog-hero {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 0 4px 4px;
+  border: 0;
+  background: var(--rim-domains);
+}
+.catalog-hero .catalog-head {
+  padding: 16px 12px 14px;
+}
+.catalog-hero h2 {
+  font-size: 1.25rem;
+}
+.catalog-hero .catalog-meta {
+  color: var(--ink);
+}
+.catalog-hero .catalog-body {
+  padding: 4px 12px 16px;
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.catalog-hero .catalog-description {
+  margin-top: 12px;
+}
+
+/* One soft glow per overview page, behind its most important element */
+.catalog-list {
+  isolation: isolate;
+}
+.catalog-hero::before {
+  content: "";
+  position: absolute;
+  inset: 25% 2% -28px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--glow-domains);
+  filter: blur(28px);
+  pointer-events: none;
 }
 
 .paused-run {
@@ -261,15 +358,15 @@ p {
 
 /* Progress bars */
 .bar {
-  height: 8px;
-  border-radius: var(--radius);
+  height: 6px;
+  border-radius: var(--radius-full);
   background: var(--line);
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--primary);
 }
 
@@ -296,8 +393,8 @@ p {
 
 .segment {
   flex: 1;
-  height: 8px;
-  border-radius: var(--radius);
+  height: 6px;
+  border-radius: var(--radius-full);
   background: var(--line);
   transition: background-color 150ms ease-out;
 }
@@ -318,7 +415,7 @@ p {
   min-width: 3.2em;
   text-align: right;
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
@@ -336,7 +433,7 @@ p {
   border: 1px solid var(--line);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -347,23 +444,49 @@ p {
 }
 
 /* Question */
+
+/* Tag: an outlined pill. With data-domain it takes the colour of its domain (the colour only says "belongs to D2",
+   the text says it too). */
+[data-domain="D1"] {
+  --domain-color: var(--d1);
+  --domain-text: var(--d1);
+}
+[data-domain="D2"] {
+  --domain-color: var(--d2);
+  --domain-text: var(--d2);
+}
+[data-domain="D3"] {
+  --domain-color: var(--d3);
+  --domain-text: var(--d3-text);
+}
+[data-domain="D4"] {
+  --domain-color: var(--d4);
+  --domain-text: var(--d4);
+}
+[data-domain="D5"] {
+  --domain-color: var(--d5);
+  --domain-text: var(--d5);
+}
+
 .chip {
+  --tag-color: var(--domain-text, var(--ink-soft));
   display: inline-block;
   flex: none;
   margin: 12px 0 8px;
   padding: 2px 10px;
-  border-radius: var(--radius);
-  background: var(--primary-soft);
-  color: var(--primary);
+  border: 1px solid var(--tag-color);
+  border-radius: var(--radius-full);
+  color: var(--tag-color);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .question-text {
   margin-bottom: 20px;
   font-size: 1.0625rem;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 500;
   text-wrap: pretty;
 }
 
@@ -380,7 +503,7 @@ p {
   width: 100%;
   min-height: 64px;
   padding: 12px 14px;
-  border: 2px solid var(--line-ui);
+  border: 1px solid var(--line-ui);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
@@ -394,7 +517,7 @@ p {
 }
 
 @media (hover: hover) {
-  .option:hover:not(:disabled) {
+  .option:hover:not(:disabled, [aria-disabled="true"]) {
     border-color: var(--primary);
     background: var(--primary-soft);
   }
@@ -412,9 +535,9 @@ p {
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -436,6 +559,7 @@ p {
 
 .option.correct {
   border-color: var(--right-line);
+  box-shadow: inset 0 0 0 1px var(--right-line);
   background: var(--right-bg);
 }
 .option.correct .badge {
@@ -448,6 +572,7 @@ p {
 
 .option.wrong {
   border-color: var(--wrong-line);
+  box-shadow: inset 0 0 0 1px var(--wrong-line);
   background: var(--wrong-bg);
 }
 .option.wrong .badge {
@@ -485,7 +610,8 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .feedback.correct .verdict {
@@ -523,16 +649,14 @@ p {
 
 .why-title {
   margin: 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
 .why-option {
   display: block;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -544,7 +668,7 @@ p {
 }
 
 .why-others summary {
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .why-others ul {
@@ -626,7 +750,7 @@ p {
 .flag-box textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--ink);
@@ -723,19 +847,58 @@ p {
 }
 
 /* Results */
+/* The result is the main card of its page: a rim in the domain colours around a white inner card, one soft glow */
+.result-screen {
+  isolation: isolate; /* keeps the glow behind the card */
+}
 .result-hero {
+  position: relative;
+  margin-bottom: 28px;
+  padding: 0 4px 4px;
+  border-radius: var(--radius);
+  background: var(--rim-domains);
+}
+.result-hero::before {
+  content: "";
+  position: absolute;
+  inset: 25% 2% -28px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--glow-domains);
+  filter: blur(28px);
+  pointer-events: none;
+}
+.result-hero h1 {
+  padding: 14px 12px 12px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.result-hero-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.result-hero-summary {
   display: flex;
   align-items: center;
   gap: 20px;
-  margin-bottom: 28px;
 }
-
-.result-hero h1 {
-  font-size: 1.5rem;
-  margin-bottom: 4px;
-}
-.result-hero p {
+.result-hero-summary p {
   color: var(--ink-soft);
+}
+.result-hero-body .button-row {
+  margin-top: 0;
+}
+.result-hero-body .button {
+  flex: 1 1 10rem;
+}
+@media (min-width: 640px) {
+  .result-hero-body .button {
+    flex: none;
+  }
 }
 
 .ring {
@@ -753,7 +916,7 @@ p {
 
 .ring circle {
   fill: none;
-  stroke-width: 12;
+  stroke-width: 10;
 }
 
 .ring-track {
@@ -770,7 +933,7 @@ p {
   display: grid;
   place-items: center;
   font-size: 1.5rem;
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -793,13 +956,24 @@ p {
 
 .domain-row {
   display: grid;
-  grid-template-columns: 2.5rem 1fr auto;
+  grid-template-columns: 3rem 1fr auto;
   align-items: center;
   gap: 12px;
 }
 
 .domain-name {
   font-weight: 700;
+}
+/* With a domain it is drawn as the domain tag */
+.domain-name[data-domain] {
+  justify-self: start;
+  padding: 2px 10px;
+  border: 1px solid var(--domain-text);
+  border-radius: var(--radius-full);
+  color: var(--domain-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .domain-score {
@@ -822,7 +996,7 @@ p {
   align-items: baseline;
   gap: 10px;
   padding: 14px 16px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -842,7 +1016,8 @@ p {
   align-items: flex-start;
   flex-wrap: wrap; /* on a phone the buttons move below the title */
   justify-content: space-between;
-  gap: 12px;
+  gap: 20px 12px;
+  margin-bottom: 28px;
 }
 
 .home-head > div:first-child {
@@ -856,8 +1031,10 @@ p {
 
 .page-title {
   margin: 8px 0 4px;
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
+  font-size: 2.25rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 .back-link {
@@ -870,7 +1047,7 @@ p {
   background: none;
   color: var(--primary);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -884,6 +1061,10 @@ p {
   margin-top: 14px;
 }
 
+.page-title + .choice-group {
+  margin-top: 16px;
+}
+
 /* Round setup */
 .choice-group {
   display: flex;
@@ -893,14 +1074,14 @@ p {
 
 .choice {
   min-width: 56px;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 18px;
-  border: 2px solid var(--line-ui);
-  border-radius: var(--radius);
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-full);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
   transition:
     border-color 150ms ease-out,
@@ -918,7 +1099,7 @@ p {
 @media (max-width: 639px) {
   .choice-group:not([aria-label="Exam mode"]) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
   }
   .choice-group:not([aria-label="Exam mode"]) .choice {
     min-width: 0;
@@ -937,14 +1118,17 @@ p {
   font-weight: 600;
 }
 .round-summary.short {
-  color: var(--wrong);
+  font-weight: 700; /* a plain warning: red is only for wrong answers */
 }
 
 .danger-zone {
   margin-top: 32px;
 }
+/* Red only ever means "wrong" (DESIGN.md), so the dangerous buttons are plain outlined buttons. The confirmation
+   dialog and the text above them carry the warning. */
 .button.ghost.danger {
-  color: var(--wrong);
+  border-color: var(--line-ui);
+  color: var(--ink);
 }
 
 .badge-weak {
@@ -998,7 +1182,7 @@ p {
 }
 .rating-prompt {
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 .rating-buttons {
@@ -1084,37 +1268,75 @@ p {
   border: 1px solid var(--line);
 }
 
+.stats-section {
+  isolation: isolate; /* keeps the glow behind the card's own content */
+}
 .stats-section h2 {
   margin: 0 0 12px;
   font-size: 1.25rem;
+  font-weight: 600;
 }
 .stats-section h3 {
   margin: 20px 0 8px;
-  font-size: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
+/* Ready indicator. Not ready yet: the hero card of the page, a rim in the five domain colours around a white inner
+   card and one soft glow. Ready: plain green, because green only ever means "right". */
 .ready {
-  padding: 14px;
-  border-radius: var(--radius-small);
+  position: relative;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
 }
 .ready h3 {
-  margin: 0 0 6px;
+  margin: 0;
+  padding: 14px 16px;
+}
+.ready-body {
+  padding: 14px 16px 16px;
 }
 .ready ul {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: 6px;
 }
 .ready-yes {
   background: var(--right-bg);
-  border: 2px solid var(--right-line);
+  border: 1px solid var(--right-line);
 }
 .ready-yes h3 {
   color: var(--right);
 }
 .ready-no {
   background: var(--primary-soft);
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
+}
+/* Without a rim the title and the text are one block: no second gap between them */
+.ready-yes .ready-body,
+.ready-no:not(.ready-hero) .ready-body {
+  padding-top: 0;
+}
+.ready-hero {
+  padding: 0 4px 4px;
+  border: 0;
+  background: var(--rim-domains);
+}
+.ready-hero .ready-body {
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+.ready-hero::before {
+  content: "";
+  position: absolute;
+  inset: 25% 2% -28px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--glow-domains);
+  filter: blur(28px);
+  pointer-events: none;
 }
 
 .stat-pair {
@@ -1133,8 +1355,9 @@ p {
 }
 
 .stat-value {
-  font-size: 1.5rem;
-  font-weight: 750;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .stat-label {
@@ -1162,7 +1385,15 @@ p {
 
 .stats-table thead th {
   color: var(--ink-soft);
-  font-weight: 600;
+  font-weight: 500;
+}
+.stats-table .chip {
+  margin: 0 0 4px;
+}
+.stats-table td:nth-child(2),
+.stats-table td:nth-child(3) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .light {
@@ -1172,16 +1403,20 @@ p {
   font-weight: 600;
 }
 .dot {
+  flex: none;
   width: 10px;
   height: 10px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--line);
 }
 .light-green .dot {
   background: var(--right-line);
 }
+/* "Close" is neither right nor wrong: a half-filled neutral dot instead of an orange one */
 .light-amber .dot {
-  background: oklch(0.78 0.15 80);
+  box-sizing: border-box;
+  border: 1.5px solid var(--ink-soft);
+  background: linear-gradient(90deg, var(--ink-soft) 50%, transparent 50%);
 }
 .light-red .dot {
   background: var(--wrong-line);
@@ -1214,18 +1449,20 @@ p {
 /* Exam */
 .timer {
   min-width: 4.6em;
-  padding: 6px 10px;
-  border-radius: var(--radius);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
   background: var(--surface);
   border: 1px solid var(--line);
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
+/* Little time left: the timer turns into a filled pill. Red is kept for wrong answers (DESIGN.md). */
 .timer.warning {
-  background: var(--wrong-bg);
-  color: var(--wrong);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .exam-meta {
@@ -1258,25 +1495,27 @@ p {
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
+  padding: 0 14px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-full);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .mark-button.on {
   border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .option.selected {
   border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary); /* 2 px in total without moving the text */
   background: var(--primary-soft);
 }
 .option.selected .badge {
@@ -1304,12 +1543,12 @@ p {
   display: grid;
   place-items: center;
   min-height: 48px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line-ui);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -1333,7 +1572,7 @@ p {
 }
 .qcell.marked:not(.answered) {
   border-color: var(--primary);
-  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .exam-domains {
@@ -1358,7 +1597,7 @@ p {
 }
 
 .scenario summary {
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .scenario p {
@@ -1393,7 +1632,7 @@ p {
   gap: 12px;
   width: 100%;
   padding: 12px 14px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius-small);
   background: var(--surface);
   color: var(--ink);
@@ -1408,7 +1647,7 @@ p {
   }
 }
 .marked-number {
-  font-weight: 750;
+  font-weight: 700;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
@@ -1589,7 +1828,7 @@ p {
   color: var(--ink);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -1718,7 +1957,7 @@ p {
   }
 
   .home-title {
-    font-size: 2.25rem;
+    font-size: 2.5rem;
   }
   .catalog-list {
     display: grid;
@@ -1728,6 +1967,9 @@ p {
   }
   .catalog-list .catalog {
     margin-bottom: 0;
+  }
+  .catalog-list .catalog-hero {
+    grid-column: 1 / -1; /* the main catalog leads across the whole row */
   }
 
   .q-layout {
@@ -1809,11 +2051,43 @@ html[data-motion="reduce"] * {
 html[data-font-size="large"] {
   font-size: 112.5%;
 }
-.group-title {
-  margin: 32px 0 12px;
-  font-size: 1.125rem;
+/* A white card around one block of a page (round setup, exam setup, domains, every group of Settings) */
+.panel {
+  margin: 0 0 12px;
+  padding: 20px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.panel > h2:first-child {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.panel h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.panel .choice-group + .hint {
+  margin-top: 10px;
+}
+.panel .domain-list {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.panel > :last-child {
+  margin-bottom: 0;
 }
 
+.group-title {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
 /* Switch (on/off) */
 .switch-row {
   display: flex;
@@ -1823,7 +2097,7 @@ html[data-font-size="large"] {
 }
 .switch-label {
   margin: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 .switch-state {
   color: var(--ink-soft);
@@ -1914,13 +2188,22 @@ html[data-font-size="large"] {
   padding: 0;
   list-style: none;
 }
+.panel-danger {
+  border-color: var(--line-ui);
+}
+.settings-catalog .button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
 .settings-catalog {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-top: 1px solid var(--line-ui);
+  border-top: 1px solid var(--line);
 }
 
 /* Storage overview in Settings */
@@ -1934,7 +2217,7 @@ html[data-font-size="large"] {
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
-  border-top: 1px solid var(--line-ui);
+  border-top: 1px solid var(--line);
 }
 .storage-total {
   font-weight: 700;
@@ -1999,10 +2282,10 @@ html[data-font-size="large"] {
   margin-left: 6px;
   padding: 1px 8px;
   border: 1px solid var(--primary);
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   color: var(--primary);
   font-size: 0.75rem;
-  font-weight: 650;
+  font-weight: 600;
   vertical-align: middle;
 }
 
@@ -2079,6 +2362,7 @@ html[data-font-size="large"] {
 .help h3 {
   margin: 24px 0 8px;
   font-size: 1rem;
+  font-weight: 600;
 }
 .help-section {
   border-top: 1px solid var(--line);
@@ -2099,21 +2383,29 @@ html[data-font-size="large"] {
 .help-section > summary::-webkit-details-marker {
   display: none;
 }
-.help-section > summary::after {
-  content: "+";
+/* One chevron for every fold-out (see the study notes) */
+.help-section > summary::after,
+.help-sub summary::after {
+  content: "";
   flex: none;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--ink-soft);
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 3px 0;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
 }
-.help-section[open] > summary::after {
-  content: "–";
+.help-section[open] > summary::after,
+.help-sub[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
 }
 .help-sub {
   margin: 12px 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0 14px 8px;
+  background: var(--surface);
+  padding: 0 16px 8px;
 }
 .help-sub summary {
   min-height: 44px;
@@ -2128,25 +2420,16 @@ html[data-font-size="large"] {
 .help-sub summary::-webkit-details-marker {
   display: none;
 }
-.help-sub summary::after {
-  content: "+";
-  font-size: 1.25rem;
-  color: var(--ink-soft);
-}
-.help-sub[open] summary::after {
-  content: "–";
-}
 .help-section > summary h2 {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 .help-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
 }
 
 .help-table th,
@@ -2159,7 +2442,7 @@ html[data-font-size="large"] {
 
 .help-table thead th {
   color: var(--ink-soft);
-  font-weight: 600;
+  font-weight: 500;
 }
 .help-table.fields th[scope="row"] {
   white-space: nowrap;
@@ -2261,7 +2544,7 @@ code {
   background: var(--primary);
   color: var(--on-primary);
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -2270,7 +2553,7 @@ code {
   margin-top: 16px;
 }
 .task-details summary {
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .task-list {
@@ -2378,29 +2661,42 @@ code {
 /* Search and note links */
 .search-input {
   width: 100%;
-  margin: 6px 0 12px;
-  padding: 10px 12px;
-  border: 2px solid var(--line-ui);
-  border-radius: var(--radius-small);
+  min-height: 52px;
+  margin: 8px 0 16px;
+  padding: 0 20px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-full);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
 }
 .search-input:focus {
   border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary); /* 2 px in total; keeps the focus visible without the outline */
   outline: none;
 }
+/* The study notes that match: one grouped list with hairlines, like the task statements */
 .search-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 0 0 16px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
-.search-list li {
-  margin: 2px 0;
+.search-list .chip {
+  margin: 0 8px 0 0;
+}
+.search-list li + li {
+  border-top: 1px solid var(--line);
 }
 .search-list .link-button {
-  min-height: 44px;
+  width: 100%;
+  min-height: 52px;
   text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
 }
 .note-link {
   min-height: 44px;
@@ -2448,20 +2744,83 @@ code {
 }
 
 /* Study notes */
-.learn-topic {
-  scroll-margin-top: 64px;
+/* The domain card: the domain colour as a rim around a white inner card (DESIGN.md, signature card) */
+.domain-card {
+  margin: 20px 0 8px;
+  padding: 0 4px 4px;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--domain-color) 42%, var(--surface)),
+    color-mix(in srgb, var(--domain-color) 16%, var(--surface))
+  );
+}
+.domain-card-title {
+  padding: 14px 12px 12px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.domain-card-body {
+  margin: 0;
+  padding: 14px 12px;
+  border-radius: var(--radius-small);
+  background: var(--surface);
+}
+
+/* Task statements: one grouped list with hairlines, the number small and grey in front of the title */
+.topic-list {
+  margin: 8px 0 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  margin: 8px 0;
-  padding: 0 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.learn-topic {
+  scroll-margin-top: 64px;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.learn-topic:last-child {
+  border-bottom: 0;
 }
 .learn-topic summary {
   display: flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 44px;
+  gap: 12px;
+  align-items: baseline;
+  min-height: 52px;
+  padding: 12px 0;
   cursor: pointer;
   font-weight: 600;
+}
+/* summary is a flex box, which hides the browser's disclosure triangle: draw one chevron for every fold-out */
+.learn-topic summary::after,
+.review-item summary::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 3px auto;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+.learn-topic details[open] > summary::after,
+.learn-topic[open] > summary::after,
+.review-item[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+
+.topic-number {
+  flex: none;
+  min-width: 2.25em;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .learn-topic ul {
   margin: 4px 0 8px;
@@ -2490,25 +2849,30 @@ code {
 }
 .guide-table th,
 .guide-table td {
-  border: 1px solid var(--line);
-  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 12px 10px 0;
   text-align: left;
   vertical-align: top;
 }
 .guide-table thead th {
-  background: var(--primary-soft);
-  color: var(--ink);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .practice-list {
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
 }
+.practice-list li + li {
+  border-top: 1px dashed var(--line-ui);
+}
 .practice-item {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
-  padding: 8px 0;
+  padding: 12px 0;
   cursor: pointer;
 }
 .practice-item input {
@@ -2516,6 +2880,11 @@ code {
   width: 18px;
   height: 18px;
   flex: none;
+  accent-color: var(--primary);
+}
+.practice-item:has(input:checked) span {
+  color: var(--ink-soft);
+  text-decoration: line-through;
 }
 .learn-sub {
   margin: 14px 0 4px;
@@ -2603,6 +2972,9 @@ code {
   align-items: center;
   gap: 4px 10px;
 }
+.diagnostic-domain-head .chip {
+  margin: 0;
+}
 .diagnostic-domain-name {
   color: var(--ink-soft);
   font-size: 0.875rem;
@@ -2610,7 +2982,7 @@ code {
 .badge-start {
   margin-left: auto;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 700;
   background: var(--primary);
@@ -2620,25 +2992,91 @@ code {
 /* Flashcards */
 .flashcard-filters {
   display: grid;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 16px;
 }
+/* One row per domain: a dot in the domain colour (the text starts with "D1" as well), the name, a chevron */
 .flashcard-filter {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
   text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease-out;
+}
+.flashcard-filter::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--domain-color, var(--ink-soft));
+}
+.flashcard-filter::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 0 auto;
+  border-top: 2px solid var(--ink-soft);
+  border-right: 2px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+@media (hover: hover) {
+  .flashcard-filter:hover {
+    border-color: var(--primary);
+  }
+}
+
+/* The deck: the top card is white, two cards behind it hint at the stack while more than one is left */
+.flashcard-deck {
+  position: relative;
+  isolation: isolate; /* the cards behind stay behind the top card's own background */
+  margin: 16px 0 8px;
 }
 .flashcard {
-  margin-top: 12px;
   padding: 20px;
   min-height: 160px;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
+.flashcard-stack {
+  margin-bottom: 32px;
+}
+.flashcard-stack::before,
+.flashcard-stack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--line-ui) 55%, var(--line));
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.flashcard-stack::before {
+  transform: translateY(10px) rotate(-2deg);
+}
+.flashcard-stack::after {
+  transform: translateY(18px) rotate(2deg);
+}
 .flashcard-front {
   margin: 12px 0 0;
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.flashcard-actions .button {
+  flex: 1 1 8rem;
 }
 .flashcard-back {
   margin: 16px 0 0;

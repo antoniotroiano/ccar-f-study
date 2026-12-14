@@ -29,7 +29,9 @@ export function ReviewItem({ catalog, question, selected }: ReviewItemProps) {
   return (
     <details className="review-item">
       <summary>
-        <span className="chip">{question.domain}</span>
+        <span className="chip" data-domain={question.domain}>
+          {question.domain}
+        </span>
         <span>{question.question}</span>
       </summary>
       <div className="review-body">

@@ -21,7 +21,9 @@ function QuestionResult({ item }: { item: SearchResults["questions"][number] }) 
   return (
     <details className="review-item">
       <summary>
-        <span className="chip">{question.domain}</span>
+        <span className="chip" data-domain={question.domain}>
+          {question.domain}
+        </span>
         <span>{question.question}</span>
       </summary>
       <div className="review-body">
@@ -65,7 +67,10 @@ function Results({ results }: { results: SearchResults | null }) {
                   type="button"
                   onClick={() => navigate({ name: "learn", taskId: topic.id })}
                 >
-                  <span className="chip">{topic.id}</span> {topic.title} · {topic.domain}
+                  <span className="chip" data-domain={topic.domain}>
+                    {topic.id}
+                  </span>{" "}
+                  {topic.title} · {topic.domain}
                 </button>
               </li>
             ))}

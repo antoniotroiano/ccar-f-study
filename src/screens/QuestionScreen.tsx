@@ -386,7 +386,9 @@ export function QuestionScreen() {
         </div>
         <div className="q-layout">
           <div className="q-side">
-            <span className="chip">{question.domain}</span>
+            <span className="chip" data-domain={question.domain}>
+              {question.domain}
+            </span>
             {question.isRepeat ? (
               <span className="chip repeat">
                 Repeat {question.repeatNumber}/{CONFIG.MAX_REPEATS}

@@ -8,6 +8,7 @@ import { App } from "../App";
 import { buildBackup, mergeBackup, parseBackup } from "../backup";
 import { BUILT_IN_CATALOGS } from "../data/catalogs";
 import { TASK_STATEMENTS } from "../data/task-statements";
+import { wholeText } from "../test-helpers";
 import { restoreExam } from "../exam";
 import { restoreRound } from "../quiz";
 import {
@@ -125,7 +126,7 @@ describe("the app on top of old data", () => {
     render(<App catalogs={BUILT_IN_CATALOGS} taskStatements={TASK_STATEMENTS} />);
     expect(screen.getByRole("button", { name: /^Resume$/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Resume exam/ })).toBeInTheDocument();
-    expect(screen.getByText(/55 days/)).toBeInTheDocument();
+    expect(screen.getByText(wholeText(/^55 days/))).toBeInTheDocument();
   });
 
   it("starts without changing any stored value", () => {
