@@ -489,12 +489,18 @@ export function saveBackupInfo(info: BackupInfo): boolean {
 }
 
 /* Theme */
+// A saved choice wins; without one the system setting decides (kept in step with index.html)
 export function loadTheme(): Theme {
   try {
-    return localStorage.getItem(KEY_THEME) === "dark" ? "dark" : "light";
+    const saved = localStorage.getItem(KEY_THEME);
+    if (saved === "dark" || saved === "light") return saved;
   } catch {
-    return "light";
+    /* fall through to the system setting */
   }
+  const prefersDark =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return prefersDark ? "dark" : "light";
 }
 
 export function saveTheme(theme: Theme): void {

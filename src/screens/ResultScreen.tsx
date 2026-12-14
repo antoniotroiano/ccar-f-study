@@ -13,7 +13,7 @@ import type { FinishedRound } from "../app-state";
 import type { Rating } from "../config";
 
 const RATING_ORDER: { rating: Rating; label: string }[] = [
-  { rating: "again", label: "Again" },
+  { rating: "again", label: "Wrong" },
   { rating: "guessed", label: "Guessed" },
   { rating: "unsure", label: "Unsure" },
   { rating: "sure", label: "Sure" },

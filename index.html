@@ -13,7 +13,9 @@
     <!-- Apply the saved theme before the first paint (same key as KEY_THEME in src/storage.ts) -->
     <script>
       try {
-        if (localStorage.getItem("ccarf.theme.v1") === "dark")
+        var saved = localStorage.getItem("ccarf.theme.v1");
+        var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (saved !== "light" && systemDark))
           document.documentElement.dataset.theme = "dark";
       } catch (error) {
         /* light theme */

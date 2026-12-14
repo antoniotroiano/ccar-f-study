@@ -33,7 +33,7 @@ describe("round result", () => {
     expect(screen.getByText(/5 correct, 0 wrong/)).toBeInTheDocument();
     expect(screen.getByText("Where your questions are now")).toBeInTheDocument();
     expect(
-      screen.getByText(/Ratings this round: Again 0 · Guessed 0 · Unsure 0 · Sure 5/),
+      screen.getByText(/Ratings this round: Wrong 0 · Guessed 0 · Unsure 0 · Sure 5/),
     ).toBeInTheDocument();
     expect(screen.getByText("No wrong answers. Well done!")).toBeInTheDocument();
   });

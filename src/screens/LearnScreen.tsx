@@ -9,6 +9,7 @@ import { LEARN } from "../data/learn";
 import { extrasOf } from "../data/learn-extra";
 import { TASK_PREFIX, catalogForTask } from "../focus";
 import { useStartRound } from "../hooks/use-start-round";
+import { neighboursOf } from "../learn-nav";
 import { formatCheckedDate } from "../lib/format";
 import { noteDomainOf } from "../search";
 import { loadPractice, setPracticeDone } from "../storage";
@@ -107,10 +108,12 @@ interface TopicProps {
   isOpen: boolean;
   questionCount: number;
   onPractice: () => void;
+  onOpenTopic: (id: string) => void;
 }
 
-function Topic({ topic, isOpen, questionCount, onPractice }: TopicProps) {
+function Topic({ topic, isOpen, questionCount, onPractice, onOpenTopic }: TopicProps) {
   const extras = extrasOf(topic.id);
+  const { previous, next } = neighboursOf(topic.id, LEARN);
   return (
     <details className="learn-topic" id={`topic-${topic.id}`} open={isOpen || undefined}>
       <summary>
@@ -166,6 +169,20 @@ function Topic({ topic, isOpen, questionCount, onPractice }: TopicProps) {
           Practice {topic.id}
           {questionCount > 0 ? ` (${questionCount} questions)` : ""}
         </button>
+      </div>
+      <div className="topic-nav">
+        {previous ? (
+          <button className="link-button" type="button" onClick={() => onOpenTopic(previous.id)}>
+            ← {previous.id} {previous.title}
+          </button>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <button className="link-button" type="button" onClick={() => onOpenTopic(next.id)}>
+            {next.id} {next.title} →
+          </button>
+        ) : null}
       </div>
     </details>
   );
@@ -235,6 +252,7 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
           isOpen={topic.id === taskId}
           questionCount={counts[topic.id] ?? 0}
           onPractice={() => practiceTopic(topic.id)}
+          onOpenTopic={(id) => navigate({ name: "learn", taskId: id })}
         />
       ))}
       <h2>Which one when?</h2>

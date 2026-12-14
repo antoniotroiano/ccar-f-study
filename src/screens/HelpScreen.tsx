@@ -212,9 +212,9 @@ export function HelpScreen() {
           After each answer you see why it is right or wrong and where the question comes from.
         </li>
         <li>
-          A wrong answer counts as Again. After a right answer you rate it: <strong>Guessed</strong>{" "}
-          (luck: counts as wrong, back to box 1), <strong>Unsure</strong> (counts as right, keeps
-          its box) or <strong>Sure</strong> (counts as right, up one box).
+          A wrong answer is rated Wrong automatically. After a right answer you rate it:{" "}
+          <strong>Guessed</strong> (luck: counts as wrong, back to box 1), <strong>Unsure</strong>{" "}
+          (counts as right, keeps its box) or <strong>Sure</strong> (counts as right, up one box).
         </li>
         <li>
           There are five boxes. A new question starts in box 1, and box {CONFIG.SAFE_BOX} or 5

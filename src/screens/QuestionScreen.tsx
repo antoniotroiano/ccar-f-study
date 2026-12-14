@@ -32,7 +32,7 @@ import { dataId, flagFor, removeFlag, saveFlag } from "../storage";
 import type { Answer, Round, RoundQuestion } from "../types";
 
 const RATING_LABELS: Record<Rating, string> = {
-  again: "Again",
+  again: "Wrong",
   guessed: "Guessed",
   unsure: "Unsure",
   sure: "Sure",
@@ -185,7 +185,7 @@ function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
         catalog={round.catalog}
         question={question}
         selected={answer.selected}
-        showOptionText={false}
+        showOptionText
       />
       {answer.rating ? (
         <p className="rating-note">

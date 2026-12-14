@@ -5,6 +5,8 @@ import {
   formatCheckedDate,
   formatDuration,
   formatRate,
+  formatTableRate,
+  rateNote,
   joinLetters,
   letterOf,
 } from "./format";
@@ -80,5 +82,22 @@ describe("formatCheckedDate", () => {
 
   it("returns nothing for a broken date", () => {
     expect(formatCheckedDate("nope")).toBe("");
+  });
+});
+
+describe("formatTableRate and rateNote", () => {
+  it("shows a dash without answers and says nothing about it", () => {
+    expect(formatTableRate(tallyCounts(0, 0))).toBe("–");
+    expect(rateNote(tallyCounts(0, 0))).toBeUndefined();
+  });
+
+  it("shows a dash with too few answers and explains it", () => {
+    expect(formatTableRate(tallyCounts(3, 5))).toBe("–");
+    expect(rateNote(tallyCounts(3, 5))).toBe("not enough data");
+  });
+
+  it("shows the rate with enough answers", () => {
+    expect(formatTableRate(tallyCounts(8, 10))).toBe("80 %");
+    expect(rateNote(tallyCounts(8, 10))).toBeUndefined();
   });
 });

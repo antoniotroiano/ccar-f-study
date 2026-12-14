@@ -13,13 +13,13 @@ const question = buildQuestion(
   0,
 );
 
-function renderExplanation(target: typeof catalog, showReview?: boolean) {
+function renderExplanation(target: typeof catalog, showReview?: boolean, showOptionText = false) {
   return render(
     <AnswerExplanation
       catalog={target}
       question={question}
       selected={[]}
-      showOptionText={false}
+      showOptionText={showOptionText}
       showReview={showReview}
     />,
   );
@@ -49,5 +49,22 @@ describe("review label in AnswerExplanation", () => {
   it("shows nothing where the label is switched off", () => {
     renderExplanation(catalog, false);
     expect(screen.queryByText(/independently checked|AI review/)).toBeNull();
+  });
+});
+
+describe("option text in AnswerExplanation", () => {
+  const correctOption = question.options.find((option) => option.isCorrect)!;
+  const correctTitle = /^Why .+ (is|are) correct$/;
+
+  it("repeats the text of the correct option in its block when asked", () => {
+    renderExplanation(catalog, undefined, true);
+    const block = screen.getByRole("heading", { name: correctTitle }).parentElement!;
+    expect(block).toHaveTextContent(correctOption.text);
+  });
+
+  it("leaves the option text out otherwise", () => {
+    renderExplanation(catalog);
+    const block = screen.getByRole("heading", { name: correctTitle }).parentElement!;
+    expect(block).not.toHaveTextContent(correctOption.text);
   });
 });

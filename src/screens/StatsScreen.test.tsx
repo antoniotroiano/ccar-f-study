@@ -62,8 +62,8 @@ describe("statistics page", () => {
     ]);
     openStats();
     const rows = within(screen.getByRole("table")).getAllByRole("row");
-    const d1 = rows.find((row) => within(row).queryByRole("rowheader", { name: "D1" }));
-    const d2 = rows.find((row) => within(row).queryByRole("rowheader", { name: "D2" }));
+    const d1 = rows.find((row) => within(row).queryByRole("rowheader", { name: /^D1/ }));
+    const d2 = rows.find((row) => within(row).queryByRole("rowheader", { name: /^D2/ }));
     expect(d1).toHaveTextContent("0 %");
     expect(d1).toHaveTextContent("Weak area");
     expect(d2).toHaveTextContent("100 %");
@@ -75,8 +75,10 @@ describe("statistics page", () => {
     openStats();
     const row = within(screen.getByRole("table"))
       .getAllByRole("row")
-      .find((item) => within(item).queryByRole("rowheader", { name: "D3" }));
-    expect(row).toHaveTextContent("not enough data");
+      .find((item) => within(item).queryByRole("rowheader", { name: /^D3/ }));
+    expect(row).toHaveTextContent("Not enough data");
+    expect(row).not.toHaveTextContent("not enough data");
+    expect(within(row!).getByTitle("not enough data")).toBeInTheDocument();
   });
 
   it("lists finished rounds and exam simulations", () => {

@@ -20,6 +20,16 @@ export function formatRate(tally: Tally, requireMinimum: boolean): string {
   return `${tally.rate} %`;
 }
 
+// For table cells: too few answers show a dash, the cell explains it in its title (see rateNote)
+export function formatTableRate(tally: Tally): string {
+  if (tally.total < CONFIG.MIN_ANSWERS) return "–";
+  return `${tally.rate} %`;
+}
+
+export function rateNote(tally: Tally): string | undefined {
+  return tally.total > 0 && tally.total < CONFIG.MIN_ANSWERS ? "not enough data" : undefined;
+}
+
 // 3725 seconds -> "1:02:05", 125 seconds -> "2:05"
 export function formatDuration(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));

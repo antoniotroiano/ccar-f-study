@@ -320,6 +320,33 @@ describe("theme", () => {
     saveTheme("dark");
     expect(loadTheme()).toBe("dark");
   });
+
+  function setSystemDark(isDark: boolean) {
+    window.matchMedia = vi
+      .fn()
+      .mockReturnValue({ matches: isDark }) as unknown as typeof window.matchMedia;
+  }
+
+  it("follows a dark system when nothing is saved", () => {
+    setSystemDark(true);
+    expect(loadTheme()).toBe("dark");
+  });
+
+  it("follows a light system when nothing is saved", () => {
+    setSystemDark(false);
+    expect(loadTheme()).toBe("light");
+  });
+
+  it("prefers the saved choice over the system", () => {
+    setSystemDark(true);
+    saveTheme("light");
+    expect(loadTheme()).toBe("light");
+  });
+
+  it("falls back to light without matchMedia", () => {
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+    expect(loadTheme()).toBe("light");
+  });
 });
 
 describe("snapshotKeys and restoreKeys", () => {

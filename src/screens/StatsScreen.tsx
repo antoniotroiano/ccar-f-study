@@ -2,11 +2,11 @@
    and the questions the learner reported */
 import { useMemo, useReducer } from "react";
 import { BackLink, Bar, WeakBadge } from "../components/parts";
-import { CONFIG, DOMAINS, EXAM } from "../config";
+import { CONFIG, DOMAINS, DOMAIN_NAMES, EXAM } from "../config";
 import { useApp } from "../context";
 import { isExamPassed } from "../exam";
 import { downloadText } from "../lib/download";
-import { formatRate } from "../lib/format";
+import { formatTableRate, rateNote } from "../lib/format";
 import { percent } from "../quiz";
 import { listReported, reportedFileContent, reportedFileName } from "../reported";
 import { computeStats, type CatalogStats, type Light } from "../stats";
@@ -113,9 +113,12 @@ function StatsSection({ catalog, stats }: { catalog: Catalog; stats: CatalogStat
             <tbody>
               {stats.domains.map((item) => (
                 <tr key={item.domain}>
-                  <th scope="row">{item.domain}</th>
-                  <td>{formatRate(item.recent, true)}</td>
-                  <td>{formatRate(item.allTime, true)}</td>
+                  <th scope="row">
+                    {item.domain}
+                    <span className="stats-domain-name">{DOMAIN_NAMES[item.domain]}</span>
+                  </th>
+                  <td title={rateNote(item.recent)}>{formatTableRate(item.recent)}</td>
+                  <td title={rateNote(item.allTime)}>{formatTableRate(item.allTime)}</td>
                   <td>
                     <span className={`light light-${item.light}`}>
                       <span className="dot" />

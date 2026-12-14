@@ -172,7 +172,7 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
           <div className="q-side">
             <div className="exam-meta">
               <div className="exam-meta-text">
-                <span className="hint">
+                <span className="hint exam-count">
                   Question {index + 1} of {exam.questions.length} · {answered} answered
                 </span>
                 {isTimedExam(exam) ? <PaceHint delayMs={examPlanDelayMs(exam, now)} /> : null}
@@ -225,7 +225,7 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
                   catalog={exam.catalog}
                   question={question}
                   selected={chosen}
-                  showOptionText={false}
+                  showOptionText
                 />
               </section>
             ) : null}

@@ -318,7 +318,7 @@ describe("question screen", () => {
     openQuestionScreen();
     fireEvent.click(wrongOption());
     expect(screen.getByText("Not quite")).toBeInTheDocument();
-    expect(screen.getByText("Rated: Again (automatic)")).toBeInTheDocument();
+    expect(screen.getByText("Rated: Wrong (automatic)")).toBeInTheDocument();
     expect(
       screen.getByText("It goes to box 1 and comes back in a later round."),
     ).toBeInTheDocument();

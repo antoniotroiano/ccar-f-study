@@ -1749,6 +1749,10 @@ p {
     line-height: 1.6;
     margin-bottom: 12px;
   }
+  /* The options sit beside the feedback here, so their text is not repeated in it */
+  .q-layout .why-option {
+    display: none;
+  }
 
   .two-col {
     display: grid;
@@ -2334,6 +2338,38 @@ code {
 .pace-hint {
   margin-left: 0;
 }
+
+/* Phones: the exam header stays low so the first answer is on screen. The counter in the top bar
+   already says "n/60", so the long count text goes; Overview and Mark share one row with the pace. */
+@media (max-width: 639px) {
+  .exam-count {
+    display: none;
+  }
+  .exam-meta {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .exam-meta .meta-actions {
+    order: 1;
+    flex: none;
+  }
+  .exam-meta-text {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .exam-meta-text .hint {
+    white-space: normal;
+    font-size: 0.8125rem;
+  }
+  .exam-meta .mark-button {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+}
 .pace-summary {
   margin: 16px 0;
 }
@@ -2535,4 +2571,34 @@ code {
   margin: 16px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+/* Study notes: reading width like the other text pages; the topic card itself stays wide */
+.learn-topic > ul,
+.learn-topic > p,
+.learn-topic .learn-extra > *,
+.learn-topic .learn-extra-build > * {
+  max-width: 72ch;
+}
+
+.topic-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+}
+.topic-nav .link-button {
+  min-height: 44px;
+  text-align: left;
+}
+.topic-nav .link-button:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+.stats-domain-name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--ink-soft);
 }

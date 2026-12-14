@@ -100,7 +100,7 @@ export function TopicQuestion({ taskId, random = Math.random }: TopicQuestionPro
             catalog={shown.catalog}
             question={question}
             selected={answer.selected}
-            showOptionText={false}
+            showOptionText
           />
         </div>
       ) : null}
