@@ -579,38 +579,9 @@ p {
 
 .progress-marks {
   display: flex;
-  gap: 4px;
+  gap: 3px;
   align-items: center;
   justify-content: center;
-}
-
-/* Dots (up to 12 questions): an empty ring, a tick on right, a cross on wrong */
-.dot {
-  display: grid;
-  place-items: center;
-  flex: 0 1 14px;
-  aspect-ratio: 1;
-  min-width: 8px;
-  border: 1.5px solid var(--line-ui);
-  border-radius: 50%;
-  color: var(--bg);
-}
-.dot .icon {
-  width: 80%;
-  height: 80%;
-  stroke-width: 3.4;
-}
-.dot.right {
-  border-color: var(--right);
-  background: var(--right);
-}
-.dot.wrong {
-  border-color: var(--wrong);
-  background: var(--wrong);
-}
-.dot.current {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px; /* stays inside the 4 px gap, so it never touches the next mark */
 }
 
 /* Phones: with Mark and Overview beside it, the Back button of the exam bar keeps only its arrow (it has a label
@@ -639,10 +610,12 @@ p {
   }
 }
 
-/* Segments (13 to 60 questions): idle has an outline, wrong is taller and hatched */
+/* Segments (one per question, 60 at most): idle has an outline, wrong is taller and hatched. They have a width of
+   their own and shrink only when the questions do not fit, so a short round gets a few small marks in the middle. */
 .segment {
-  flex: 1;
-  height: 8px;
+  flex: 0 1 16px;
+  min-width: 4px;
+  height: 4px;
   border: 1.5px solid var(--line-ui);
   border-radius: var(--radius-full);
 }
@@ -651,13 +624,13 @@ p {
   background: var(--right);
 }
 .segment.wrong {
-  height: 12px;
+  height: 8px;
   border-color: var(--wrong);
   background: repeating-linear-gradient(135deg, var(--wrong) 0 3px, transparent 3px 5px);
 }
 .segment.current {
   outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  outline-offset: 0; /* the 2 px ring stays inside the 3 px gap */
 }
 
 .counter {
@@ -4325,52 +4298,103 @@ code {
   font-weight: 600;
 }
 
-/* Diagnostic: cards per domain (result and Diagnostic page) */
-.diagnostic-list {
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-.diagnostic-domain {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.diagnostic-domain.start-here {
-  border-color: var(--primary);
-}
-.diagnostic-domain .hint {
-  margin: 0;
-}
-.diagnostic-domain .button {
-  justify-self: start;
-}
-.diagnostic-domain-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-}
-.diagnostic-domain-head .chip {
-  margin: 0;
-}
-.diagnostic-domain-name {
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-}
+/* Diagnostic: rows per domain (result and Diagnostic page), the rows of "By domain" with a start marker */
 .badge-start {
-  margin-left: auto;
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px;
   padding: 2px 8px;
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 700;
   background: var(--primary);
   color: var(--surface);
+}
+.diagnostic-rows {
+  margin-bottom: 8px;
+}
+.button-row + .diagnostic-rows {
+  margin-top: 12px;
+}
+/* Age of the saved result: a caption, so the heading "Where to start" carries the weight of the page */
+.diagnostic-age {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin: 0 0 4px;
+}
+.diagnostic-age-when {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.diagnostic-age-date {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+/* A link inside a sentence of the diagnostic: the size of the sentence, no tap-size box */
+.diagnostic-screen p .link-button,
+.result-saved-hint .link-button {
+  display: inline;
+  min-height: 0;
+  color: var(--ink);
+  font-size: inherit;
+  text-underline-offset: 2px;
+}
+/* An old result: the notice and its button come before the rows, so the next step is the first thing to read */
+.diagnostic-screen .paused-run {
+  margin: 16px 0 8px;
+}
+.diagnostic-stale {
+  margin: 16px 0 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.diagnostic-stale > p:first-child {
+  margin: 0 0 8px;
+}
+.diagnostic-stale .button-row {
+  margin: 8px 0 0;
+}
+.diagnostic-stale .hint {
+  margin: 8px 0 0;
+}
+.diagnostic-unrated {
+  grid-column: 2;
+  margin: 0;
+}
+/* The Diagnostic page is one column like Notes and the result, also on a wide screen */
+.screen.diagnostic-screen {
+  max-width: 640px;
+  margin: 0 auto;
+}
+/* Phones, before the first result: the start button sits at the bottom of the screen, in reach of the thumb,
+   above the tab bar */
+@media (max-width: 639px) {
+  .screen.diagnostic-screen {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh; /* the bottom padding already clears the tab bar */
+  }
+  .screen.diagnostic-screen > section {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  /* One action on a phone is a full-width button, in reach of the thumb */
+  .diagnostic-screen .button-row > .button {
+    flex: 1 1 100%;
+  }
+  .diagnostic-start {
+    position: sticky;
+    bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
+    margin-top: auto;
+    padding: 12px 0;
+    background: var(--bg);
+  }
 }
 
 /* Cards: the head is the one of the Notes page (tab line, numeral), then what is inside; the deck below has a

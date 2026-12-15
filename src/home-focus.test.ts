@@ -61,7 +61,8 @@ describe("domain coverage", () => {
 describe("nextStep", () => {
   it("recommends the diagnostic to a learner who has not started", () => {
     const catalog = makeFullCatalog(4);
-    expect(nextStep(statsOf(catalog), true)).toEqual({ kind: "diagnostic" });
+    expect(nextStep(statsOf(catalog), true)).toEqual({ kind: "diagnostic", hasResult: false });
+    expect(nextStep(statsOf(catalog), true, true)).toEqual({ kind: "diagnostic", hasResult: true });
   });
 
   it("recommends the weakest domain once a domain counts as weak", () => {
@@ -139,8 +140,10 @@ describe("shouldStartWithDiagnostic", () => {
 
 describe("stepLabel and stepHint", () => {
   it("name the diagnostic for a learner who has not started", () => {
-    expect(stepLabel({ kind: "diagnostic" })).toBe("Start with a Diagnostic");
-    expect(stepHint({ kind: "diagnostic" })).toMatch(/Not sure where to begin\?/);
+    expect(stepLabel({ kind: "diagnostic", hasResult: false })).toBe("Start with a Diagnostic");
+    expect(stepHint({ kind: "diagnostic", hasResult: false })).toMatch(/Not sure where to begin\?/);
+    expect(stepLabel({ kind: "diagnostic", hasResult: true })).toBe("See your diagnostic");
+    expect(stepHint({ kind: "diagnostic", hasResult: true })).toMatch(/result is saved/);
   });
 
   it("name the domain and give the reason", () => {

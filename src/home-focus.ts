@@ -6,7 +6,7 @@ import type { CatalogStats, DomainStats } from "./stats";
 import type { Catalog } from "./types";
 
 export type NextStep =
-  | { kind: "diagnostic" }
+  | { kind: "diagnostic"; hasResult: boolean } // a saved result changes the words, not the place it leads to
   | { kind: "domain"; domain: Domain; name: string; reason: string }
   | { kind: "practice" };
 
@@ -39,21 +39,29 @@ export function shouldStartWithDiagnostic(
 
 const DIAGNOSTIC_HINT = `Not sure where to begin? ${CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains show which ones to practise first.`;
 
+const DIAGNOSTIC_SAVED_HINT =
+  "Your diagnostic result is saved. See which domains to practise first.";
+
 export function stepLabel(step: NextStep): string {
-  if (step.kind === "diagnostic") return "Start with a Diagnostic";
+  if (step.kind === "diagnostic")
+    return step.hasResult ? "See your diagnostic" : "Start with a Diagnostic";
   if (step.kind === "domain") return `Start a ${step.domain} round`;
   return "Practice";
 }
 
 export function stepHint(step: NextStep): string {
-  if (step.kind === "diagnostic") return DIAGNOSTIC_HINT;
+  if (step.kind === "diagnostic") return step.hasResult ? DIAGNOSTIC_SAVED_HINT : DIAGNOSTIC_HINT;
   if (step.kind === "domain") return step.reason;
   return "Every domain has been seen. Pick a focus on the catalog page.";
 }
 
-// A learner who has not started gets the diagnostic. Later: the weakest domain, else the least seen one.
-export function nextStep(stats: CatalogStats, startsWithDiagnostic: boolean): NextStep {
-  if (startsWithDiagnostic) return { kind: "diagnostic" };
+// A learner who has not started gets the diagnostic (or its saved result). Later: the weakest domain, else the least seen one.
+export function nextStep(
+  stats: CatalogStats,
+  startsWithDiagnostic: boolean,
+  hasDiagnosticResult = false,
+): NextStep {
+  if (startsWithDiagnostic) return { kind: "diagnostic", hasResult: hasDiagnosticResult };
 
   const weak = weakestDomain(stats.weakDomains);
   if (weak) {

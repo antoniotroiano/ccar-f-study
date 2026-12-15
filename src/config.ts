@@ -31,6 +31,7 @@ export const CONFIG = {
 
   BACKUP_REMINDER_DAYS: 30, // the start page reminds of a backup when the last one is older
   BACKUP_REMINDER_MIN_ANSWERS: 20, // ... but only once this many answers exist
+  DIAGNOSTIC_STALE_DAYS: 30, // a saved diagnostic result older than this is called out of date
 } as const;
 
 // Share of a round filled with new questions, by the choice in Settings. "balanced" is the default.

@@ -1,5 +1,7 @@
 /* One question of a learning round: options, feedback, rating and navigation.
-   The answered state is drawn too, so going back shows the feedback again. */
+   The answered state is drawn too, so going back shows the feedback again.
+   This is the one run screen of every round mode (mixed, mistakes, weak, diagnostic): do not branch on round.mode here.
+   `RunModes.test.tsx` fails when the modes start to look different. */
 import { useEffect, useState } from "react";
 import { AnswerExplanation } from "../components/AnswerExplanation";
 import { Icon } from "../components/Icon";
@@ -41,16 +43,15 @@ const RATING_LABELS: Record<Rating, string> = {
 const SELF_RATINGS = RATINGS.filter((rating) => rating !== "again");
 const VERDICT_SHARE_FROM_TOP = 0.35; // how far down the visible area the verdict lands
 const MAX_MARKS = 60; // more questions than this get a plain bar
-const MAX_DOTS = 12; // up to this many the marks are dots with a tick or a cross, more are thin segments
 
-// Right and wrong are told by shape too (tick, cross, hatching), not by colour alone.
+// One thin segment per question, centred, the same for every round whatever its length. Right and wrong are told by
+// shape too (a wrong one is taller and hatched), not by colour alone.
 function Progress({ round }: { round: Round }) {
   const total = round.questions.length;
   if (total > MAX_MARKS) return <Bar percent={percent(countCompleted(round), total)} />;
   const states = answerStates(round);
   const right = states.filter((value) => value === "right").length;
   const wrong = states.filter((value) => value === "wrong").length;
-  const shape = total > MAX_DOTS ? "segment" : "dot";
   return (
     <div
       className="progress-marks"
@@ -60,12 +61,8 @@ function Progress({ round }: { round: Round }) {
       {states.map((value, index) => (
         <span
           key={index}
-          className={`${shape} ${value}${index === round.currentIndex ? " current" : ""}`}
-        >
-          {shape === "dot" && value !== "todo" ? (
-            <Icon name={value === "right" ? "check" : "cross"} />
-          ) : null}
-        </span>
+          className={`segment ${value}${index === round.currentIndex ? " current" : ""}`}
+        />
       ))}
     </div>
   );

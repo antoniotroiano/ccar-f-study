@@ -4,6 +4,7 @@ import {
   describePausedRound,
   describeRound,
   examCountdown,
+  formatAge,
   formatCheckedDate,
   formatDuration,
   formatRate,
@@ -198,5 +199,36 @@ describe("formatStorageSize", () => {
   it("shows kilobytes with one decimal from 1 KB up", () => {
     expect(formatStorageSize(1024)).toBe("1.0 KB");
     expect(formatStorageSize(2560)).toBe("2.5 KB");
+  });
+});
+
+describe("formatAge", () => {
+  const now = new Date(2026, 11, 15, 12).getTime();
+  const daysBefore = (days: number, hour = 12) => new Date(2026, 11, 15 - days, hour).getTime();
+
+  it("says today and yesterday by calendar day, not by 24 hours", () => {
+    expect(formatAge(daysBefore(0, 0), now)).toBe("today");
+    expect(formatAge(new Date(2026, 11, 14, 23, 59).getTime(), now)).toBe("yesterday");
+  });
+
+  it("counts days up to 13 days", () => {
+    expect(formatAge(daysBefore(3), now)).toBe("3 days ago");
+    expect(formatAge(daysBefore(13), now)).toBe("13 days ago");
+  });
+
+  it("counts weeks from 14 days, months from 60 days", () => {
+    expect(formatAge(daysBefore(14), now)).toBe("2 weeks ago");
+    expect(formatAge(daysBefore(59), now)).toBe("8 weeks ago");
+    expect(formatAge(daysBefore(60), now)).toBe("2 months ago");
+    expect(formatAge(daysBefore(364), now)).toBe("12 months ago");
+  });
+
+  it("says over a year from 365 days", () => {
+    expect(formatAge(daysBefore(365), now)).toBe("over a year ago");
+  });
+
+  it("treats a time ahead of the clock as today and an invalid time as empty", () => {
+    expect(formatAge(daysBefore(-2), now)).toBe("today");
+    expect(formatAge(Number.NaN, now)).toBe("");
   });
 });

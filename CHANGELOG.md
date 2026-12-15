@@ -163,8 +163,9 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   - A question is a card: the domain tag and the scenario title share one line, and on a phone the text is cut after
     three lines with "Read all", so the first answers are on screen. An open scenario stays open for the next
     question of the same scenario. All fold-outs use one chevron.
-  - Progress shows right and wrong by shape too: dots with a tick or a cross (up to 12 questions), thin segments with
-    an outline and a hatched, taller wrong one above that. The round overview cells carry a tick or a cross.
+  - Progress shows right and wrong by shape too: one thin segment per question, centred and the same in every round
+    (practice, mistakes, weak domains and the Diagnostic), whatever its length. An open one has an outline, a wrong
+    one is taller and hatched. The round overview cells carry a tick or a cross.
   - After an answer the screen scrolls so the end of the options stays in sight above the verdict. The rating
     ("How well did you know it?") sits under the verdict, so the bottom bar keeps one height. Wording is plainer
     ("Counted as wrong.", "It comes back in a later round."). Chosen options in a Select 2 question keep their letter.
@@ -177,6 +178,17 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
     10 minutes and 1 minute are left; the timer itself looks as before.
   - **On a touch screen "Check before answering" is on by default**, so a tap while scrolling no longer counts at
     once. A choice you saved earlier is kept, and Settings can switch it off.
+- **Diagnostic page reworked** (`#diagnostic`). The head is the one of the result page, the page is one column also on a
+  wide screen. A saved result shows when it was taken as a caption ("Taken 3 days ago", the date beside it); after 30
+  days a notice above the rows says it may no longer fit and "Take the diagnostic again" becomes the filled button. A
+  paused diagnostic is shown with "Resume diagnostic" as the main action. The domains are listed weakest first, in the
+  rows of "By domain" with the colour of the domain in the bar, and "Start here" sits above the name. One button
+  ("Practice D3 first") names where to start, the rows carry a quiet Practice link and a domain answered right
+  throughout has none. On a phone the main button is full width; before the first result it sits at the bottom of
+  the screen, above the tab bar. Texts are plainer: "Only 1 answer: a domain is rated from 2.", "Finishing replaces
+  the saved result.", a link to Practice when everything was right and a reason and a link when no catalog can be
+  diagnosed. With a saved result, Home and Practice say "See your diagnostic" instead of "Start with a Diagnostic". The
+  result page no longer repeats where to start under its head and links to the Diagnostic page.
 
 **Fixed**
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysToExam, isValidDateString, localDateString } from "./dates";
+import { daysSince, daysToExam, isValidDateString, localDateString } from "./dates";
 
 describe("isValidDateString", () => {
   it("accepts a real calendar day", () => {
@@ -37,5 +37,19 @@ describe("daysToExam", () => {
 describe("localDateString", () => {
   it("formats the local day with leading zeros", () => {
     expect(localDateString(new Date(2026, 0, 5, 10).getTime())).toBe("2026-01-05");
+  });
+});
+
+describe("daysSince", () => {
+  const now = new Date(2026, 11, 15, 0, 5).getTime();
+
+  it("counts calendar days, not 24-hour blocks", () => {
+    expect(daysSince(new Date(2026, 11, 14, 23, 55).getTime(), now)).toBe(1);
+    expect(daysSince(new Date(2026, 11, 15, 0, 1).getTime(), now)).toBe(0);
+  });
+
+  it("gives a negative count for a time ahead and null for an invalid time", () => {
+    expect(daysSince(new Date(2026, 11, 17, 9).getTime(), now)).toBe(-2);
+    expect(daysSince(Number.NaN, now)).toBeNull();
   });
 });

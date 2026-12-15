@@ -148,10 +148,12 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
                 onPractice={(domain) =>
                   startRound(round.catalog, domain, state.settings.length, "mixed")
                 }
+                onOpenPractice={() => navigate({ name: "catalog", catalogId: round.catalog.id })}
+                showsIntro={diagnosticStart.length === 0}
               />
               <div className="button-row">
                 <button
-                  className="button ghost"
+                  className="button secondary"
                   type="button"
                   onClick={() =>
                     startRound(round.catalog, "all", CONFIG.DIAGNOSTIC_QUESTIONS, "diagnostic")
@@ -160,7 +162,17 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
                   Take the diagnostic again
                 </button>
               </div>
-              <p className="hint">This result is saved on the Diagnostic page.</p>
+              <p className="hint result-saved-hint">
+                This result is saved on the{" "}
+                <button
+                  className="link-button"
+                  type="button"
+                  onClick={() => navigate({ name: "diagnostic" })}
+                >
+                  Diagnostic page
+                </button>
+                .
+              </p>
             </>
           ) : null}
         </div>

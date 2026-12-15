@@ -153,4 +153,23 @@ describe("diagnostic result", () => {
     expect(Object.keys(loadDiagnostics())).toEqual(["test"]);
     expect(localStorage.getItem(KEY_DIAGNOSTIC)).not.toBeNull();
   });
+
+  it("links to the Diagnostic page where the result is saved", () => {
+    renderApp();
+    clickButton("Start with a Diagnostic");
+    clickButton(/Start diagnostic/);
+    for (;;) {
+      fireEvent.click(correctOption());
+      clickButton("Sure");
+      const lastButton = screen.queryByRole("button", { name: "Show results" });
+      if (lastButton) {
+        fireEvent.click(lastButton);
+        break;
+      }
+      clickButton("Next");
+    }
+    clickButton("Diagnostic page");
+    expect(window.location.hash).toBe("#diagnostic");
+    expect(screen.getByText(/^Taken /)).toBeInTheDocument();
+  });
 });

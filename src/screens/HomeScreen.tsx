@@ -24,7 +24,7 @@ import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
 import { canDiagnose, computeStats, type CatalogStats } from "../stats";
-import { clearRun, loadBackupInfo, loadHistory } from "../storage";
+import { clearRun, loadBackupInfo, loadDiagnostics, loadHistory } from "../storage";
 import type { Catalog, Exam, Round } from "../types";
 
 interface CatalogEntry {
@@ -105,6 +105,7 @@ export function HomeScreen() {
     );
 
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
+  const [diagnostics] = useState(loadDiagnostics);
   const days = daysToExam(state.settings.examDate, now);
   const [reminder] = useState(() =>
     backupReminderText({
@@ -169,7 +170,7 @@ export function HomeScreen() {
           const isMain = index === 0;
           const startsWithDiagnostic =
             canStartWithDiagnostic && diagnosable?.catalog.id === catalog.id;
-          const step = nextStep(stats, startsWithDiagnostic);
+          const step = nextStep(stats, startsWithDiagnostic, diagnostics[catalog.id] !== undefined);
           return (
             <Fragment key={catalog.id}>
               {index === 1 ? <h2 className="home-more-title">More catalogs</h2> : null}

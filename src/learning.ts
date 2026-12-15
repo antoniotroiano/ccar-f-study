@@ -3,6 +3,7 @@ import type { Domain, Rating } from "./config";
 import { examQuotas } from "./exam";
 import { matchesFilter } from "./focus";
 import type { TaskStatements } from "./focus";
+import { daysSince } from "./lib/dates";
 import { percent, shuffle } from "./quiz";
 import { computeStats } from "./stats";
 import type { StatsContext } from "./stats";
@@ -107,6 +108,52 @@ export function diagnosticAdvice(
     return [{ domain, rate: percent(entry.correct, entry.correct + entry.wrong) }];
   }).sort((a, b) => a.rate - b.rate);
   return { start: rated.filter((item) => item.rate < 100).slice(0, 2), rated };
+}
+
+// A saved diagnostic says how the learner did then. After DIAGNOSTIC_STALE_DAYS it is out of date; an invalid time
+// is never called out of date, because there is nothing to compare.
+export function isDiagnosticStale(takenAt: number, now: number): boolean {
+  const days = daysSince(takenAt, now);
+  return days !== null && days > CONFIG.DIAGNOSTIC_STALE_DAYS;
+}
+
+export interface DiagnosticRow {
+  domain: Domain;
+  correct: number;
+  total: number;
+  rate: number;
+  isRated: boolean;
+  isStart: boolean;
+}
+
+/* The rows of a diagnostic result in reading order: the domains to start with, then the other rated ones
+   weakest first, then the ones with too few answers. A domain without any answer has no row. */
+export function diagnosticRows(
+  perDomain: Partial<Record<Domain, { correct: number; wrong: number }>>,
+): DiagnosticRow[] {
+  const advice = diagnosticAdvice(perDomain);
+  const startDomains = advice.start.map((item) => item.domain);
+  const ratedDomains = advice.rated.map((item) => item.domain);
+  const unratedDomains = DOMAINS.filter(
+    (domain) => perDomain[domain] && !ratedDomains.includes(domain),
+  );
+  return [...ratedDomains, ...unratedDomains].map((domain) => {
+    const entry = perDomain[domain] ?? { correct: 0, wrong: 0 };
+    const total = entry.correct + entry.wrong;
+    return {
+      domain,
+      correct: entry.correct,
+      total,
+      rate: percent(entry.correct, total),
+      isRated: ratedDomains.includes(domain),
+      isStart: startDomains.includes(domain),
+    };
+  });
+}
+
+/* A domain answered right throughout has nothing to practise. */
+export function canPractiseDiagnosticRow(row: DiagnosticRow): boolean {
+  return !row.isRated || row.rate < 100;
 }
 
 /* Practice weak domains: a normal round (same choice of questions), but only from the domains

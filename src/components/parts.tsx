@@ -7,9 +7,18 @@ import type { DomainStats } from "../stats";
 import { Icon } from "./Icon";
 
 // With a domain the fill takes its colour, as on Home; the code next to the bar carries the meaning
-export function Bar({ percent, domain }: { percent: number; domain?: Domain }) {
+// isDecorative hides it from screen readers when the same number stands next to it as text
+export function Bar({
+  percent,
+  domain,
+  isDecorative = false,
+}: {
+  percent: number;
+  domain?: Domain;
+  isDecorative?: boolean;
+}) {
   return (
-    <div className="bar" data-domain={domain}>
+    <div className="bar" data-domain={domain} aria-hidden={isDecorative || undefined}>
       <div className="bar-fill" style={{ width: `${percent}%` }} />
     </div>
   );

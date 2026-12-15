@@ -118,6 +118,12 @@ export function pausedRoundOf(catalog: Catalog): Round | null {
   return saved ? restoreRound(catalog, saved) : null;
 }
 
+// The paused round of a catalog when it is a diagnostic, so the Diagnostic page can offer to resume it
+export function pausedDiagnosticOf(catalog: Catalog): Round | null {
+  const round = pausedRoundOf(catalog);
+  return round?.mode === "diagnostic" ? round : null;
+}
+
 export function mistakeCountFor(
   catalog: Catalog,
   domainFilter: string,

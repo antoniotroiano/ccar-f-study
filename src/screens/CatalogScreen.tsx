@@ -28,7 +28,7 @@ import { useStartRound } from "../hooks/use-start-round";
 import { mistakeCountFor, pausedRoundOf } from "../round-flow";
 import { noteDomainOf } from "../search";
 import { canDiagnose, computeStats } from "../stats";
-import { clearRun, repeatWrongEnabled } from "../storage";
+import { clearRun, loadDiagnostics, repeatWrongEnabled } from "../storage";
 import type { Catalog, RoundMode } from "../types";
 
 // Scenarios that at least one question of the catalog belongs to
@@ -49,6 +49,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const [showsOptions, setShowsOptions] = useState(false);
   const [, setVersion] = useState(0); // raised after a paused round is discarded
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
+  const [diagnostics] = useState(loadDiagnostics);
   const { settings } = state;
   const catalog = state.catalogs.find((item) => item.id === catalogId);
 
@@ -87,7 +88,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
     stats,
     hasPausedRound || runningExam !== null,
   );
-  const suggestion = nextStep(stats, startsWithDiagnostic);
+  const suggestion = nextStep(stats, startsWithDiagnostic, diagnostics[catalog.id] !== undefined);
   const showsSuggestion =
     !catalog.fixedRound &&
     !hasPausedRound &&

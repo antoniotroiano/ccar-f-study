@@ -4,7 +4,10 @@ import {
   availableQuestionCount,
   boxDistribution,
   countMistakes,
+  canPractiseDiagnosticRow,
   diagnosticAdvice,
+  diagnosticRows,
+  isDiagnosticStale,
   nextBox,
   pickFromPool,
   recordFinishedRound,
@@ -199,6 +202,74 @@ describe("diagnosticAdvice", () => {
 
   it("has no recommendation when everything is right", () => {
     expect(diagnosticAdvice({ D1: { correct: 4, wrong: 0 } }).start).toEqual([]);
+  });
+});
+
+describe("diagnosticRows", () => {
+  it("puts the domains to start with first, then the others weakest first, then the unrated", () => {
+    const rows = diagnosticRows({
+      D1: { correct: 3, wrong: 1 },
+      D2: { correct: 4, wrong: 0 },
+      D3: { correct: 1, wrong: 3 },
+      D4: { correct: 0, wrong: 1 },
+      D5: { correct: 2, wrong: 2 },
+    });
+    expect(rows.map((row) => row.domain)).toEqual(["D3", "D5", "D1", "D2", "D4"]);
+    expect(rows.filter((row) => row.isStart).map((row) => row.domain)).toEqual(["D3", "D5"]);
+    expect(rows.find((row) => row.domain === "D4")).toMatchObject({ isRated: false, total: 1 });
+  });
+
+  it("keeps the order of the domains for equal rates", () => {
+    const rows = diagnosticRows({ D2: { correct: 2, wrong: 2 }, D1: { correct: 2, wrong: 2 } });
+    expect(rows.map((row) => row.domain)).toEqual(["D1", "D2"]);
+  });
+
+  it("marks nothing to start with when everything was right", () => {
+    const rows = diagnosticRows({ D1: { correct: 4, wrong: 0 }, D2: { correct: 3, wrong: 0 } });
+    expect(rows.some((row) => row.isStart)).toBe(false);
+  });
+
+  it("has no row for a domain without answers and none at all for an empty result", () => {
+    expect(diagnosticRows({ D1: { correct: 1, wrong: 1 } }).map((row) => row.domain)).toEqual([
+      "D1",
+    ]);
+    expect(diagnosticRows({})).toEqual([]);
+  });
+});
+
+describe("isDiagnosticStale", () => {
+  const now = new Date(2026, 11, 15, 12).getTime();
+  const daysBefore = (days: number) => new Date(2026, 11, 15 - days, 12).getTime();
+
+  it("is fresh up to 30 days and out of date after", () => {
+    expect(isDiagnosticStale(daysBefore(30), now)).toBe(false);
+    expect(isDiagnosticStale(daysBefore(31), now)).toBe(true);
+  });
+
+  it("is fresh for a result from today or from the future, and for an invalid time", () => {
+    expect(isDiagnosticStale(daysBefore(0), now)).toBe(false);
+    expect(isDiagnosticStale(daysBefore(-5), now)).toBe(false);
+    expect(isDiagnosticStale(Number.NaN, now)).toBe(false);
+  });
+});
+
+describe("canPractiseDiagnosticRow", () => {
+  const base = {
+    domain: "D1",
+    correct: 4,
+    total: 4,
+    rate: 100,
+    isRated: true,
+    isStart: false,
+  } as const;
+
+  it("is false for a domain answered right throughout", () => {
+    expect(canPractiseDiagnosticRow(base)).toBe(false);
+  });
+
+  it("is true below 100 percent and for a domain with too few answers", () => {
+    expect(canPractiseDiagnosticRow({ ...base, correct: 3, rate: 75 })).toBe(true);
+    expect(canPractiseDiagnosticRow({ ...base, correct: 1, total: 1, isRated: false })).toBe(true);
   });
 });
 

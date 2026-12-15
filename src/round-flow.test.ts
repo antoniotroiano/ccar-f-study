@@ -5,6 +5,7 @@ import {
   finishRound,
   mistakeCountFor,
   openQuestion,
+  pausedDiagnosticOf,
   pausedRoundOf,
   rateQuestion,
   saveRound,
@@ -241,6 +242,18 @@ describe("pausing and resuming", () => {
 
   it("returns null when there is no paused round", () => {
     expect(pausedRoundOf(catalog)).toBeNull();
+  });
+
+  it("finds a paused diagnostic but not a paused round of another mode", () => {
+    newRound();
+    expect(pausedDiagnosticOf(catalog)).toBeNull();
+    const result = startNewRound(catalog, "all", 3, "diagnostic", context);
+    if ("message" in result) throw new Error(result.message);
+    expect(pausedDiagnosticOf(catalog)?.mode).toBe("diagnostic");
+  });
+
+  it("finds no paused diagnostic when nothing is paused", () => {
+    expect(pausedDiagnosticOf(catalog)).toBeNull();
   });
 
   it("returns null when the saved round no longer fits the catalog", () => {

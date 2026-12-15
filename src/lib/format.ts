@@ -3,6 +3,7 @@ import { CONFIG } from "../config";
 import { SCENARIO_PREFIX, TASK_PREFIX } from "../focus";
 import type { Tally } from "../stats";
 import type { RoundMode } from "../types";
+import { daysSince } from "./dates";
 
 export const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;
 
@@ -42,6 +43,24 @@ export function formatCheckedDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+const DAYS_PER_WEEK = 7;
+const DAYS_PER_MONTH = 30;
+const DAYS_PER_YEAR = 365;
+const MAX_DAYS_IN_DAYS = 13; // from two weeks on the age is given in weeks
+
+// How long ago something happened: "today", "yesterday", "3 days ago", "2 weeks ago", "4 months ago", "over a year
+// ago". A time ahead of the clock counts as today; an invalid time gives an empty text.
+export function formatAge(time: number, now: number): string {
+  const days = daysSince(time, now);
+  if (days === null) return "";
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days <= MAX_DAYS_IN_DAYS) return `${days} days ago`;
+  if (days < DAYS_PER_MONTH * 2) return `${Math.floor(days / DAYS_PER_WEEK)} weeks ago`;
+  if (days < DAYS_PER_YEAR) return `${Math.floor(days / DAYS_PER_MONTH)} months ago`;
+  return "over a year ago";
 }
 
 // "14 Dec", for lists of rounds and exams; an invalid time gives an empty text

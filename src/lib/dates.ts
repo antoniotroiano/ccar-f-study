@@ -26,3 +26,14 @@ export function daysToExam(examDate: unknown, now: number): number | null {
   const utcToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.round((utcExam - utcToday) / MS_PER_DAY);
 }
+
+// Whole local calendar days from a past time to now (negative when the time lies ahead), or null for an invalid
+// time. Compares calendar days, so "yesterday" at 23:59 and 00:01 both count as one day.
+export function daysSince(time: number, now: number): number | null {
+  const then = new Date(time);
+  if (Number.isNaN(then.getTime())) return null;
+  const today = new Date(now);
+  const utcThen = Date.UTC(then.getFullYear(), then.getMonth(), then.getDate());
+  const utcToday = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((utcToday - utcThen) / MS_PER_DAY);
+}
