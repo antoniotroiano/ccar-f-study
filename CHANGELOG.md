@@ -51,13 +51,17 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - **New domain colours** in the whole app: sapphire (D1), amethyst (D2), magenta (D3), ocean (D4) and indigo (D5), in
   light and dark mode. The mustard and fuchsia tones are gone, all five are readable as text on white and on dark
   without a special tone. The domain code is always written out, so a colour is never the only hint.
-- **Notes page redesigned.** A quiet head with tabs D1 to D5, a large domain numeral, "n / m covered" and a thin bar.
-  Every task statement shows how far you are ("New", "3 of 6 seen", "All seen"), computed from your answers (a task
-  statement is covered when all its questions were answered once; nothing new is stored). An open topic has the key
-  points next to the exam traps on wide screens, and Deep dive, Build it and Try a question are three separate folds
-  (long ones in two columns). A jump row leads to the three sections, the "Which one when?" blocks are set apart by a
-  line, and the exercise list is now "Hands-on checklist" with a count and a bar. A full browser storage shows a line
-  under the list instead of a pop-up. The note about AI-written content moved to a quiet footnote under the head.
+- **Notes page redesigned.** A quiet head with tabs D1 to D5, a large domain numeral, "n / m practised" and a thin bar.
+  Every task statement shows how far you are ("New", "3 of 6 practised", "All practised"), computed from your answers
+  (a task statement counts as practised when all its questions were answered once; the notes themselves are not
+  tracked). The tabs show the exam weight of each domain, and the Notes page opens at the domain you looked at last (a
+  new field in the existing settings). An open topic has the key points next to the exam traps on wide screens, the
+  current-state hint comes after the traps, and Deep dive, Build it and Try a question are three separate folds (long
+  ones in two columns). Under a question in Try a question, a link starts a round of that task statement, where answers
+  do count; each topic also links to the "Which one when?" tables of its domain. A short jump row leads to the two
+  lower sections, the "Which one when?" blocks are set apart by a line, and the exercise list is now "Hands-on
+  checklist" with a count and a bar. A full browser storage shows a line under the list instead of a pop-up. The note
+  about AI-written content is a closed "About these notes" line under the head.
 - Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
   About.
 - Questions before something is lost (leaving a round or exam, discarding, replacing, removing, resetting, deleting,

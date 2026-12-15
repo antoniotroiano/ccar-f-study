@@ -238,6 +238,7 @@ export interface Settings {
   fontSize: FontSize;
   reduceMotion: MotionSetting;
   backupReminder: boolean; // the start page reminds of a backup when the last one is old
+  notesDomain: string | null; // domain the Notes page showed last ("D1" to "D5"), null until one was chosen
 }
 
 export interface BackupInfo {

@@ -3275,7 +3275,7 @@ code {
 .notes-tab {
   position: relative;
   flex: 1;
-  min-height: 48px;
+  min-height: 52px;
   border: 0;
   background: none;
   color: var(--ink-soft);
@@ -3372,10 +3372,27 @@ code {
 }
 .notes-foot {
   max-width: 68ch;
-  margin: 16px 0 8px;
+  margin: 12px 0 4px;
   font-size: 0.8125rem;
   color: var(--ink-soft);
+}
+.notes-foot summary {
+  display: inline-block;
+  min-height: 28px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.notes-foot p {
+  margin: 4px 0 0;
   text-wrap: pretty;
+}
+.notes-tab small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-soft);
 }
 @media (min-width: 960px) {
   .notes-hero {
@@ -3663,6 +3680,9 @@ code {
 }
 .fold-body .learn-extra-heading {
   margin: 20px 0 6px;
+}
+.notes-jump + #notes-topics {
+  margin-top: 20px;
 }
 .notes-jump {
   display: flex;
@@ -3980,7 +4000,7 @@ body {
 }
 
 /* Notes page: its own heading scale (not a global h2 change), quiet checklist count and message */
-.notes-page > h2 {
+.screen.notes-page > h2 {
   margin: 48px 0 12px;
   font-size: 1.5rem;
   font-weight: 600;

@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { NotesHead } from "../components/NotesHead";
 import { TopicQuestion } from "../components/TopicQuestion";
-import { EXAM, type Domain } from "../config";
+import { DOMAINS, EXAM, type Domain } from "../config";
 import { useApp } from "../context";
 import { LEARN } from "../data/learn";
 import { extrasOf } from "../data/learn-extra";
@@ -19,7 +19,6 @@ import type { BuildIt, DeepDive, StudyTable, StudyTopic } from "../types";
 
 const DEFAULT_DOMAIN: Domain = "D1";
 const JUMPS = [
-  { id: "notes-topics", label: "Task statements" },
   { id: "notes-guides", label: "Which one when?" },
   { id: "notes-checklist", label: "Hands-on checklist" },
 ];
@@ -40,7 +39,7 @@ function GuideTable({ guide }: { guide: StudyTable }) {
             <tr>
               {guide.headers.map((header) => (
                 <th scope="col" key={header}>
-                  {header}
+                  {header || <span className="sr-only">Aspect</span>}
                 </th>
               ))}
             </tr>
@@ -140,12 +139,21 @@ interface TopicProps {
   topic: StudyTopic;
   isOpen: boolean;
   questionCount: number;
+  hasGuides: boolean;
   status: TopicStatus;
   onPractice: () => void;
   onOpenTopic: (id: string) => void;
 }
 
-function Topic({ topic, isOpen, questionCount, status, onPractice, onOpenTopic }: TopicProps) {
+function Topic({
+  topic,
+  isOpen,
+  questionCount,
+  hasGuides,
+  status,
+  onPractice,
+  onOpenTopic,
+}: TopicProps) {
   const extras = extrasOf(topic.id);
   const { previous, next } = neighboursOf(topic.id, LEARN);
   return (
@@ -171,11 +179,6 @@ function Topic({ topic, isOpen, questionCount, status, onPractice, onOpenTopic }
               <li key={point}>{point}</li>
             ))}
           </ul>
-          {topic.current ? (
-            <p className="notice learn-current">
-              <strong>Current state.</strong> {topic.current}
-            </p>
-          ) : null}
         </div>
         <div className="topic-traps">
           <h3 className="learn-sub">Exam traps</h3>
@@ -189,18 +192,31 @@ function Topic({ topic, isOpen, questionCount, status, onPractice, onOpenTopic }
               </li>
             ))}
           </ul>
+          {topic.current ? (
+            <p className="notice learn-current">
+              <strong>Current state.</strong> {topic.current}
+            </p>
+          ) : null}
         </div>
         <div className="topic-folds">
           {extras?.deepDive ? <DeepDiveBlock deepDive={extras.deepDive} /> : null}
           {extras?.buildIt ? <BuildItBlock buildIt={extras.buildIt} /> : null}
           {questionCount > 0 ? (
             <Fold title="Try a question" meta={`${questionCount} available`}>
-              <TopicQuestion taskId={topic.id} />
+              <TopicQuestion taskId={topic.id} onPractice={onPractice} />
             </Fold>
           ) : null}
         </div>
-        {topic.docs.length > 0 ? (
+        {hasGuides ? (
           <p className="hint">
+            Choosing between options?{" "}
+            <button className="link-button" type="button" onClick={() => jumpTo("notes-guides")}>
+              See “Which one when?” for this domain
+            </button>
+          </p>
+        ) : null}
+        {topic.docs.length > 0 ? (
+          <p className="hint topic-docs">
             Read more:{" "}
             {topic.docs.map((doc, index) => (
               <span key={doc.url}>
@@ -247,10 +263,13 @@ function Topic({ topic, isOpen, questionCount, status, onPractice, onOpenTopic }
 }
 
 export function LearnScreen({ taskId }: { taskId: string | null }) {
-  const { state, taskStatements, navigate } = useApp();
+  const { state, taskStatements, navigate, updateSettings } = useApp();
   const startRound = useStartRound();
   const [domain, setDomain] = useState<Domain>(
-    () => (taskId ? noteDomainOf(taskId, LEARN) : null) ?? DEFAULT_DOMAIN,
+    () =>
+      (taskId ? noteDomainOf(taskId, LEARN) : null) ??
+      DOMAINS.find((item) => item === state.settings.notesDomain) ??
+      DEFAULT_DOMAIN,
   );
   const [practice, setPractice] = useState(loadPractice);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -280,6 +299,11 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
     };
   }, [notes, state.catalogs, taskStatements]);
 
+  function selectDomain(next: Domain) {
+    setDomain(next);
+    updateSettings({ notesDomain: next });
+  }
+
   function practiceTopic(id: string) {
     const found = catalogForTask(id, state.catalogs, taskStatements);
     if (found) startRound(found.catalog, TASK_PREFIX + id, state.settings.length, "mixed");
@@ -303,14 +327,17 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
         domain={domain}
         progress={progress}
         weight={EXAM.DOMAIN_WEIGHTS[domain]}
-        onSelectDomain={setDomain}
+        onSelectDomain={selectDomain}
         onBack={() => navigate({ name: "home" })}
       />
-      <p className="notes-foot">
-        Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)}, with
-        a link for every topic. They are not independently reviewed and they do not replace the Exam
-        Guide or the docs. Check anything you doubt at the source.
-      </p>
+      <details className="notes-foot">
+        <summary>About these notes</summary>
+        <p>
+          Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)},
+          with a link for every topic. They are not independently reviewed and they do not replace
+          the Exam Guide or the docs. Check anything you doubt at the source.
+        </p>
+      </details>
       <nav className="notes-jump" aria-label="On this page">
         {JUMPS.map((jump) => (
           <button key={jump.id} type="button" onClick={() => jumpTo(jump.id)}>
@@ -326,6 +353,7 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
             topic={topic}
             isOpen={topic.id === taskId}
             questionCount={counts[topic.id] ?? 0}
+            hasGuides={notes.guides.length > 0}
             status={statuses[topic.id] as TopicStatus}
             onPractice={() => practiceTopic(topic.id)}
             onOpenTopic={(id) => navigate({ name: "learn", taskId: id })}

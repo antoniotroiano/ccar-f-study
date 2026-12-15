@@ -23,10 +23,11 @@ interface Shown {
 
 interface TopicQuestionProps {
   taskId: string;
+  onPractice?: () => void; // starts a round of the task statement, where answers do count
   random?: () => number; // replaceable for tests
 }
 
-export function TopicQuestion({ taskId, random = Math.random }: TopicQuestionProps) {
+export function TopicQuestion({ taskId, onPractice, random = Math.random }: TopicQuestionProps) {
   const { state, taskStatements } = useApp();
   const [shown, setShown] = useState<Shown | null>(null);
   const [pending, setPending] = useState<number[]>([]);
@@ -76,7 +77,14 @@ export function TopicQuestion({ taskId, random = Math.random }: TopicQuestionPro
 
   return (
     <>
-      <p className="hint">Nothing is recorded.</p>
+      <p className="hint">
+        Nothing is recorded here.{" "}
+        {onPractice ? (
+          <button className="link-button" type="button" onClick={onPractice}>
+            Practise {taskId} to count your answers
+          </button>
+        ) : null}
+      </p>
       <p className="topic-question-text">{question.question}</p>
       <SelectHint required={required} selectedCount={answer ? null : pending.length} />
       <div className="options" role="group" aria-label="Answer options">

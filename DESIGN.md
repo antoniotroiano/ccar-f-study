@@ -319,7 +319,7 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
   "**42** / 179".
 - **Numeral** (D dünn 200, Ziffer 800, `clamp(4.5rem, 22vw, 7rem)`, ab 960 px 9 rem, Zeilenhöhe 0,85) nur für das große
   Domänenzeichen im Kopf der Notes-Seite, in der Domänenfarbe. Dort auch **Domain-Name** (600, 1,5 rem, ab 960 px 2 rem)
-  und die Zahl "n / m covered" (800, 1,75 rem).
+  und die Zahl "n / m practised" (800, 1,75 rem).
 
 ### Named Rules
 
@@ -446,10 +446,12 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **Notes: Kopf "Editorial" statt Karte (15.12.2026).** Der Kopf der Notes-Seite hat keine Karte, keinen Rand und keinen
   Farbschein. Er besteht aus Kopfzeile ("‹ Home", "Notes"), einer Reiterlinie D1 bis D5 (3-px-Unterstrich in der
   Domänenfarbe unter dem gewählten Reiter) und dem Hero: großes "D" dünn mit fetter Ziffer in der Domänenfarbe, Name,
-  "n / m covered", 4-px-Balken, Eckdaten. Die Farbe sagt nur "gehört zu D3", jede Information steht auch als Text. Der
-  bunte Verlaufsrand um eine Karte wirkte kindlich und ist hier verworfen. "Covered" heißt: alle Fragen eines Task
-  Statements wurden mindestens einmal beantwortet; es wird nichts gespeichert (`src/notes-status.ts`). Die Aufgabenzeilen
-  zeigen Status und Balken ("New", "3 of 6 seen", "All seen"), das offene Thema steht ab 960 px in zwei Spalten
+  "n / m practised", 4-px-Balken, Eckdaten. Die Farbe sagt nur "gehört zu D3", jede Information steht auch als Text. Der
+  bunte Verlaufsrand um eine Karte wirkte kindlich und ist hier verworfen. "Practised" heißt: alle Fragen eines Task
+  Statements wurden mindestens einmal beantwortet (die Notizen selbst werden nicht als gelesen erfasst, siehe Critique
+  F1); es wird nichts gespeichert (`src/notes-status.ts`). Die Tabs zeigen das Prüfungsgewicht, die zuletzt gezeigte
+  Domäne steht in den Settings (`notesDomain`). Die Aufgabenzeilen
+  zeigen Status und Balken ("New", "3 of 6 practised", "All practised"), das offene Thema steht ab 960 px in zwei Spalten
   (Key points links, Exam traps rechts), Deep dive, Build it und Try a question sind drei getrennte Falze, lange Falze
   laufen ab 960 px in zwei Textspalten. Die Blöcke von "Which one when?" trennt eine Linie mit viel Luft davor, keine Karte.
 

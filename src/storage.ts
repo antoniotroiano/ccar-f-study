@@ -432,6 +432,7 @@ export function loadSettings(): Settings {
       ? settings.reduceMotion
       : "device",
     backupReminder: settings.backupReminder !== false,
+    notesDomain: isOneOf(DOMAINS, settings.notesDomain) ? settings.notesDomain : null,
   };
 }
 

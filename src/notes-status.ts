@@ -1,6 +1,6 @@
 /* How far the learner is with the study notes. Nothing is stored: the numbers come from the answers in progress,
-   because the app does not know whether a note was read. "Covered" means every question of the task statement was
-   answered at least once. */
+   because the app does not know whether a note was read. The page says "practised" for it, never "read" or
+   "covered". A topic is covered when every question of the task statement was answered at least once. */
 import type { StatementStats } from "./stats";
 
 export type TopicState = "new" | "started" | "covered";
@@ -51,9 +51,9 @@ export function notesProgress(topicIds: string[], statements: StatementStats[]):
   return progress;
 }
 
-// "New", "3 of 6 seen" or "All seen" (the number of questions is shown next to it)
+// "New", "3 of 6 practised" or "All practised" (the number of questions is shown next to it)
 export function statusLabel(status: TopicStatus): string {
-  if (status.state === "covered") return "All seen";
-  if (status.state === "started") return `${status.seen} of ${status.questions} seen`;
+  if (status.state === "covered") return "All practised";
+  if (status.state === "started") return `${status.seen} of ${status.questions} practised`;
   return "New";
 }

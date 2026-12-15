@@ -100,7 +100,7 @@ describe("topicStatuses", () => {
 describe("statusLabel", () => {
   it("names each state", () => {
     expect(statusLabel(topicStatus(statement("1.1", 6, 0)))).toBe("New");
-    expect(statusLabel(topicStatus(statement("1.1", 6, 3)))).toBe("3 of 6 seen");
-    expect(statusLabel(topicStatus(statement("1.1", 6, 6)))).toBe("All seen");
+    expect(statusLabel(topicStatus(statement("1.1", 6, 3)))).toBe("3 of 6 practised");
+    expect(statusLabel(topicStatus(statement("1.1", 6, 6)))).toBe("All practised");
   });
 });

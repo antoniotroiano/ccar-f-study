@@ -258,6 +258,7 @@ describe("settings", () => {
       fontSize: "normal",
       reduceMotion: "device",
       backupReminder: true,
+      notesDomain: null,
     });
   });
 
@@ -286,6 +287,7 @@ describe("settings", () => {
         fontSize: "huge",
         reduceMotion: "off",
         backupReminder: "no",
+        notesDomain: "D9",
       }),
     );
     expect(loadSettings()).toMatchObject({
@@ -294,6 +296,7 @@ describe("settings", () => {
       fontSize: "normal",
       reduceMotion: "device",
       backupReminder: true,
+      notesDomain: null,
     });
   });
 
@@ -316,6 +319,7 @@ describe("settings", () => {
       fontSize: "large",
       reduceMotion: "on",
       backupReminder: false,
+      notesDomain: "D4",
     });
     const settings = loadSettings();
     expect(settings).toMatchObject({
@@ -327,6 +331,7 @@ describe("settings", () => {
       newQuestionShare: "many",
       fontSize: "large",
       reduceMotion: "on",
+      notesDomain: "D4",
     });
     expect(settings.shortcuts).toBe(false);
     expect(repeatWrongEnabled(settings, { id: "core" })).toBe(true);

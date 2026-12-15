@@ -28,6 +28,7 @@ const SETTINGS: Settings = {
   fontSize: "normal",
   reduceMotion: "device",
   backupReminder: true,
+  notesDomain: null,
 };
 
 const catalog = makeFullCatalog(4);

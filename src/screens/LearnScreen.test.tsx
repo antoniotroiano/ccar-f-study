@@ -52,7 +52,7 @@ describe("study notes", () => {
   it("lists the topics of the chosen domain", () => {
     openNotes();
     expect(screen.getByText(LEARN.D1.topics[0]!.title)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "D2" }));
+    fireEvent.click(screen.getByRole("button", { name: /^D2 / }));
     expect(screen.getByRole("heading", { name: /^D2 · / })).toBeInTheDocument();
     expect(screen.getByText(LEARN.D2.topics[0]!.title)).toBeInTheDocument();
     expect(screen.queryByText(LEARN.D1.topics[0]!.title)).not.toBeInTheDocument();
@@ -69,17 +69,17 @@ describe("study notes", () => {
 
   it("marks the chosen domain tab and switches it", () => {
     openNotes();
-    expect(screen.getByRole("button", { name: "D1" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(screen.getByRole("button", { name: "D4" }));
-    expect(screen.getByRole("button", { name: "D4" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "D1" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: /^D1 / })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: /^D4 / }));
+    expect(screen.getByRole("button", { name: /^D4 / })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^D1 / })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("heading", { name: /^D4 · / })).toBeInTheDocument();
   });
 
-  it("says that nothing is covered yet and how many questions wait", () => {
+  it("says that nothing is practised yet and how many questions wait", () => {
     openNotes();
-    expect(screen.getByText(`/ ${LEARN.D1.topics.length} covered`)).toBeInTheDocument();
-    expect(screen.getByText("3 questions waiting")).toBeInTheDocument();
+    expect(screen.getByText(`/ ${LEARN.D1.topics.length} practised`)).toBeInTheDocument();
+    expect(screen.getByText("3 questions to practise")).toBeInTheDocument();
   });
 
   it("counts a task statement as covered when all its questions were answered", () => {
@@ -107,13 +107,13 @@ describe("study notes", () => {
       },
     });
     openNotes();
-    expect(screen.getByText("3 of 3 questions seen")).toBeInTheDocument();
+    expect(screen.getByText("3 of 3 questions practised")).toBeInTheDocument();
     expect(document.querySelector(".notes-count")).toHaveTextContent("2");
   });
 
   it("shows no question figure for a domain without questions", () => {
     openNotes();
-    fireEvent.click(screen.getByRole("button", { name: "D2" }));
+    fireEvent.click(screen.getByRole("button", { name: /^D2 / }));
     expect(screen.getByText("No questions yet")).toBeInTheDocument();
     expect(document.querySelector(".notes-count")).toHaveTextContent("0");
   });
@@ -137,11 +137,45 @@ describe("study notes", () => {
     });
     openNotes();
     const row = (id: string) => document.getElementById(`topic-${id}`)!.querySelector("summary")!;
-    expect(row("1.1")).toHaveTextContent("1 of 2 seen");
+    expect(row("1.1")).toHaveTextContent("1 of 2 practised");
     expect(row("1.1")).toHaveTextContent("· 2 questions");
-    expect(row("1.2")).toHaveTextContent("All seen");
+    expect(row("1.2")).toHaveTextContent("All practised");
     expect(row("1.3")).toHaveTextContent("New");
     expect(row("1.3")).not.toHaveTextContent("questions");
+  });
+
+  it("opens at the domain chosen last time", () => {
+    openNotes();
+    fireEvent.click(screen.getByRole("button", { name: /^D4 / }));
+    expect(JSON.parse(localStorage.getItem("ccarf.settings.v1")!).notesDomain).toBe("D4");
+    clickBackLink("Home");
+    clickSectionLink("Notes");
+    expect(screen.getAllByRole("heading", { name: /^D4 · / }).length).toBeGreaterThan(0);
+  });
+
+  it("lets a topic link decide which domain opens before the remembered one", () => {
+    localStorage.setItem("ccarf.settings.v1", JSON.stringify({ notesDomain: "D4" }));
+    openNotes("/#learn/1.1");
+    expect(screen.getByRole("heading", { name: /^D1 · / })).toBeInTheDocument();
+  });
+
+  it("shows the exam weight under each domain tab", () => {
+    openNotes();
+    expect(screen.getByRole("button", { name: /^D1 27 %/ })).toBeInTheDocument();
+  });
+
+  it("keeps the footnote closed behind one line", () => {
+    openNotes();
+    const note = screen.getByText("About these notes").closest("details")!;
+    expect(note).not.toHaveAttribute("open");
+    expect(within(note).getByText(/written by AI/)).toBeInTheDocument();
+  });
+
+  it("has no jump link to the list that follows right below", () => {
+    openNotes();
+    const jump = screen.getByRole("navigation", { name: "On this page" });
+    expect(within(jump).queryByRole("button", { name: "Task statements" })).not.toBeInTheDocument();
+    expect(within(jump).getAllByRole("button")).toHaveLength(2);
   });
 
   it("jumps to a section of the page without leaving the notes", () => {
@@ -322,6 +356,39 @@ describe("study notes: extras and practice question", () => {
     expect(first.querySelector(".verdict")).toBeInTheDocument();
     expect(within(first).getByText(/Why .* correct/)).toBeInTheDocument();
     expect(JSON.stringify({ ...localStorage })).toBe(before);
+  });
+
+  it("starts a counted round from the hint under a question", () => {
+    openTopics();
+    const first = document.getElementById("topic-1.1")!;
+    fireEvent.click(within(first).getByRole("button", { name: "Show a question" }));
+    expect(within(first).getByText(/Nothing is recorded here/)).toBeInTheDocument();
+    fireEvent.click(
+      within(first).getByRole("button", { name: "Practise 1.1 to count your answers" }),
+    );
+    expect(window.location.hash).toBe("#run");
+  });
+
+  it("links a topic to the decision tables of its domain", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    openTopics();
+    const first = document.getElementById("topic-1.1")!;
+    const callsBefore = scrollIntoView.mock.calls.length; // opening the topic scrolls as well
+    fireEvent.click(
+      within(first).getByRole("button", { name: /See .Which one when\?. for this domain/ }),
+    );
+    expect(scrollIntoView.mock.calls.length).toBe(callsBefore + 1);
+    expect(window.location.hash).toBe("#learn/1.1");
+  });
+
+  it("puts the current-state hint after the exam traps", () => {
+    const withCurrent = LEARN.D1.topics.find((topic) => topic.current)!;
+    openNotes();
+    const body = document.getElementById(`topic-${withCurrent.id}`)!;
+    const traps = body.querySelector(".topic-traps")!;
+    expect(traps.querySelector(".learn-current")).toHaveTextContent(withCurrent.current!);
+    expect(body.querySelector(".topic-points .learn-current")).not.toBeInTheDocument();
   });
 
   it("offers another question and keeps the first one answered until then", () => {

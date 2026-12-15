@@ -18,6 +18,7 @@ const SETTINGS: Settings = {
   fontSize: "normal",
   reduceMotion: "device",
   backupReminder: true,
+  notesDomain: null,
 };
 
 function initial(overrides: Partial<Parameters<typeof createInitialState>[0]> = {}): AppState {
