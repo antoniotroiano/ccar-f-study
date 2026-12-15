@@ -22,12 +22,12 @@ export function ExamDateField() {
 
   return (
     <>
-      <p className="hint">Planning an exam day? Set a date and the start page counts the days.</p>
       <div className="exam-date">
         <label className="exam-date-field">
           <span>Exam date</span>
           <input
             type="date"
+            lang="en"
             value={examDate ?? ""}
             min={today}
             onChange={(event) => changeExamDate(event.target.value)}
@@ -37,6 +37,7 @@ export function ExamDateField() {
           <button
             className="button ghost"
             type="button"
+            aria-label="Remove exam date"
             onClick={() => {
               setDateError(null);
               updateSettings({ examDate: null });
@@ -46,6 +47,7 @@ export function ExamDateField() {
           </button>
         ) : null}
       </div>
+      <p className="hint">Planning an exam day? Set a date and the start page counts the days.</p>
       {dateError ? (
         <p className="notice" role="status">
           {dateError}

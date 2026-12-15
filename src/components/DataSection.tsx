@@ -1,12 +1,12 @@
 /* Settings, "Your data": backup export and restore. Safe areas: the page sits inside the padded .screen. */
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent, type ReactNode } from "react";
 import { CONFIG } from "../config";
 import { useApp } from "../context";
-import { downloadText } from "../lib/download";
+import { useBackupExport } from "../hooks/use-backup-export";
 import {
+  BACKUP_RESTORED_MESSAGE,
   backupFileTooLarge,
   checkBackupText,
-  exportBackup,
   restoreBackup,
   unreadableFileReport,
   type ImportReport,
@@ -15,7 +15,6 @@ import { loadBackupInfo } from "../storage";
 import { ReportedQuestionsRow } from "./ReportedQuestionsRow";
 import { StorageOverview } from "./StorageOverview";
 import { SwitchRow } from "./parts";
-import { APP_VERSION } from "../version";
 
 function lastBackupText(): string {
   const { lastExportAt } = loadBackupInfo();
@@ -23,18 +22,17 @@ function lastBackupText(): string {
   return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "never";
 }
 
-export function DataSection({ onReport }: { onReport: (report: ImportReport | null) => void }) {
+type DataSectionProps = {
+  onReport: (report: ImportReport | null) => void;
+  onExported: () => void;
+  // The result of a restore stands right under the buttons that caused it
+  reportBox: ReactNode;
+};
+
+export function DataSection({ onReport, onExported, reportBox }: DataSectionProps) {
   const { state, dispatch, showToast, updateSettings, confirm } = useApp();
   const backupInput = useRef<HTMLInputElement>(null);
-  const [lastBackup, setLastBackup] = useState(lastBackupText);
-
-  function exportProgress() {
-    const { fileName, text } = exportBackup(Date.now(), APP_VERSION);
-    downloadText(fileName, text);
-    setLastBackup(lastBackupText());
-    onReport(null);
-    showToast("Backup file created.");
-  }
+  const exportProgress = useBackupExport(onExported);
 
   // Reads the chosen file; the same file can be chosen again afterwards
   async function readBackupFile(event: ChangeEvent<HTMLInputElement>) {
@@ -66,6 +64,7 @@ export function DataSection({ onReport }: { onReport: (report: ImportReport | nu
     const result = restoreBackup(check.backup, state.catalogs);
     dispatch({ type: "setCatalogs", catalogs: result.catalogs });
     onReport(result.report);
+    if (result.report.errors.length === 0) showToast(BACKUP_RESTORED_MESSAGE);
   }
 
   return (
@@ -75,8 +74,8 @@ export function DataSection({ onReport }: { onReport: (report: ImportReport | nu
         move it to another device, and restore it from the file there. Check that the file appears
         in your downloads, and keep it somewhere safe, for example in your cloud folder.
       </p>
-      <div className="button-row">
-        <button className="button secondary" type="button" onClick={exportProgress}>
+      <div className="button-row backup-buttons">
+        <button className="button" type="button" onClick={exportProgress}>
           Export progress
         </button>
         <button
@@ -87,7 +86,8 @@ export function DataSection({ onReport }: { onReport: (report: ImportReport | nu
           Restore from backup
         </button>
       </div>
-      <p className="hint">Last backup: {lastBackup}</p>
+      <p className="hint">Last backup: {lastBackupText()}</p>
+      {reportBox}
       <SwitchRow
         id="settings-backup-reminder-label"
         label="Remind me to back up"

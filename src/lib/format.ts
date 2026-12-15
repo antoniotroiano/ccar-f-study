@@ -98,3 +98,12 @@ export function describePausedRound(focus: string, mode: RoundMode, scenarioIds:
     return mode === "mistakes" ? `${modeLabel} in ${place}` : `${modeLabel} · ${place}`;
   return modeLabel || place;
 }
+
+const CHARACTERS_PER_KILOBYTE = 1024;
+
+// Storage sizes in the Settings overview. Below 1 KB "0.0 KB" would look broken, so say "Under 1 KB".
+export function formatStorageSize(characters: number): string {
+  if (characters <= 0) return "0 KB";
+  if (characters < CHARACTERS_PER_KILOBYTE) return "Under 1 KB";
+  return `${(characters / CHARACTERS_PER_KILOBYTE).toFixed(1)} KB`;
+}

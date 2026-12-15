@@ -127,6 +127,21 @@ export function resetQuestion(catalog: Pick<Catalog, "title">, hasBackup: boolea
   return `Reset all progress, statistics, exam results and paused work for "${catalog.title}"? This cannot be undone.${tip}`;
 }
 
+const RESET_LABEL_TITLE_LENGTH = 24;
+
+// The confirm button names the catalog, so the learner sees what is reset at the moment of the tap.
+// A long title is cut so the button stays one line on a phone.
+export function resetConfirmLabel(catalog: Pick<Catalog, "title">): string {
+  const title =
+    catalog.title.length > RESET_LABEL_TITLE_LENGTH
+      ? `${catalog.title.slice(0, RESET_LABEL_TITLE_LENGTH).trimEnd()}…`
+      : catalog.title;
+  return `Reset ${title}`;
+}
+
+// A browser, and an installed phone app above all, may block a download without telling the page
+export const DOWNLOAD_STARTED_MESSAGE = "Download started. Check your Files or Downloads.";
+export const BACKUP_RESTORED_MESSAGE = "Backup restored.";
 export const DELETE_ALL_QUESTION =
   "Delete all data of this app in this browser? This removes your progress, answer history, rounds, exams, imported catalogs, reports and settings. This cannot be undone.";
 export const DELETE_ALL_NO_BACKUP_QUESTION =

@@ -1,4 +1,5 @@
 /* What an import or restore tells the learner: a title, the problems (nothing was changed) and details */
+import { useEffect, useRef } from "react";
 import type { ImportReport } from "../more-flow";
 
 const MAX_ERRORS_SHOWN = 12;
@@ -17,8 +18,19 @@ function list(items: string[], limit: number) {
 
 export function ImportReportBox({ report }: { report: ImportReport }) {
   const hasErrors = report.errors.length > 0;
+  const box = useRef<HTMLDivElement>(null);
+  // The result must not hide below the fold on a phone: show it and move focus to it
+  useEffect(() => {
+    box.current?.scrollIntoView?.({ block: "center" });
+    box.current?.focus({ preventScroll: true });
+  }, [report]);
   return (
-    <div className={`import-report ${hasErrors ? "failed" : "done"}`} role="status">
+    <div
+      ref={box}
+      tabIndex={-1}
+      className={`import-report ${hasErrors ? "failed" : "done"}`}
+      role="status"
+    >
       <strong>{report.title}</strong>
       {hasErrors ? (
         <>

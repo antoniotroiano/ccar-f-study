@@ -1,9 +1,7 @@
-/* Settings, "Learning": defaults for rounds and exams. Each switch is the same stored field as the one in the
-   flow (catalog page, exam setup), so there is one value and no copy. */
-import { CONFIG, EXAM_MODES, NEW_QUESTION_SHARE_CHOICES, type NewQuestionShare } from "../config";
+/* Settings, "Rounds": defaults for a practice round. Each control is the same stored field as the one in the
+   flow (catalog page), so there is one value and no copy. */
+import { CONFIG, NEW_QUESTION_SHARE_CHOICES, type NewQuestionShare } from "../config";
 import { useApp } from "../context";
-import { ExamDateField } from "./ExamDateField";
-import { MODE_LABELS, MODE_TEXTS } from "./ExamSetup";
 import { Choice, SwitchRow } from "./parts";
 
 const SHARE_LABELS: Record<NewQuestionShare, string> = {
@@ -18,7 +16,7 @@ const SHARE_TEXTS: Record<NewQuestionShare, string> = {
   many: "About three quarters of a round is new questions. Good for covering a catalog the first time.",
 };
 
-export function LearningSection() {
+export function RoundsSection() {
   const { state, updateSettings } = useApp();
   const { settings } = state;
 
@@ -47,7 +45,7 @@ export function LearningSection() {
           />
         ))}
       </div>
-      <p className="hint">{SHARE_TEXTS[settings.newQuestionShare]}</p>
+      <p className="hint share-hint">{SHARE_TEXTS[settings.newQuestionShare]}</p>
 
       <SwitchRow
         id="settings-repeat-label"
@@ -55,8 +53,8 @@ export function LearningSection() {
         isOn={settings.repeatDefault}
         onToggle={() => updateSettings({ repeatDefault: !settings.repeatDefault })}
       >
-        A wrong question comes back at the end of the round, up to {CONFIG.MAX_REPEATS} times. This
-        is the default for catalogs. A catalog page can set its own choice, which wins.
+        A wrong question comes back at the end of the round, up to {CONFIG.MAX_REPEATS} times. A
+        catalog page can override this for that catalog.
       </SwitchRow>
       <SwitchRow
         id="settings-check-first-label"
@@ -64,24 +62,9 @@ export function LearningSection() {
         isOn={settings.checkFirst}
         onToggle={() => updateSettings({ checkFirst: !settings.checkFirst })}
       >
-        Tapping an answer only selects it. The answer counts when you press &quot;Check
-        answer&quot;. On a phone this is on until you switch it off.
+        Tapping an answer only selects it, and &quot;Check answer&quot; confirms it. Starts on for
+        touch screens.
       </SwitchRow>
-
-      <h3>Exam mode</h3>
-      <div className="choice-group" role="group" aria-label="Exam mode">
-        {EXAM_MODES.map((mode) => (
-          <Choice
-            key={mode}
-            label={MODE_LABELS[mode]}
-            isSelected={settings.examMode === mode}
-            onSelect={() => updateSettings({ examMode: mode })}
-          />
-        ))}
-      </div>
-      <p className="hint">{MODE_TEXTS[settings.examMode]}</p>
-
-      <ExamDateField />
     </>
   );
 }

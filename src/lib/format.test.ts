@@ -8,6 +8,7 @@ import {
   formatDuration,
   formatRate,
   formatShortDate,
+  formatStorageSize,
   formatTableRate,
   joinLetters,
   letterOf,
@@ -164,5 +165,21 @@ describe("formatShortDate", () => {
 
   it("returns nothing for an invalid time", () => {
     expect(formatShortDate(Number.NaN)).toBe("");
+  });
+});
+
+describe("formatStorageSize", () => {
+  it("shows nothing stored as 0 KB", () => {
+    expect(formatStorageSize(0)).toBe("0 KB");
+  });
+
+  it("says Under 1 KB instead of 0.0 KB for a small amount", () => {
+    expect(formatStorageSize(1)).toBe("Under 1 KB");
+    expect(formatStorageSize(1023)).toBe("Under 1 KB");
+  });
+
+  it("shows kilobytes with one decimal from 1 KB up", () => {
+    expect(formatStorageSize(1024)).toBe("1.0 KB");
+    expect(formatStorageSize(2560)).toBe("2.5 KB");
   });
 });

@@ -64,6 +64,14 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   about AI-written content is a closed "About these notes" line under the head.
 - Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
   About.
+- **Settings page reworked after a design review:** a strip of jump links under the title (Rounds, Exam, Appearance,
+  Data, Catalogs, Danger zone, About), "Study" and "Data and app" as two levels, and a text width that stays readable on
+  wide screens. The danger zone is now marked by a warning symbol, a thick border and space (never by red), and offers
+  "Export backup" so you can save a backup right before deleting. The result of a restore or an import stands directly
+  under the buttons and a toast confirms it. "Export progress" is the main button, the storage overview is folded, and
+  an export says to check Files or Downloads. Learning is split into Rounds and Exam, hints are shorter, the reset
+  dialog names the catalog on its button, and "Reduce motion" is called "Always reduce motion". A link to the Help page
+  sits at the top.
 - Questions before something is lost (leaving a round or exam, discarding, replacing, removing, resetting, deleting,
   restoring a backup, submitting an exam) now come as a dialog of the app instead of the browser's own pop-up. The safe
   answer is first and has the focus, Escape cancels, and the dialog respects the notch and the home indicator.

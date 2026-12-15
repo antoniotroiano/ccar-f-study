@@ -530,12 +530,12 @@ p {
 
 .exam-date-field input {
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 16px;
   font: inherit;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line-ui);
-  border-radius: var(--radius-small);
+  border-radius: 999px; /* the shape of the choice chips */
 }
 
 .notice {
@@ -3074,8 +3074,82 @@ html[data-font-size="large"] {
   padding: 0;
   list-style: none;
 }
+/* Settings: narrower column so hints stay readable, jump strip, two levels, heavier danger zone.
+   The danger zone gets weight from a symbol, a thick ink border and space, never from red (red means wrong). */
+.screen-settings {
+  max-width: 720px;
+  margin: 0 auto;
+}
+/* The top bar is fixed: a jump must not leave the heading underneath it */
+.screen-settings .group-title {
+  scroll-margin-top: 72px;
+}
+.screen-settings .hint {
+  max-width: 480px;
+}
+.settings-help {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.settings-help .link-button {
+  min-height: 44px;
+  font-size: inherit;
+}
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+.settings-tab {
+  flex: none;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .settings-tab:hover {
+    color: var(--ink);
+  }
+}
+.settings-level {
+  margin: 28px 0 10px;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.screen-settings .settings-tabs + .settings-level {
+  margin-top: 20px;
+}
+.panel.panel-quiet > h2:first-child {
+  font-size: 1.25rem;
+}
 .panel-danger {
-  border-color: var(--line-ui);
+  margin-top: 36px;
+  border: 2px solid var(--ink);
+}
+.danger-lead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.danger-all {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .settings-catalog .button {
   flex: none;
@@ -4680,4 +4754,25 @@ body {
   .fold-wide li {
     break-inside: avoid;
   }
+}
+
+/* Settings, "Your data": export is the one filled button, both buttons share a row on a phone */
+.backup-buttons .button {
+  flex: 1 1 140px;
+  padding: 0 12px;
+}
+.storage-details {
+  margin-top: 20px;
+}
+.storage-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Settings, "Rounds": the hint changes length with the choice, so reserve its space and the page below does not jump */
+.share-hint {
+  min-height: 3lh;
 }

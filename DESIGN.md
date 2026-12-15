@@ -350,8 +350,7 @@ Im Dark Mode nur über Helligkeitsstufen (Seite → Karte → erhöhte Fläche).
 **Shadow Vocabulary:** Es gibt genau einen Schatten. `0 8px 24px rgba(21, 23, 26, 0.12)` für schwebende Elemente
 (Toast, Modal, Sheet). Karten haben keinen Schatten.
 
-**The One Glow Rule.** Höchstens ein Farbschein pro Übersichtsseite, und zwar im Aurora-Header (Home) bzw. hinter dem
-wichtigsten Element (Ergebnis einer Runde). Stats nutzt den Aurora-Header wie Home, mit dem Rezept von Home, nur etwas höher
+**The One Glow Rule.** Höchstens ein Farbschein pro Übersichtsseite, und zwar im Aurora-Header (Home). Stats nutzt den Aurora-Header wie Home, mit dem Rezept von Home, nur etwas höher
 platziert, weil der Header kürzer ist und das Panel seinen unteren Rand verdeckt. Er besteht aus mindestens drei unscharfen radialen
 Verläufen in Domänenfarben (Weichzeichner ca. 40 px), im Header mit 85 %, sonst mit 30 bis 50 % Deckkraft, und wird
 von Nachbarn nicht abgeschnitten. Kein Glas und kein `backdrop-filter`.
@@ -468,9 +467,12 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
   einen Saum in Kartenfarbe, damit sie auch auf gefüllten Balken und im Dark Mode sichtbar bleiben.
 - **Karte eines Blocks (`.panel`):** weiß, Haarlinie, 12 px, Titel 1,5 rem. Sie fasst einen Block einer Seite
   zusammen (Rundeneinstellung, Prüfungsstart, Domänen, jede Gruppe der Einstellungen).
-- **Hauptkarte einer Seite:** Rand in den fünf Domänenfarben (`--rim-domains`, Plateau Rule) um eine weiße Innenkarte plus
-  ein Farbschein (`--glow-domains`). Auf Home übernimmt der Aurora-Header den Farbschein, die Hauptkarte hat dort nur
-  das Panel. Sie gilt für den Hauptkatalog auf Home und das Ergebnis einer Runde oder Prüfung. Stats hat keinen Verlaufsrand: dort trägt der Aurora-Header die Farbe. Die Notes-Seite hat keine Hauptkarte (siehe nächster Punkt).
+- **Ergebnis einer Runde oder Prüfung (15.12.2026):** kein Verlaufsrand, kein Farbschein, keine Karte. Der Kopf folgt dem
+  Notes-Kopf: Kopfzeile ("‹ Home", "Result"), große Zahl in Tinte (Ziffern 800, "%" dünn 200), rechts Satz und Kennzahl
+  mit grauem Nenner, 4-px-Balken (bei Prüfungen mit Marke bei 72 %), Eckdaten, ein Satz mit dem nächsten Schritt und
+  genau ein schwarzer Button. Darunter "By domain" und "Review" als weiße Listen mit Haarlinien wie die Task Statements.
+  Mockup `docs/0.5.0/mockups/end.html`. Der bunte Verlaufsrand ist für die ganze App verworfen (`--rim-domains` bleibt
+  nur, bis die letzten Stellen umgebaut sind).
 - **Der Stapel der Karteikarten** (zwei schräge Karten hinter der obersten) ist die einzige Stelle mit schrägen
   Elementen.
 - **Pillen** für Filter, Auswahl, Timer, Markieren und das Suchfeld. Buttons mit Fläche haben 12 px.

@@ -14,6 +14,7 @@ import {
   saveHistory,
   saveSettings,
 } from "../storage";
+import { BACKUP_RESTORED_MESSAGE, DOWNLOAD_STARTED_MESSAGE } from "../more-flow";
 import { makeHistory, wholeText } from "../test-helpers";
 import { APP_VERSION } from "../version";
 import {
@@ -61,16 +62,17 @@ describe("settings page", () => {
   it("opens from the Settings link in the top bar and leads back to the start page", () => {
     renderApp();
     clickLink("Settings");
-    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#settings");
     clickBackLink("Home");
     expect(screen.getByRole("heading", { level: 1, name: "CCAR-F Study" })).toBeInTheDocument();
   });
 
-  it("has the six sections and keeps the tab bar", () => {
+  it("has the seven sections and keeps the tab bar", () => {
     renderSettings();
     for (const name of [
-      "Learning",
+      "Rounds",
+      "Exam",
       "Appearance and input",
       "Your data",
       "Catalogs",
@@ -82,10 +84,27 @@ describe("settings page", () => {
     expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
   });
 
+  it("jumps to a section and focuses its heading from the strip under the title", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderSettings();
+    const strip = within(screen.getByRole("navigation", { name: "Settings sections" }));
+    expect(strip.getAllByRole("button")).toHaveLength(7);
+    fireEvent.click(strip.getByRole("button", { name: "Danger zone" }));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { level: 2, name: "Danger zone" })).toHaveFocus();
+  });
+
+  it("links to the Help page from the top of the page", () => {
+    renderSettings();
+    clickButton("Open Help");
+    expect(window.location.hash).toBe("#help");
+  });
+
   it("is reached from the start page link while no exam date is set", () => {
     renderApp();
     clickButton("Set exam date");
-    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
   });
 });
 
@@ -110,9 +129,9 @@ describe("exam date", () => {
   it("removes the date again", () => {
     renderSettings();
     fireEvent.change(examDateField(), { target: { value: dayFromNow(3) } });
-    clickButton("Remove");
+    clickButton("Remove exam date");
     expect(loadSettings().examDate).toBeNull();
-    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove exam date" })).not.toBeInTheDocument();
     clickBackLink("Home");
     expect(screen.queryByText(/to your exam/)).not.toBeInTheDocument();
   });
@@ -129,8 +148,8 @@ describe("backup", () => {
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(loadBackupInfo().lastExportAt).not.toBeNull();
     expect(screen.queryByText("Last backup: never")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Backup file created.").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getAllByText(DOWNLOAD_STARTED_MESSAGE).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
   });
 
   it("names a file that is not a backup and changes nothing", async () => {
@@ -154,6 +173,35 @@ describe("backup", () => {
     await screen.findByRole("alertdialog");
     await answerQuestion(true);
     expect(await screen.findByText("Backup restored")).toBeInTheDocument();
+    expect(screen.getAllByText(BACKUP_RESTORED_MESSAGE).length).toBeGreaterThan(0);
+  });
+
+  it("shows the restore result directly under the backup buttons, before the storage overview", async () => {
+    renderSettings();
+    chooseFile("Backup file", "ok.json", JSON.stringify(buildBackup(Date.now(), "0.3.0")));
+    await screen.findByRole("alertdialog");
+    await answerQuestion(true);
+    const result = await screen.findByText("Backup restored");
+    const buttons = screen.getByRole("button", { name: "Restore from backup" });
+    const storage = screen.getByText(/Storage used/);
+    expect(buttons.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(result.compareDocumentPosition(storage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("gives no success toast when the backup cannot be read", async () => {
+    renderSettings();
+    chooseFile("Backup file", "bad.json", "nope");
+    await screen.findByText('"bad.json" could not be restored');
+    expect(screen.queryByText(BACKUP_RESTORED_MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it("can export a backup from the danger zone and notes the time", () => {
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:test"), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    renderSettings();
+    clickButton("Export backup");
+    expect(loadBackupInfo().lastExportAt).not.toBeNull();
+    expect(screen.queryByText("Last backup: never")).not.toBeInTheDocument();
   });
 });
 
@@ -320,10 +368,10 @@ describe("appearance settings", () => {
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: "Large" }));
     expect(document.documentElement.dataset.fontSize).toBe("large");
-    fireEvent.click(screen.getByRole("switch", { name: /Reduce motion/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /Always reduce motion/ }));
     expect(document.documentElement.dataset.motion).toBe("reduce");
     expect(loadSettings()).toMatchObject({ fontSize: "large", reduceMotion: "on" });
-    fireEvent.click(screen.getByRole("switch", { name: /Reduce motion/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /Always reduce motion/ }));
     expect(document.documentElement.dataset.motion).toBe("device");
   });
 
@@ -342,14 +390,14 @@ describe("storage overview and reported questions", () => {
   it("lists the storage areas and how many answers are kept", () => {
     storeAnswers(3);
     renderSettings();
-    expect(screen.getByRole("heading", { name: "Storage used" })).toBeInTheDocument();
+    expect(screen.getByText(/Storage used: /)).toBeInTheDocument();
     expect(screen.getByText("Answer history")).toBeInTheDocument();
-    expect(screen.getByText(/Answers kept: 3 of 1000/)).toBeInTheDocument();
+    expect(screen.getByText(/Answers kept: 3\./)).toBeInTheDocument();
   });
 
-  it("says when there are no reported questions", () => {
+  it("shows no reported questions block when there are none", () => {
     renderSettings();
-    expect(screen.getByText(/None yet\./)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Reported questions" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Export reported questions" })).toBeNull();
   });
 
@@ -362,6 +410,7 @@ describe("storage overview and reported questions", () => {
     expect(screen.getByText(/1 reported question\./)).toBeInTheDocument();
     clickButton("Export reported questions");
     expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText(DOWNLOAD_STARTED_MESSAGE).length).toBeGreaterThan(0);
     clickButton("Review in Stats");
     expect(window.location.hash).toBe("#stats");
   });
@@ -374,7 +423,16 @@ describe("danger zone", () => {
     clickButton("Reset progress for Test catalog");
     await answerQuestion(true);
     expect(loadHistory()).toHaveLength(0);
-    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
+  });
+
+  it("names the catalog on the confirm button of the reset", async () => {
+    storeAnswers(3);
+    renderSettings();
+    clickButton("Reset progress for Test catalog");
+    expect(
+      await within(questionDialog()).findByRole("button", { name: "Reset Test catalog" }),
+    ).toBeInTheDocument();
   });
 
   it("keeps the progress when the learner declines the reset", async () => {
@@ -438,7 +496,7 @@ describe("backup reminder", () => {
     renderApp();
     expect(screen.getByText(/Last backup 40 days ago/)).toBeInTheDocument();
     clickButton("Back up now");
-    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
     clickButton("Export progress");
     clickBackLink("Home");
     expect(screen.queryByText(/Last backup \d+ days ago/)).not.toBeInTheDocument();

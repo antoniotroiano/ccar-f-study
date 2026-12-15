@@ -16,6 +16,7 @@ import {
   restoreBackup,
   backupReminderText,
   deleteAllData,
+  resetConfirmLabel,
   resetQuestion,
 } from "./more-flow";
 import {
@@ -299,5 +300,26 @@ describe("backupReminderText", () => {
 
   it("treats an invalid date like no backup", () => {
     expect(backupReminderText({ ...base, lastExportAt: "not a date" })).toBe("No backup yet");
+  });
+});
+
+describe("resetConfirmLabel", () => {
+  it("names the catalog on the button", () => {
+    expect(resetConfirmLabel({ title: "Core" })).toBe("Reset Core");
+  });
+
+  it("keeps a title of the limit length whole", () => {
+    const title = "a".repeat(24);
+    expect(resetConfirmLabel({ title })).toBe(`Reset ${title}`);
+  });
+
+  it("cuts a longer title and marks the cut", () => {
+    expect(resetConfirmLabel({ title: `${"a".repeat(24)} tail` })).toBe(`Reset ${"a".repeat(24)}…`);
+  });
+
+  it("does not leave a space before the cut mark", () => {
+    expect(resetConfirmLabel({ title: `${"a".repeat(23)} bbbbbb` })).toBe(
+      `Reset ${"a".repeat(23)}…`,
+    );
   });
 });

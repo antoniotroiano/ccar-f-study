@@ -48,14 +48,13 @@ export function AppearanceSection() {
 
       <SwitchRow
         id="settings-motion-label"
-        label="Reduce motion"
+        label="Always reduce motion"
         isOn={settings.reduceMotion === "on"}
         onToggle={() =>
           updateSettings({ reduceMotion: settings.reduceMotion === "on" ? "device" : "on" })
         }
       >
-        Turns off animations and transitions. When off, the app follows the motion setting of your
-        device.
+        Turns off animations and transitions. Off means the app follows your device setting.
       </SwitchRow>
       <SwitchRow
         id="settings-shortcuts-label"

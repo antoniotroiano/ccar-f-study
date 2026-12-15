@@ -1,6 +1,6 @@
 /* Actions on catalogs that the start page, the catalog page and Settings share */
 import { useApp } from "../context";
-import { removeImported, removeQuestion, resetQuestion } from "../more-flow";
+import { removeImported, removeQuestion, resetConfirmLabel, resetQuestion } from "../more-flow";
 import { loadBackupInfo, resetCatalogProgress } from "../storage";
 import type { Catalog } from "../types";
 
@@ -19,7 +19,11 @@ export function useCatalogActions() {
   // Asks first. Returns true when the progress of the catalog was reset.
   async function resetCatalog(catalog: Catalog): Promise<boolean> {
     const hasBackup = loadBackupInfo().lastExportAt !== null;
-    if (!(await confirm(resetQuestion(catalog, hasBackup), { confirmLabel: "Reset" })))
+    if (
+      !(await confirm(resetQuestion(catalog, hasBackup), {
+        confirmLabel: resetConfirmLabel(catalog),
+      }))
+    )
       return false;
     resetCatalogProgress(catalog, state.catalogs);
     return true;

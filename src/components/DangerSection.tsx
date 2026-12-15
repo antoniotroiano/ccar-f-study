@@ -1,6 +1,8 @@
 /* Settings, "Danger zone": reset the progress of one catalog, delete all data.
    Every action asks first and points to the backup. Safe areas: the page sits inside the padded .screen. */
 import { useApp } from "../context";
+import { Icon } from "./Icon";
+import { useBackupExport } from "../hooks/use-backup-export";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import {
   DELETE_ALL_FAILED_MESSAGE,
@@ -13,9 +15,10 @@ import type { Catalog } from "../types";
 
 const DELETE_OPTIONS = { confirmLabel: "Delete" };
 
-export function DangerSection() {
+export function DangerSection({ onExported }: { onExported: () => void }) {
   const { state, dispatch, navigate, showToast, confirm } = useApp();
   const { resetCatalog } = useCatalogActions();
+  const exportProgress = useBackupExport(onExported);
 
   async function reset(catalog: Catalog) {
     if (await resetCatalog(catalog)) showToast("Progress reset.");
@@ -43,9 +46,16 @@ export function DangerSection() {
 
   return (
     <>
-      <p className="hint">
-        These actions cannot be undone. Export a backup first if you might want your progress back.
+      <p className="danger-lead">
+        <Icon name="warning" />
+        <strong>This cannot be undone.</strong>
       </p>
+      <p className="hint">Export a backup first if you might want your progress back.</p>
+      <div className="button-row">
+        <button className="button secondary" type="button" onClick={exportProgress}>
+          Export backup
+        </button>
+      </div>
       <ul className="settings-catalogs">
         {state.catalogs
           .filter((catalog) => !catalog.progressId)
@@ -63,7 +73,7 @@ export function DangerSection() {
             </li>
           ))}
       </ul>
-      <div className="button-row">
+      <div className="button-row danger-all">
         <button className="button ghost danger" type="button" onClick={deleteEverything}>
           Delete all data
         </button>

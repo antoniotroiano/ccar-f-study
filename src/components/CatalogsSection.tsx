@@ -102,7 +102,7 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
               </span>
               {catalog.imported ? (
                 <button
-                  className="button ghost"
+                  className="link-button"
                   type="button"
                   aria-label={`Remove ${catalog.title}`}
                   onClick={() => remove(catalog)}
