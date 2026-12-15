@@ -8,7 +8,7 @@ import {
   isNewLearner,
   rateTrend,
   tallyCounts,
-  weakestGroup,
+  weakestStatement,
 } from "./stats";
 import type { StatementStats, StatsContext } from "./stats";
 import type { HistoryEntry } from "./types";
@@ -387,24 +387,36 @@ describe("groupStatementsByDomain", () => {
   });
 });
 
-describe("weakestGroup", () => {
-  const group = (domain: "D1" | "D2" | "D3", weakCount: number) => ({
-    domain,
-    statements: [],
-    weakCount,
+describe("weakestStatement", () => {
+  const statement = (id: string, exact: number | null, isWeak: boolean): StatementStats => ({
+    id,
+    title: `Task ${id}`,
+    questions: 3,
+    seen: 3,
+    safe: 0,
+    allTime: { correct: 0, total: 5, rate: exact === null ? null : Math.round(exact), exact },
+    hasData: true,
+    isWeak,
   });
 
-  it("returns the group with the most weak statements", () => {
-    expect(weakestGroup([group("D1", 1), group("D2", 3), group("D3", 2)])?.domain).toBe("D2");
+  it("returns the statement with the lowest rate among those below the threshold", () => {
+    const weakest = weakestStatement([
+      statement("1.1", 60, true),
+      statement("2.3", 20, true),
+      statement("3.1", 10, false),
+    ]);
+    expect(weakest?.id).toBe("2.3");
   });
 
-  it("takes the first group on a tie", () => {
-    expect(weakestGroup([group("D1", 2), group("D2", 2)])?.domain).toBe("D1");
+  it("takes the first statement on a tie", () => {
+    expect(weakestStatement([statement("1.1", 40, true), statement("1.2", 40, true)])?.id).toBe(
+      "1.1",
+    );
   });
 
-  it("returns null when no statement is weak", () => {
-    expect(weakestGroup([group("D1", 0), group("D2", 0)])).toBeNull();
-    expect(weakestGroup([])).toBeNull();
+  it("returns null when no statement is below the threshold", () => {
+    expect(weakestStatement([statement("1.1", 90, false)])).toBeNull();
+    expect(weakestStatement([])).toBeNull();
   });
 });
 

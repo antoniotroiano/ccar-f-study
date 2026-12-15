@@ -191,7 +191,8 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   result page no longer repeats where to start under its head and links to the Diagnostic page.
 - **One set of words across the app:**
   - "Weak area" now means the lowest domain under the target everywhere, as on Stats. The other domains under the
-    target say "Below target", so Practice shows one red label instead of five. Home says "2 domains below target",
+    target say "Below target", so Practice shows one red label instead of five. The task statements follow the same
+    rule: only the weakest one is "Weak area", its domain opens by itself, and a domain counts "2 below target". Home says "2 domains below target",
     and the focused round is called "Practice domains below target".
   - A domain percentage always names its unit: "68 % seen" on Home, "32 % correct" on Practice, "27 % of the exam" on
     Notes and Cards. The domain tabs of Notes and Cards no longer show the exam weight.

@@ -427,7 +427,30 @@ describe("task statement list", () => {
     clickButton("Practice");
     const group = screen.getByText("Agentic Architecture & Orchestration").closest("details");
     expect(group).toHaveAttribute("open");
-    expect(within(group as HTMLElement).getByText("1 weak · 2")).toBeInTheDocument();
+    expect(within(group as HTMLElement).getByText("1 below target · 2")).toBeInTheDocument();
+  });
+
+  it("calls only the weakest statement a weak area and the others below target", () => {
+    const catalog = taskedCatalog();
+    const entry = (right: number, wrong: number) => ({
+      box: 1,
+      right,
+      wrong,
+      last: 1,
+      byDevice: { legacy: { right, wrong } },
+    });
+    // 1.1 at 25 %, 1.2 at 0 %: both under the threshold, 1.2 is the weakest
+    saveProgress({
+      [`test::${catalog.questions[0]?.id}`]: entry(1, 3),
+      [`test::${catalog.questions[2]?.id}`]: entry(0, 4),
+    });
+    renderApp([catalog]);
+    clickButton("Practice");
+    const rowOf = (id: string) =>
+      screen.getByRole("button", { name: new RegExp(`^Practice task statement ${id}:`) });
+    expect(within(rowOf("1.2")).getByText("Weak area")).toBeInTheDocument();
+    expect(within(rowOf("1.1")).getByText("Below target")).toBeInTheDocument();
+    expect(within(rowOf("1.1")).queryByText("Weak area")).not.toBeInTheDocument();
   });
 
   it("offers the study note next to a statement that has one", () => {
@@ -507,7 +530,7 @@ describe("domain rates", () => {
 });
 
 describe("task statement groups", () => {
-  // Which group opens by itself is decided by weakestGroup (stats.test.ts)
+  // Which statement is the weakest is decided by weakestStatement (stats.test.ts)
   it("stay closed while no statement is weak", () => {
     const catalog = makeFullCatalog(4, { id: "test", title: "Test catalog" });
     catalog.questions = catalog.questions.map((question, index) => {

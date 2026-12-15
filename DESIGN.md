@@ -505,7 +505,7 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
   der Block dann die einzige Aktion des Katalogs.
 - **Domänenliste:** Eine Zeile pro Domäne (Home, Practice, Stats, Ergebnis, Diagnostic) beginnt mit dem Code in der
   Domänenfarbe als Text (800). Die umrandete Pille ist dem Domänen-Tag an einer Frage, Karte oder Review vorbehalten.
-- **Stats-Zeilen:** Rot gibt es auf Stats nur einmal, für die schwächste Domäne ("Weak area"). Das gilt auch für Practice. Weitere Domänen unter dem
+- **Stats-Zeilen:** Rot gibt es auf Stats nur einmal, für die schwächste Domäne ("Weak area"). Das gilt auch für Practice und für die Task Statements (nur das schwächste ist "Weak area"). Weitere Domänen unter dem
   Ziel heißen "Below target" in Tinte, mit ihrem Abstand in Worten. Jede Zeile unter dem Ziel hat die Aktion "Practice Dn".
   Verlaufsbalken (Runden, Prüfungen) sind neutral grau, damit sie nie lauter sind als die Domänenbalken. Zielmarken tragen
   einen Saum in Kartenfarbe, damit sie auch auf gefüllten Balken und im Dark Mode sichtbar bleiben.

@@ -228,11 +228,14 @@ export function groupStatementsByDomain(statements: StatementStats[]): Statement
   }).filter((group) => group.statements.length > 0);
 }
 
-// The group with the most weak task statements (the first one on a tie), or null when none is weak
-export function weakestGroup(groups: StatementGroup[]): StatementGroup | null {
-  let weakest: StatementGroup | null = null;
-  for (const group of groups) {
-    if (group.weakCount > (weakest?.weakCount ?? 0)) weakest = group;
+// The one task statement called "Weak area", as with the domains: the lowest rate among the statements below the
+// threshold (the first one on a tie), or null when none is below it. The others below it are "Below target".
+export function weakestStatement(statements: StatementStats[]): StatementStats | null {
+  let weakest: StatementStats | null = null;
+  for (const item of statements) {
+    if (!item.isWeak || item.allTime.exact === null) continue;
+    if (weakest === null || item.allTime.exact < (weakest.allTime.exact ?? Infinity))
+      weakest = item;
   }
   return weakest;
 }

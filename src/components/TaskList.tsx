@@ -1,10 +1,10 @@
 /* Practice: the task statements of the Exam Guide, grouped by domain. A row is one tap to practise that task
    statement; the study note is the second action. */
 import { CONFIG, DOMAIN_NAMES, TASK_MIN_ANSWERS } from "../config";
-import { groupStatementsByDomain, weakestGroup } from "../stats";
+import { groupStatementsByDomain, weakestStatement } from "../stats";
 import type { StatementStats } from "../stats";
 import { Icon } from "./Icon";
-import { Bar, WeakBadge } from "./parts";
+import { Bar, BelowTargetBadge, WeakBadge } from "./parts";
 
 interface TaskListProps {
   statements: StatementStats[];
@@ -22,10 +22,11 @@ function rateText(item: StatementStats): string {
 
 function TaskRow({
   item,
+  isWeakest,
   hasNote,
   onPractice,
   onNote,
-}: { item: StatementStats } & Omit<TaskListProps, "statements">) {
+}: { item: StatementStats; isWeakest: boolean } & Omit<TaskListProps, "statements">) {
   return (
     <li className="task-row">
       <button
@@ -37,7 +38,7 @@ function TaskRow({
         <span className="task-head">
           <span className="task-id">{item.id}</span>
           <span className="task-title">{item.title}</span>
-          {item.isWeak ? <WeakBadge /> : null}
+          {isWeakest ? <WeakBadge /> : item.isWeak ? <BelowTargetBadge /> : null}
         </span>
         {item.hasData && item.allTime.rate !== null ? (
           <Bar percent={item.allTime.rate} />
@@ -72,7 +73,7 @@ function TaskRow({
 export function TaskList({ statements, hasNote, onPractice, onNote }: TaskListProps) {
   const groups = groupStatementsByDomain(statements);
   if (groups.length === 0) return null;
-  const opensByItself = weakestGroup(groups)?.domain;
+  const weakest = weakestStatement(statements);
   return (
     <details className="task-details panel">
       <summary>By task statement ({statements.length})</summary>
@@ -81,15 +82,19 @@ export function TaskList({ statements, hasNote, onPractice, onNote }: TaskListPr
         and rated Sure about {CONFIG.SAFE_BOX - 1} times in a row since the last mistake.
       </p>
       {groups.map((group) => (
-        // The domain with the most weak task statements opens by itself, so it is not missed
-        <details className="task-group" key={group.domain} open={group.domain === opensByItself}>
+        // The domain of the weakest task statement opens by itself, so its one red label is not missed
+        <details
+          className="task-group"
+          key={group.domain}
+          open={group.statements.some((item) => item === weakest)}
+        >
           <summary>
             <span className="domain-name" data-domain={group.domain}>
               {group.domain}
             </span>
             <span className="task-group-name">{DOMAIN_NAMES[group.domain]}</span>
             <span className="task-group-count">
-              {group.weakCount > 0 ? `${group.weakCount} weak · ` : ""}
+              {group.weakCount > 0 ? `${group.weakCount} below target · ` : ""}
               {group.statements.length}
             </span>
           </summary>
@@ -98,6 +103,7 @@ export function TaskList({ statements, hasNote, onPractice, onNote }: TaskListPr
               <TaskRow
                 key={item.id}
                 item={item}
+                isWeakest={item === weakest}
                 hasNote={hasNote}
                 onPractice={onPractice}
                 onNote={onNote}
