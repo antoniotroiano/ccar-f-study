@@ -29,7 +29,9 @@ export function TopBar() {
     >
       <div className="site-bar-inner">
         <NavLink className="site-brand" route={HOME_ROUTE} isCurrent={currentNav === "home"}>
-          CCAR-F Study
+          <span>
+            CCAR-F <strong>Study</strong>
+          </span>
         </NavLink>
         <span className="site-actions">
           <nav className="site-nav" aria-label="Sections">

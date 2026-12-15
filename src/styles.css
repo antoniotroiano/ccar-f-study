@@ -2641,6 +2641,14 @@ p {
   align-items: center;
   white-space: nowrap; /* the title never wraps next to the links (640 to 700 px) */
 }
+/* The same two weights as the title on Home: light CCAR-F, heavy Study. 300 instead of 200, which is too thin at 1rem. */
+.site-brand {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.site-brand strong {
+  font-weight: 800;
+}
 @media (hover: hover) {
   .site-brand:hover {
     color: var(--primary);

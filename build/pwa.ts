@@ -33,7 +33,7 @@ export function pwaOptions(version: string): Partial<VitePWAOptions> {
     // "prompt": the new version waits until the learner presses Reload in the update bar
     registerType: "prompt",
     injectRegister: false,
-    includeAssets: ["icons/apple-touch-icon.png", "icons/icon.svg"],
+    includeAssets: ["icons/apple-touch-icon.png", "icons/icon-32.png", "favicon.ico"],
     manifest: {
       name: "CCAR-F Study",
       short_name: "CCAR-F",
@@ -52,7 +52,6 @@ export function pwaOptions(version: string): Partial<VitePWAOptions> {
           type: "image/png",
           purpose: "maskable",
         },
-        { src: "icons/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       ],
     },
     workbox: {

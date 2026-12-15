@@ -44,6 +44,8 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   state, not a possession: it can go away when the data changes (a reset, a new question in the catalog). There are
   no streaks and no counts of answers or days, and nothing is announced.
 - **Result pages (round, diagnostic, exam) use the width of a wide screen:** from 960 px the score sits left and the way on (next step and buttons) right, then the domains and notes left of the wrong answers, which get the larger column. Before, a 640 px column held two narrow columns. The "Home" back link is only shown below 640 px, where the top bar has no links and the tab bar is hidden on the result page; from 640 px the top bar leads home.
+- **New app icon:** the favicon, the home-screen icon of a phone and the icons of the installed app (PWA) show the new artwork. The old 1.1 KB vector icon is gone: the new artwork is a picture, and an SVG wrapped around it would be 2.6 MB, so the browser tab uses `favicon.ico` and a 32 px PNG instead. The maskable icon (Android) is the artwork at 80 % on a dark ground, so a round or rounded mask does not cut it.
+- **Top bar title:** "CCAR-F Study" in the bar now has the two weights of the title on Home (light CCAR-F, heavy Study).
 - **Browse page** (`#browse`, in the Practice overview and menu, plus a link on the Questions page):
   every question of the core catalog with the right answers marked and the explanation, grouped by domain and task
   statement. A search field and chips (All, Mistakes, Bookmarked, D1 to D5, each with its count) narrow the list.
