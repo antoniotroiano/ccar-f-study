@@ -48,7 +48,6 @@ export function TopicQuestion({ taskId, random = Math.random }: TopicQuestionPro
   if (!shown) {
     return (
       <>
-        <h3 className="learn-sub">Try a question</h3>
         <div className="button-row">
           <button className="button secondary" type="button" onClick={show}>
             Show a question
@@ -77,7 +76,6 @@ export function TopicQuestion({ taskId, random = Math.random }: TopicQuestionPro
 
   return (
     <>
-      <h3 className="learn-sub">Try a question</h3>
       <p className="hint">Nothing is recorded.</p>
       <p className="topic-question-text">{question.question}</p>
       <SelectHint required={required} selectedCount={answer ? null : pending.length} />

@@ -1,9 +1,9 @@
 /* Study notes: one domain at a time, with a note per task statement, "Which one when?" tables and a checklist
    of small exercises. The checklist is stored in the browser (ccarf.practice.v1). */
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { NotesHead } from "../components/NotesHead";
 import { TopicQuestion } from "../components/TopicQuestion";
-import { BackLink, Choice } from "../components/parts";
-import { DOMAINS, DOMAIN_NAMES, type Domain } from "../config";
+import { EXAM, type Domain } from "../config";
 import { useApp } from "../context";
 import { LEARN } from "../data/learn";
 import { extrasOf } from "../data/learn-extra";
@@ -11,12 +11,24 @@ import { TASK_PREFIX, catalogForTask } from "../focus";
 import { useStartRound } from "../hooks/use-start-round";
 import { neighboursOf } from "../learn-nav";
 import { formatCheckedDate } from "../lib/format";
+import { notesProgress, statusLabel, topicStatuses, type TopicStatus } from "../notes-status";
 import { noteDomainOf } from "../search";
+import { computeStats } from "../stats";
 import { loadPractice, setPracticeDone } from "../storage";
 import type { BuildIt, DeepDive, StudyTable, StudyTopic } from "../types";
 
 const DEFAULT_DOMAIN: Domain = "D1";
+const JUMPS = [
+  { id: "notes-topics", label: "Task statements" },
+  { id: "notes-guides", label: "Which one when?" },
+  { id: "notes-checklist", label: "Hands-on checklist" },
+];
 const STORAGE_FULL_MESSAGE = "Could not save. This browser has no storage space left.";
+
+// The address is a hash route, so a plain "#anchor" link would leave the page: scroll to the heading instead
+function jumpTo(id: string) {
+  document.getElementById(id)?.scrollIntoView();
+}
 
 function GuideTable({ guide }: { guide: StudyTable }) {
   return (
@@ -54,10 +66,32 @@ function GuideTable({ guide }: { guide: StudyTable }) {
   );
 }
 
+// A fold below the key points: a title, a short meta text and the content, closed at first
+function Fold({
+  title,
+  meta,
+  isWide = false,
+  children,
+}: {
+  title: string;
+  meta: string;
+  isWide?: boolean; // long text: runs in two columns on a wide screen
+  children: ReactNode;
+}) {
+  return (
+    <details className="fold">
+      <summary>
+        <span>{title}</span>
+        <small>{meta}</small>
+      </summary>
+      <div className={isWide ? "fold-body fold-wide" : "fold-body"}>{children}</div>
+    </details>
+  );
+}
+
 function DeepDiveBlock({ deepDive }: { deepDive: DeepDive }) {
   return (
-    <details className="learn-extra">
-      <summary>Deep dive</summary>
+    <Fold title="Deep dive" meta={`${deepDive.sections.length} sections`} isWide>
       {deepDive.sections.map((section) => (
         <div key={section.heading}>
           <h4 className="learn-extra-heading">{section.heading}</h4>
@@ -67,16 +101,15 @@ function DeepDiveBlock({ deepDive }: { deepDive: DeepDive }) {
         </div>
       ))}
       <p className="hint">Checked against the docs of {formatCheckedDate(deepDive.checked)}.</p>
-    </details>
+    </Fold>
   );
 }
 
 function BuildItBlock({ buildIt }: { buildIt: BuildIt }) {
   return (
-    <div className="learn-extra-build">
-      <h3 className="learn-sub">Build it</h3>
+    <Fold title="Build it" meta={`About ${buildIt.minutes} minutes`} isWide>
       <p>{buildIt.goal}</p>
-      <p className="hint">About {buildIt.minutes} minutes. After this you can:</p>
+      <p className="hint">After this you can:</p>
       <ul>
         {buildIt.outcomes.map((outcome) => (
           <li key={outcome}>{outcome}</li>
@@ -99,7 +132,7 @@ function BuildItBlock({ buildIt }: { buildIt: BuildIt }) {
           </li>
         ))}
       </ol>
-    </div>
+    </Fold>
   );
 }
 
@@ -107,82 +140,107 @@ interface TopicProps {
   topic: StudyTopic;
   isOpen: boolean;
   questionCount: number;
+  status: TopicStatus;
   onPractice: () => void;
   onOpenTopic: (id: string) => void;
 }
 
-function Topic({ topic, isOpen, questionCount, onPractice, onOpenTopic }: TopicProps) {
+function Topic({ topic, isOpen, questionCount, status, onPractice, onOpenTopic }: TopicProps) {
   const extras = extrasOf(topic.id);
   const { previous, next } = neighboursOf(topic.id, LEARN);
   return (
     <details className="learn-topic" id={`topic-${topic.id}`} open={isOpen || undefined}>
       <summary>
         <span className="topic-number">{topic.id}</span>
-        <span>{topic.title}</span>
+        <span className="topic-title">{topic.title}</span>
+        <span className="topic-state">
+          <span className="topic-bar" aria-hidden="true">
+            <i
+              style={{ width: `${status.questions ? (status.seen / status.questions) * 100 : 0}%` }}
+            />
+          </span>
+          <span className={status.seen > 0 ? "is-seen" : undefined}>{statusLabel(status)}</span>
+          {status.questions > 0 ? <span>· {status.questions} questions</span> : null}
+        </span>
       </summary>
-      <ul>
-        {topic.points.map((point) => (
-          <li key={point}>{point}</li>
-        ))}
-      </ul>
-      {topic.current ? (
-        <p className="notice learn-current">
-          <strong>Current state.</strong> {topic.current}
-        </p>
-      ) : null}
-      <h3 className="learn-sub">Exam traps</h3>
-      <p className="hint">Answers that sound right but are not:</p>
-      <ul className="trap-list">
-        {topic.traps.map((trap) => (
-          <li key={trap.wrong}>
-            <strong>{trap.wrong}</strong> {trap.why}
-          </li>
-        ))}
-      </ul>
-      {extras?.deepDive ? <DeepDiveBlock deepDive={extras.deepDive} /> : null}
-      {extras?.buildIt ? <BuildItBlock buildIt={extras.buildIt} /> : null}
-      {questionCount > 0 ? <TopicQuestion taskId={topic.id} /> : null}
-      {topic.docs.length > 0 ? (
-        <p className="hint">
-          Read more:{" "}
-          {topic.docs.map((doc, index) => (
-            <span key={doc.url}>
-              {index > 0 ? " · " : null}
-              <a
-                href={(doc.url ?? "").replace(/\.md$/, "")}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {doc.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <div className="button-row">
-        <button
-          className="button secondary"
-          type="button"
-          disabled={questionCount === 0}
-          onClick={onPractice}
-        >
-          Practice {topic.id}
-          {questionCount > 0 ? ` (${questionCount} questions)` : ""}
-        </button>
-      </div>
-      <div className="topic-nav">
-        {previous ? (
-          <button className="link-button" type="button" onClick={() => onOpenTopic(previous.id)}>
-            ← {previous.id} {previous.title}
-          </button>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <button className="link-button" type="button" onClick={() => onOpenTopic(next.id)}>
-            {next.id} {next.title} →
-          </button>
+      <div className="topic-body">
+        <div className="topic-points">
+          <h3 className="learn-sub">Key points</h3>
+          <ul>
+            {topic.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+          {topic.current ? (
+            <p className="notice learn-current">
+              <strong>Current state.</strong> {topic.current}
+            </p>
+          ) : null}
+        </div>
+        <div className="topic-traps">
+          <h3 className="learn-sub">Exam traps</h3>
+          <p className="hint">Answers that sound right but are not:</p>
+          <ul className="trap-list">
+            {topic.traps.map((trap) => (
+              <li key={trap.wrong}>
+                <span className="trap-tag">Trap</span>
+                <strong>{trap.wrong}</strong>
+                <span className="trap-why">{trap.why}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="topic-folds">
+          {extras?.deepDive ? <DeepDiveBlock deepDive={extras.deepDive} /> : null}
+          {extras?.buildIt ? <BuildItBlock buildIt={extras.buildIt} /> : null}
+          {questionCount > 0 ? (
+            <Fold title="Try a question" meta={`${questionCount} available`}>
+              <TopicQuestion taskId={topic.id} />
+            </Fold>
+          ) : null}
+        </div>
+        {topic.docs.length > 0 ? (
+          <p className="hint">
+            Read more:{" "}
+            {topic.docs.map((doc, index) => (
+              <span key={doc.url}>
+                {index > 0 ? " · " : null}
+                <a
+                  href={(doc.url ?? "").replace(/\.md$/, "")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {doc.label}
+                </a>
+              </span>
+            ))}
+          </p>
         ) : null}
+        <div className="button-row">
+          <button
+            className="button secondary"
+            type="button"
+            disabled={questionCount === 0}
+            onClick={onPractice}
+          >
+            Practice {topic.id}
+            {questionCount > 0 ? ` (${questionCount} questions)` : ""}
+          </button>
+        </div>
+        <div className="topic-nav">
+          {previous ? (
+            <button className="link-button" type="button" onClick={() => onOpenTopic(previous.id)}>
+              ← {previous.id} {previous.title}
+            </button>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <button className="link-button" type="button" onClick={() => onOpenTopic(next.id)}>
+              {next.id} {next.title} →
+            </button>
+          ) : null}
+        </div>
       </div>
     </details>
   );
@@ -195,6 +253,7 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
     () => (taskId ? noteDomainOf(taskId, LEARN) : null) ?? DEFAULT_DOMAIN,
   );
   const [practice, setPractice] = useState(loadPractice);
+  const [saveFailed, setSaveFailed] = useState(false);
   const notes = LEARN[domain];
 
   const counts = useMemo(() => {
@@ -206,6 +265,21 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
     return result;
   }, [notes, state.catalogs, taskStatements]);
 
+  // The questions of the notes live in one catalog (the core one): its progress gives the state of each topic
+  const { progress, statuses } = useMemo(() => {
+    const topicIds = notes.topics.map((topic) => topic.id);
+    const source = topicIds
+      .map((id) => catalogForTask(id, state.catalogs, taskStatements))
+      .find((found) => found !== null);
+    const statements = source
+      ? computeStats(source.catalog, { allCatalogs: state.catalogs, taskStatements }).statements
+      : [];
+    return {
+      progress: notesProgress(topicIds, statements),
+      statuses: topicStatuses(topicIds, statements),
+    };
+  }, [notes, state.catalogs, taskStatements]);
+
   function practiceTopic(id: string) {
     const found = catalogForTask(id, state.catalogs, taskStatements);
     if (found) startRound(found.catalog, TASK_PREFIX + id, state.settings.length, "mixed");
@@ -214,39 +288,37 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
   // The page is not drawn from storage again: a failed save leaves the box as it was
   function togglePractice(id: string, isDone: boolean) {
     if (!setPracticeDone(id, isDone)) {
-      window.alert(STORAGE_FULL_MESSAGE);
+      setSaveFailed(true);
       return;
     }
+    setSaveFailed(false);
     setPractice(loadPractice());
   }
 
   const doneCount = notes.practice.filter((item) => practice[item.id] !== undefined).length;
 
   return (
-    <section className="screen">
-      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-      <h1 className="page-title">Notes</h1>
-      <div className="choice-group" role="group" aria-label="Domain">
-        {DOMAINS.map((item) => (
-          <Choice
-            key={item}
-            label={item}
-            isSelected={item === domain}
-            onSelect={() => setDomain(item)}
-          />
+    <section className="screen notes-page" data-domain={domain}>
+      <NotesHead
+        domain={domain}
+        progress={progress}
+        weight={EXAM.DOMAIN_WEIGHTS[domain]}
+        onSelectDomain={setDomain}
+        onBack={() => navigate({ name: "home" })}
+      />
+      <p className="notes-foot">
+        Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)}, with
+        a link for every topic. They are not independently reviewed and they do not replace the Exam
+        Guide or the docs. Check anything you doubt at the source.
+      </p>
+      <nav className="notes-jump" aria-label="On this page">
+        {JUMPS.map((jump) => (
+          <button key={jump.id} type="button" onClick={() => jumpTo(jump.id)}>
+            {jump.label}
+          </button>
         ))}
-      </div>
-      <div className="domain-card" data-domain={domain}>
-        <h2 className="domain-card-title">
-          {domain} · {DOMAIN_NAMES[domain]}
-        </h2>
-        <p className="hint domain-card-body">
-          Short notes written by AI from the official docs of {formatCheckedDate(notes.checked)},
-          with a link for every topic. They are not independently reviewed and they do not replace
-          the Exam Guide or the docs. Check anything you doubt at the source.
-        </p>
-      </div>
-      <h2>Task statements</h2>
+      </nav>
+      <h2 id="notes-topics">Task statements</h2>
       <div className="topic-list">
         {notes.topics.map((topic) => (
           <Topic
@@ -254,24 +326,33 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
             topic={topic}
             isOpen={topic.id === taskId}
             questionCount={counts[topic.id] ?? 0}
+            status={statuses[topic.id] as TopicStatus}
             onPractice={() => practiceTopic(topic.id)}
             onOpenTopic={(id) => navigate({ name: "learn", taskId: id })}
           />
         ))}
       </div>
-      <h2>Which one when?</h2>
+      <h2 id="notes-guides">Which one when?</h2>
       {notes.guides.map((guide) => (
         <GuideTable guide={guide} key={guide.title} />
       ))}
-      <h2>Build it once</h2>
+      <h2 id="notes-checklist">Hands-on checklist</h2>
       <p className="hint">
         The exam asks for decisions in a practical setting. Doing each of these once makes the
-        questions easier.{" "}
-        <strong id="practice-count">
-          {doneCount} of {notes.practice.length} done
-        </strong>
-        .
+        questions easier.
       </p>
+      <p className="check-count">
+        <strong id="practice-count">
+          {doneCount} / {notes.practice.length} done
+        </strong>
+      </p>
+      <div className="check-bar" aria-hidden="true">
+        <i
+          style={{
+            width: `${notes.practice.length ? (doneCount / notes.practice.length) * 100 : 0}%`,
+          }}
+        />
+      </div>
       <ul className="practice-list">
         {notes.practice.map((item) => (
           <li key={item.id}>
@@ -286,6 +367,11 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
           </li>
         ))}
       </ul>
+      {saveFailed ? (
+        <p className="practice-error" role="alert">
+          {STORAGE_FULL_MESSAGE}
+        </p>
+      ) : null}
     </section>
   );
 }

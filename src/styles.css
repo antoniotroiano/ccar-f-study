@@ -26,24 +26,24 @@
   --wrong-bg: #fcebe9;
   --wrong-line: #d2473d;
   /* One colour per exam domain: only ever means "belongs to this domain", never good or bad */
-  --d1: #2f5bd3;
-  --d2: #7a4bd6;
-  --d3: #b8890b;
-  --d3-text: #8a6508; /* mustard as text on white is only 3.2:1 */
-  --d4: #b83a9e;
-  --d5: #16789a;
+  --d1: #1853c6; /* sapphire */
+  --d2: #7233bb; /* amethyst */
+  --d3: #b51c79; /* magenta */
+  --d4: #007896; /* ocean */
+  --d5: #3334a0; /* indigo */
   /* The two gradients of the main card of a page (DESIGN.md, Plateau Rule): a rim of the five domain colours at full
-     strength, held as plateaus with short blends in oklab (a long blend fuchsia to mustard would pass orange and red),
-     and one glow of soft blobs. The dark theme reuses this: its --d1..--d5 are already the light dark-mode tones. */
+     strength, held as plateaus with short blends in oklab. The stops run by hue (ocean, sapphire, indigo, amethyst,
+     magenta), so no blend passes a grey middle tone, orange or red. The dark theme reuses this: its --d1..--d5 are
+     already the light dark-mode tones. */
   --rim-width: 7px;
   --rim-radius: calc(var(--radius) + var(--rim-width));
   --rim-domains: linear-gradient(
     in oklab 135deg,
-    var(--d1) 0 14%,
-    var(--d2) 26% 38%,
-    var(--d4) 50% 60%,
-    var(--d3) 72% 82%,
-    var(--d5) 94%
+    var(--d4) 0 14%,
+    var(--d1) 26% 38%,
+    var(--d5) 50% 60%,
+    var(--d2) 72% 82%,
+    var(--d3) 94%
   );
   --glow-strength: 42%;
   --glow-domains:
@@ -54,7 +54,7 @@
     ),
     radial-gradient(
       45% 55% at 86% 25%,
-      color-mix(in srgb, var(--d4) var(--glow-strength), transparent),
+      color-mix(in srgb, var(--d3) var(--glow-strength), transparent),
       transparent 70%
     ),
     radial-gradient(
@@ -64,7 +64,7 @@
     ),
     radial-gradient(
       32% 42% at 96% 88%,
-      color-mix(in srgb, var(--d5) var(--glow-strength), transparent),
+      color-mix(in srgb, var(--d4) var(--glow-strength), transparent),
       transparent 70%
     );
   --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -99,12 +99,11 @@
   --wrong: #f2776b;
   --wrong-bg: #331e1c;
   --wrong-line: #b5544c;
-  --d1: #7c9bf0;
-  --d2: #b193f0;
-  --d3: #e0b84a;
-  --d3-text: #e0b84a;
-  --d4: #e583cf;
-  --d5: #5bc0e0;
+  --d1: #7db5ff;
+  --d2: #c99bff;
+  --d3: #ff85c7;
+  --d4: #62c7e3;
+  --d5: #9dafff;
   --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
   --glow-strength: 34%;
 }
@@ -249,11 +248,11 @@ p {
   inset: -30% -20%;
   z-index: -1;
   background:
-    radial-gradient(34% 42% at 12% 80%, #2f5bd3, transparent 70%),
-    radial-gradient(32% 45% at 42% 100%, #7a4bd6, transparent 70%),
-    radial-gradient(30% 40% at 72% 85%, #b83a9e, transparent 70%),
-    radial-gradient(28% 40% at 98% 60%, #16789a, transparent 70%),
-    radial-gradient(18% 25% at 60% 100%, #b8890b, transparent 70%);
+    radial-gradient(34% 42% at 12% 80%, #1853c6, transparent 70%),
+    radial-gradient(32% 45% at 42% 100%, #7233bb, transparent 70%),
+    radial-gradient(30% 40% at 72% 85%, #b51c79, transparent 70%),
+    radial-gradient(28% 40% at 98% 60%, #007896, transparent 70%),
+    radial-gradient(18% 25% at 60% 100%, #3334a0, transparent 70%);
   filter: blur(40px);
   opacity: 0.85;
   pointer-events: none;
@@ -470,9 +469,6 @@ p {
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--domain);
-}
-.home-domain-d3 .home-domain-code {
-  color: var(--d3-text); /* mustard as text on white is only 3.2:1 */
 }
 .home-domain-name {
   font-size: 0.875rem;
@@ -696,7 +692,7 @@ p {
 }
 [data-domain="D3"] {
   --domain-color: var(--d3);
-  --domain-text: var(--d3-text);
+  --domain-text: var(--d3);
 }
 [data-domain="D4"] {
   --domain-color: var(--d4);
@@ -3257,28 +3253,141 @@ code {
 }
 
 /* Study notes */
-/* The domain card: the domain colour as a rim around a white inner card (DESIGN.md, signature card) */
-.domain-card {
-  margin: 20px 0 8px;
-  padding: 0 4px 4px;
-  border-radius: var(--radius);
-  background: linear-gradient(
-    120deg,
-    color-mix(in srgb, var(--domain-color) 42%, var(--surface)),
-    color-mix(in srgb, var(--domain-color) 16%, var(--surface))
-  );
+/* Head of the Notes page: a bar, a tab line, then the domain numeral. No card, no rim, no glow; the domain colour
+   only marks the selected tab, the numeral and the thin bar, and the text says the same. */
+.notes-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
 }
-.domain-card-title {
-  padding: 14px 12px 12px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.3;
+.notes-bar h1 {
+  font-size: 1.0625rem;
+  font-weight: 700;
 }
-.domain-card-body {
+.notes-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.notes-tab {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.notes-tab[aria-pressed="true"] {
+  color: var(--ink);
+}
+.notes-tab[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--domain-color);
+}
+@media (hover: hover) {
+  .notes-tab:hover:not([aria-pressed="true"]) {
+    color: var(--ink);
+  }
+}
+.notes-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 18px;
+  align-items: end;
+}
+.notes-numeral {
+  grid-row: 1 / 3;
+  color: var(--domain-text);
+  font-size: clamp(4.5rem, 22vw, 7rem);
+  font-weight: 200;
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+}
+.notes-numeral b {
+  font-weight: 800;
+}
+.notes-name {
+  align-self: end;
   margin: 0;
-  padding: 14px 12px;
-  border-radius: var(--radius-small);
-  background: var(--surface);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.notes-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+}
+.notes-count {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.notes-of,
+.notes-seen {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+.notes-bar-fill {
+  grid-column: 1 / 3;
+  height: 4px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.notes-bar-fill i {
+  display: block;
+  height: 100%;
+  background: var(--domain-color);
+}
+.notes-meta {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.notes-meta b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.notes-foot {
+  max-width: 68ch;
+  margin: 16px 0 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+@media (min-width: 960px) {
+  .notes-hero {
+    grid-template-columns: auto 1fr;
+    column-gap: 36px;
+  }
+  .notes-numeral {
+    font-size: 9rem;
+  }
+  .notes-name {
+    font-size: 2rem;
+  }
 }
 
 /* Task statements: one grouped list with hairlines, the number small and grey in front of the title */
@@ -3298,17 +3407,21 @@ code {
 .learn-topic:last-child {
   border-bottom: 0;
 }
-.learn-topic summary {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  min-height: 52px;
+.learn-topic > summary {
+  display: grid;
+  grid-template-columns: 2.25em 1fr 12px;
+  gap: 2px 12px;
+  align-items: center;
+  min-height: 64px;
   padding: 12px 0;
+  list-style: none;
   cursor: pointer;
-  font-weight: 600;
 }
-/* summary is a flex box, which hides the browser's disclosure triangle: draw one chevron for every fold-out */
-.learn-topic summary::after,
+.learn-topic > summary::-webkit-details-marker {
+  display: none;
+}
+/* one chevron for every fold-out of the list and the review items */
+.learn-topic > summary::after,
 .review-item summary::after {
   content: "";
   flex: none;
@@ -3320,15 +3433,53 @@ code {
   border-bottom: 2px solid var(--ink-soft);
   transform: rotate(45deg);
 }
-.learn-topic details[open] > summary::after,
+.learn-topic > summary::after {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  margin: 0 0 3px;
+}
 .learn-topic[open] > summary::after,
 .review-item[open] > summary::after {
   margin-bottom: -3px;
   transform: rotate(-135deg);
 }
-
-.topic-number {
+.learn-topic[open] > summary::after {
+  margin-bottom: -3px;
+}
+.topic-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.topic-state {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.topic-state .is-seen {
+  color: var(--ink);
+  font-weight: 600;
+}
+.topic-bar {
   flex: none;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.topic-bar i {
+  display: block;
+  height: 100%;
+  background: var(--domain-color);
+}
+.topic-number {
+  grid-row: 1 / 3;
+  align-self: start;
+  padding-top: 2px;
   min-width: 2.25em;
   color: var(--ink-soft);
   font-size: 0.875rem;
@@ -3345,12 +3496,22 @@ code {
 .learn-topic .hint {
   margin: 0 0 12px;
 }
+/* "Which one when?": a question and its table form one block; a line and a wide gap above each block
+   separate it from the one before, the question is the strongest text of the block */
 .guide-block {
-  margin: 16px 0;
+  margin: 0;
+  padding: 28px 0 8px;
+  border-top: 1px solid var(--line-ui);
+}
+#notes-guides + .guide-block {
+  padding-top: 8px;
+  border-top: 0;
 }
 .guide-block h3 {
-  margin: 0 0 6px;
-  font-size: 1rem;
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 .table-wrap {
   overflow-x: auto;
@@ -3367,6 +3528,9 @@ code {
   padding: 10px 12px 10px 0;
   text-align: left;
   vertical-align: top;
+}
+.guide-table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 .guide-table thead th {
   color: var(--ink-soft);
@@ -3406,31 +3570,146 @@ code {
 .learn-current {
   margin: 10px 0;
 }
-.trap-list {
-  margin: 4px 0 10px;
+/* The open topic: key points left, exam traps right on a wide screen, then the folds */
+.topic-body {
+  display: grid;
+  gap: 20px;
+  padding: 4px 0 20px;
+}
+.topic-body .learn-sub {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.topic-body .hint {
+  margin: 0 0 8px;
+}
+.topic-points ul {
+  margin: 0;
   padding-left: 20px;
 }
-.trap-list li {
-  margin: 6px 0;
+.topic-body .button-row {
+  margin-top: 0;
+}
+.learn-topic .trap-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.learn-topic .trap-list li {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.trap-tag {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius-full);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.trap-list strong {
+  font-weight: 700;
+}
+.trap-why {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.topic-folds {
+  border-top: 1px solid var(--line);
+}
+.topic-folds:empty {
+  display: none;
+}
+.fold {
+  border-bottom: 1px solid var(--line);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  list-style: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary small {
+  margin: 0 auto 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.fold > summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.fold[open] > summary::after {
+  content: "–";
+}
+.fold-body {
+  padding-bottom: 14px;
+}
+.fold-body p {
+  margin: 0 0 10px;
+}
+.fold-body .learn-extra-heading {
+  margin: 20px 0 6px;
+}
+.notes-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 4px 0 0;
+}
+.notes-jump button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+#notes-topics,
+#notes-guides,
+#notes-checklist {
+  scroll-margin-top: 64px;
+}
+@media (min-width: 960px) {
+  .topic-body {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 48px;
+  }
+  .topic-traps {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .topic-folds,
+  .topic-body > .hint,
+  .topic-body > .button-row,
+  .topic-body > .topic-nav {
+    grid-column: 1 / 3;
+  }
 }
 
 /* Study notes: deep dive, build it, practice question. Text stays at a readable line width. */
-.learn-extra {
-  margin: 12px 0;
-  max-width: 68ch;
-}
-.learn-extra summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-weight: 600;
-}
 .learn-extra-heading {
   margin: 14px 0 4px;
   font-size: 1rem;
 }
-.learn-extra-build,
 .learn-topic .options {
   max-width: 68ch;
 }
@@ -3598,10 +3877,8 @@ code {
 }
 
 /* Study notes: reading width like the other text pages; the topic card itself stays wide */
-.learn-topic > ul,
-.learn-topic > p,
-.learn-topic .learn-extra > *,
-.learn-topic .learn-extra-build > * {
+.topic-body > .hint,
+.fold-body > * {
   max-width: 72ch;
 }
 
@@ -3700,4 +3977,62 @@ code {
 }
 body {
   overflow-x: clip; /* the edge-to-edge header is 100vw wide, which counts a classic scrollbar */
+}
+
+/* Notes page: its own heading scale (not a global h2 change), quiet checklist count and message */
+.notes-page > h2 {
+  margin: 48px 0 12px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.check-count {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.check-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.check-bar i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.practice-error {
+  margin: 12px 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+.topic-docs a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.topic-body li,
+.topic-body p,
+.fold-body li,
+.fold-body p {
+  text-wrap: pretty;
+}
+.guide-table tbody th {
+  font-weight: 700;
+}
+
+/* Long text in a fold (Deep dive, Build it) uses the width of the box: two columns on a wide screen */
+@media (min-width: 960px) {
+  .fold-wide {
+    column-count: 2;
+    column-gap: 48px;
+  }
+  .fold-wide > * {
+    max-width: none;
+  }
+  .fold-wide > *:not(ol),
+  .fold-wide li {
+    break-inside: avoid;
+  }
 }

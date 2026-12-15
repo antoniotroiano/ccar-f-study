@@ -45,6 +45,7 @@ export interface StatementStats {
   id: string;
   title: string | undefined;
   questions: number;
+  seen: number; // questions answered at least once (a guessed answer counts, it was stored as wrong)
   safe: number; // questions in SAFE_BOX or higher
   allTime: Tally;
   hasData: boolean;
@@ -93,6 +94,11 @@ function tallyQuestions(questions: Question[], progress: ProgressMap, catalogId:
   return tallyCounts(correct, total);
 }
 
+function wasAnswered(progress: ProgressMap, catalogId: string, questionId: string): boolean {
+  const entry = progressEntry(progress, catalogId, questionId);
+  return entry.right + entry.wrong > 0;
+}
+
 function lastAnswers(entries: HistoryEntry[]): HistoryEntry[] {
   return entries.slice(-CONFIG.LAST_ANSWERS_WINDOW);
 }
@@ -123,10 +129,9 @@ function computeDomains(
   ).map((domain) => {
     const recent = tally(lastAnswers(history.filter((entry) => entry.domain === domain)));
     const questions = catalog.questions.filter((question) => question.domain === domain);
-    const seen = questions.filter((question) => {
-      const entry = progressEntry(progress, catalogKey, question.id);
-      return entry.right + entry.wrong > 0;
-    }).length;
+    const seen = questions.filter((question) =>
+      wasAnswered(progress, catalogKey, question.id),
+    ).length;
     return {
       domain,
       coverage: { seen, total: questions.length, percent: percent(seen, questions.length) },
@@ -166,6 +171,7 @@ function computeStatements(
         id,
         title: taskStatements[id],
         questions: questions.length,
+        seen: questions.filter((question) => wasAnswered(progress, catalogKey, question.id)).length,
         safe: questions.filter(
           (question) => progressEntry(progress, catalogKey, question.id).box >= CONFIG.SAFE_BOX,
         ).length,
@@ -216,10 +222,9 @@ export function computeStats(catalog: Catalog, context: StatsContext): CatalogSt
   const domains = computeDomains(catalog, history, progress);
   const statements = computeStatements(catalog, progress, context.taskStatements);
 
-  const seen = catalog.questions.filter((question) => {
-    const entry = progressEntry(progress, catalogKey, question.id);
-    return entry.right + entry.wrong > 0;
-  }).length;
+  const seen = catalog.questions.filter((question) =>
+    wasAnswered(progress, catalogKey, question.id),
+  ).length;
   const coveragePercent = percent(seen, catalog.questions.length);
 
   // rounds of a catalog made from this one (for example one domain) belong here too

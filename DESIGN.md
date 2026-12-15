@@ -14,12 +14,11 @@ colors:
   right-tint: "#E8F4EC"
   wrong: "#B42318"
   wrong-tint: "#FCEBE9"
-  domain-d1-cobalt: "#2F5BD3"
-  domain-d2-violet: "#7A4BD6"
-  domain-d3-mustard: "#B8890B"
-  domain-d3-mustard-text: "#8A6508"
-  domain-d4-fuchsia: "#B83A9E"
-  domain-d5-cyan: "#16789A"
+  domain-d1-sapphire: "#1853C6"
+  domain-d2-amethyst: "#7233BB"
+  domain-d3-magenta: "#B51C79"
+  domain-d4-ocean: "#007896"
+  domain-d5-indigo: "#3334A0"
   dark-page: "#121417"
   dark-surface: "#1B1E23"
   dark-raised: "#24282E"
@@ -28,11 +27,11 @@ colors:
   dark-control-line: "#6E7680"
   dark-right: "#5CC98A"
   dark-wrong: "#F2776B"
-  dark-domain-d1-cobalt: "#7C9BF0"
-  dark-domain-d2-violet: "#B193F0"
-  dark-domain-d3-mustard: "#E0B84A"
-  dark-domain-d4-fuchsia: "#E583CF"
-  dark-domain-d5-cyan: "#5BC0E0"
+  dark-domain-d1-sapphire: "#7DB5FF"
+  dark-domain-d2-amethyst: "#C99BFF"
+  dark-domain-d3-magenta: "#FF85C7"
+  dark-domain-d4-ocean: "#62C7E3"
+  dark-domain-d5-indigo: "#9DAFFF"
 typography:
   display:
     fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
@@ -185,7 +184,7 @@ components:
     textColor: "{colors.on-accent}"
     rounded: "{rounded.full}"
   tag-domain:
-    textColor: "{colors.domain-d1-cobalt}"
+    textColor: "{colors.domain-d1-sapphire}"
     typography: "{typography.label}"
     rounded: "{rounded.full}"
     padding: "2px 10px"
@@ -267,16 +266,18 @@ Neutral und kühl als Grund, Farbe ausschließlich als Bedeutungsträger.
 
 ### Domänenfarben (die Reiter)
 
-| Domäne                                    | Farbe      | Hell                             | Dunkel  |
-| ----------------------------------------- | ---------- | -------------------------------- | ------- |
-| D1 Agentic Architecture & Orchestration   | Kobaltblau | #2F5BD3                          | #7C9BF0 |
-| D2 Tool Design & MCP Integration          | Violett    | #7A4BD6                          | #B193F0 |
-| D3 Claude Code Configuration & Workflows  | Senfgelb   | #B8890B (Fläche), #8A6508 (Text) | #E0B84A |
-| D4 Prompt Engineering & Structured Output | Fuchsia    | #B83A9E                          | #E583CF |
-| D5 Context Management & Reliability       | Cyan       | #16789A                          | #5BC0E0 |
+| Domäne                                    | Farbe    | Hell    | Dunkel  |
+| ----------------------------------------- | -------- | ------- | ------- |
+| D1 Agentic Architecture & Orchestration   | Saphir   | #1853C6 | #7DB5FF |
+| D2 Tool Design & MCP Integration          | Amethyst | #7233BB | #C99BFF |
+| D3 Claude Code Configuration & Workflows  | Magenta  | #B51C79 | #FF85C7 |
+| D4 Prompt Engineering & Structured Output | Ozean    | #007896 | #62C7E3 |
+| D5 Context Management & Reliability       | Indigo   | #3334A0 | #9DAFFF |
 
-Alle Textfarben erreichen mindestens 4,5:1 auf Weiß bzw. auf der dunklen Karte. D3 braucht als Text den dunkleren Ton,
-weil Senf als Text auf Weiß nur 3,2:1 hat.
+Alle fünf Farben erreichen auf Weiß mindestens 5,1:1 (Text und weiße Schrift auf der Fläche), die Dunkel-Töne auf der
+dunklen Karte mindestens 7,5:1. Es gibt keinen Sonderton für Text. Gewählt am 15.12.2026 (Palette "Juwel satt", gleiche
+Helligkeit, keine Erdtöne). Magenta liegt im Farbton nah an "Falsch": Deshalb steht jede Domäne immer auch als Text
+("D3") da, und Magenta erscheint nie neben einem Falsch-Zustand als einziges Unterscheidungsmerkmal.
 
 ### Named Rules
 
@@ -287,8 +288,8 @@ am Rand.
 
 **The Plateau Rule.** Verläufe mit den fünf Domänenfarben sind Plateaus mit kurzen Übergängen, interpoliert in `oklab`
 (`linear-gradient(in oklab 135deg, …)`). Die Farben stehen zu 100 % (hell: die Domänenfarben, dunkel: die hellen
-Dunkel-Töne), nie als Weiß-Mix. Ein langer Übergang Fuchsia → Senf liefe über Orange und Rot und ist verboten, ebenso
-ein graugrüner Mittelton. Winkel 135°, damit der Rand auf Handy und Desktop gleich wirkt.
+Dunkel-Töne), nie als Weiß-Mix. Die Stops laufen nach Farbton (Ozean, Saphir, Indigo, Amethyst, Magenta); ein Übergang über Orange, Rot oder einen
+grauen Mittelton ist verboten. Winkel 135°, damit der Rand auf Handy und Desktop gleich wirkt.
 
 **The Red-Green Monopoly Rule.** Grün und Rot gehören allein richtig und falsch. Keine andere Farbe im System darf wie
 Grün, Rot oder Orange aussehen, auch nicht im Verlauf.
@@ -316,6 +317,9 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 - **Figure-Hero** (800, 3,25 rem, ab 960 px 4,25 rem) nur für die zwei Kennzahlen im Home-Panel.
 - **Figure** (700, 2,5 rem, Tabellenziffern) mit **Nenner** (400, 1 rem, Nebentext): Kennzahlen als
   "**42** / 179".
+- **Numeral** (D dünn 200, Ziffer 800, `clamp(4.5rem, 22vw, 7rem)`, ab 960 px 9 rem, Zeilenhöhe 0,85) nur für das große
+  Domänenzeichen im Kopf der Notes-Seite, in der Domänenfarbe. Dort auch **Domain-Name** (600, 1,5 rem, ab 960 px 2 rem)
+  und die Zahl "n / m covered" (800, 1,75 rem).
 
 ### Named Rules
 
@@ -439,6 +443,16 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 
 ## Entscheidungen beim Umbau
 
+- **Notes: Kopf "Editorial" statt Karte (15.12.2026).** Der Kopf der Notes-Seite hat keine Karte, keinen Rand und keinen
+  Farbschein. Er besteht aus Kopfzeile ("‹ Home", "Notes"), einer Reiterlinie D1 bis D5 (3-px-Unterstrich in der
+  Domänenfarbe unter dem gewählten Reiter) und dem Hero: großes "D" dünn mit fetter Ziffer in der Domänenfarbe, Name,
+  "n / m covered", 4-px-Balken, Eckdaten. Die Farbe sagt nur "gehört zu D3", jede Information steht auch als Text. Der
+  bunte Verlaufsrand um eine Karte wirkte kindlich und ist hier verworfen. "Covered" heißt: alle Fragen eines Task
+  Statements wurden mindestens einmal beantwortet; es wird nichts gespeichert (`src/notes-status.ts`). Die Aufgabenzeilen
+  zeigen Status und Balken ("New", "3 of 6 seen", "All seen"), das offene Thema steht ab 960 px in zwei Spalten
+  (Key points links, Exam traps rechts), Deep dive, Build it und Try a question sind drei getrennte Falze, lange Falze
+  laufen ab 960 px in zwei Textspalten. Die Blöcke von "Which one when?" trennt eine Linie mit viel Luft davor, keine Karte.
+
 - **Rot nur für "falsch".** Deshalb sind "Reset progress" und "Delete all data" schlichte Buttons mit Rand, und der
   Timer einer Prüfung mit wenig Restzeit wird eine gefüllte Pille in Tinte statt rot. Rot bleibt in "Wrong"-Zuständen,
   im Tag "Repeat", im Badge "Weak area" und in der Fehlermeldung eines Imports.
@@ -450,7 +464,7 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **Hauptkarte einer Seite:** Rand in den fünf Domänenfarben (`--rim-domains`, Plateau Rule) um eine weiße Innenkarte plus
   ein Farbschein (`--glow-domains`). Auf Home übernimmt der Aurora-Header den Farbschein, die Hauptkarte hat dort nur
   das Panel. Sie gilt für den Hauptkatalog auf Home, die Bereitschaft in der Statistik, solange sie nicht grün
-  ist, und das Ergebnis einer Runde oder Prüfung. Die Domänenkarte der Lernnotizen nutzt nur die Farbe ihrer Domäne.
+  ist, und das Ergebnis einer Runde oder Prüfung. Die Notes-Seite hat keine Hauptkarte (siehe nächster Punkt).
 - **Der Stapel der Karteikarten** (zwei schräge Karten hinter der obersten) ist die einzige Stelle mit schrägen
   Elementen.
 - **Pillen** für Filter, Auswahl, Timer, Markieren und das Suchfeld. Buttons mit Fläche haben 12 px.
@@ -473,7 +487,7 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **Don't** verwende eine Serifenschrift.
 - **Don't** setze Verläufe, Farbschein oder dunkle Karten hinter Fragen, Antworten oder Erklärungen.
 - **Don't** setze mehr als einen Farbschein oder mehr als eine dunkle Karte pro Seite (der Aurora-Header ist beides).
-- **Don't** mische Domänenfarben mit Weiß für den Verlaufsrand und interpoliere nie Fuchsia → Senf lang (Orange/Rot).
+- **Don't** mische Domänenfarben mit Weiß für den Verlaufsrand und ordne die Stops nie gegen den Farbton (Ozean, Saphir, Indigo, Amethyst, Magenta), sonst entsteht ein grauer Mittelton.
 - **Don't** verwende Grün oder Rot für etwas anderes als richtig/falsch (Ausnahmen siehe oben).
 - **Don't** nutze Glas oder `backdrop-filter`.
 - **Don't** erfinde Elemente, die die App nicht hat: keine Avatare, Social-Funktionen, Teilen, KI-Knöpfe oder

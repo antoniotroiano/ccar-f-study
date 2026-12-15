@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEARN } from "../data/learn";
-import { KEY_PRACTICE } from "../storage";
+import { KEY_PRACTICE, saveProgress } from "../storage";
 import { makeCatalog, makeQuestion } from "../test-helpers";
 import { renderApp, clickBackLink, clickSectionLink } from "../test-render";
 
@@ -67,6 +67,92 @@ describe("study notes", () => {
     expect(document.getElementById(`topic-${other.id}`)).not.toHaveAttribute("open");
   });
 
+  it("marks the chosen domain tab and switches it", () => {
+    openNotes();
+    expect(screen.getByRole("button", { name: "D1" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "D4" }));
+    expect(screen.getByRole("button", { name: "D4" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "D1" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("heading", { name: /^D4 · / })).toBeInTheDocument();
+  });
+
+  it("says that nothing is covered yet and how many questions wait", () => {
+    openNotes();
+    expect(screen.getByText(`/ ${LEARN.D1.topics.length} covered`)).toBeInTheDocument();
+    expect(screen.getByText("3 questions waiting")).toBeInTheDocument();
+  });
+
+  it("counts a task statement as covered when all its questions were answered", () => {
+    saveProgress({
+      "notes::n-1": {
+        box: 2,
+        right: 1,
+        wrong: 0,
+        last: 1,
+        byDevice: { legacy: { right: 1, wrong: 0 } },
+      },
+      "notes::n-2": {
+        box: 1,
+        right: 0,
+        wrong: 1,
+        last: 1,
+        byDevice: { legacy: { right: 0, wrong: 1 } },
+      },
+      "notes::n-3": {
+        box: 1,
+        right: 0,
+        wrong: 1,
+        last: 1,
+        byDevice: { legacy: { right: 0, wrong: 1 } },
+      },
+    });
+    openNotes();
+    expect(screen.getByText("3 of 3 questions seen")).toBeInTheDocument();
+    expect(document.querySelector(".notes-count")).toHaveTextContent("2");
+  });
+
+  it("shows no question figure for a domain without questions", () => {
+    openNotes();
+    fireEvent.click(screen.getByRole("button", { name: "D2" }));
+    expect(screen.getByText("No questions yet")).toBeInTheDocument();
+    expect(document.querySelector(".notes-count")).toHaveTextContent("0");
+  });
+
+  it("shows the state of each task statement in its row", () => {
+    saveProgress({
+      "notes::n-1": {
+        box: 1,
+        right: 1,
+        wrong: 0,
+        last: 1,
+        byDevice: { legacy: { right: 1, wrong: 0 } },
+      },
+      "notes::n-3": {
+        box: 1,
+        right: 0,
+        wrong: 1,
+        last: 1,
+        byDevice: { legacy: { right: 0, wrong: 1 } },
+      },
+    });
+    openNotes();
+    const row = (id: string) => document.getElementById(`topic-${id}`)!.querySelector("summary")!;
+    expect(row("1.1")).toHaveTextContent("1 of 2 seen");
+    expect(row("1.1")).toHaveTextContent("· 2 questions");
+    expect(row("1.2")).toHaveTextContent("All seen");
+    expect(row("1.3")).toHaveTextContent("New");
+    expect(row("1.3")).not.toHaveTextContent("questions");
+  });
+
+  it("jumps to a section of the page without leaving the notes", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    openNotes();
+    fireEvent.click(screen.getByRole("button", { name: "Which one when?" }));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(window.location.hash).toBe("#learn");
+  });
+
   it("enables Practice only for a task statement that has questions", () => {
     openNotes();
     const first = document.getElementById("topic-1.1")!;
@@ -91,7 +177,7 @@ describe("study notes", () => {
     fireEvent.click(screen.getByLabelText(first.text));
     expect(screen.getByLabelText(first.text)).toBeChecked();
     expect(Object.keys(JSON.parse(localStorage.getItem(KEY_PRACTICE)!))).toEqual([first.id]);
-    expect(screen.getByText(`1 of ${LEARN.D1.practice.length} done`)).toBeInTheDocument();
+    expect(screen.getByText(`1 / ${LEARN.D1.practice.length} done`)).toBeInTheDocument();
   });
 
   it("removes the tick again", () => {
@@ -105,14 +191,35 @@ describe("study notes", () => {
 
   it("keeps the box unticked and says so when the browser cannot save", () => {
     openNotes();
-    const alert = vi.spyOn(window, "alert").mockImplementation(() => undefined);
+    const alert = vi.spyOn(window, "alert");
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
     });
     const first = LEARN.D1.practice[0]!;
     fireEvent.click(screen.getByLabelText(first.text));
-    expect(alert).toHaveBeenCalledWith(expect.stringContaining("Could not save"));
+    expect(screen.getByRole("alert")).toHaveTextContent("Could not save");
+    expect(alert).not.toHaveBeenCalled();
     expect(screen.getByLabelText(first.text)).not.toBeChecked();
+  });
+
+  it("removes the message again after a save works", () => {
+    openNotes();
+    const first = LEARN.D1.practice[0]!;
+    const failing = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    fireEvent.click(screen.getByLabelText(first.text));
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    failing.mockRestore();
+    fireEvent.click(screen.getByLabelText(first.text));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText(first.text)).toBeChecked();
+  });
+
+  it("names the checklist and counts the ticks", () => {
+    openNotes();
+    expect(screen.getByRole("heading", { name: "Hands-on checklist" })).toBeInTheDocument();
+    expect(screen.getByText(`0 / ${LEARN.D1.practice.length} done`)).toBeInTheDocument();
   });
 
   it("shows the ticks that were saved before", () => {
@@ -151,10 +258,28 @@ describe("study notes: extras and practice question", () => {
     openTopics();
     const first = document.getElementById("topic-1.1")!;
     expect(within(first).getByText("Deep dive")).toBeInTheDocument();
-    expect(within(first).getByRole("heading", { name: "Build it" })).toBeInTheDocument();
+    expect(within(first).getByText("Build it")).toBeInTheDocument();
     const second = document.getElementById("topic-1.2")!;
     expect(within(second).queryByText("Deep dive")).not.toBeInTheDocument();
-    expect(within(second).queryByRole("heading", { name: "Build it" })).not.toBeInTheDocument();
+    expect(within(second).queryByText("Build it")).not.toBeInTheDocument();
+  });
+
+  it("puts deep dive, build it and the question in three separate closed folds", () => {
+    openTopics();
+    const folds = document.getElementById("topic-1.1")!.querySelectorAll("details.fold");
+    expect([...folds].map((fold) => fold.querySelector("summary > span")?.textContent)).toEqual([
+      "Deep dive",
+      "Build it",
+      "Try a question",
+    ]);
+    for (const fold of folds) expect(fold).not.toHaveAttribute("open");
+    expect(within(folds[2] as HTMLElement).getByText("2 available")).toBeInTheDocument();
+  });
+
+  it("marks every exam trap with a tag", () => {
+    openTopics();
+    const topic = document.getElementById("topic-1.1")!;
+    expect(within(topic).getAllByText("Trap")).toHaveLength(LEARN.D1.topics[0]!.traps.length);
   });
 
   it("keeps the deep dive and the hints closed at first", () => {

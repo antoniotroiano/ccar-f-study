@@ -179,6 +179,15 @@ describe("computeStats", () => {
       });
     });
 
+    it("counts a question as seen after one answer, a guessed one included", () => {
+      saveProgress({ "test::a": entry(0, 1, 1), "test::b": entry(0, 0, 1) });
+      expect(computeStats(catalog, context(catalog)).statements[0]?.seen).toBe(1);
+    });
+
+    it("has no seen questions without progress", () => {
+      expect(computeStats(catalog, context(catalog)).statements[0]?.seen).toBe(0);
+    });
+
     it("needs 3 answers before a statement counts as weak", () => {
       saveProgress({ "test::a": entry(0, 2) });
       expect(computeStats(catalog, context(catalog)).statements[0]).toMatchObject({
@@ -336,6 +345,7 @@ describe("groupStatementsByDomain", () => {
       id,
       title: `Task ${id}`,
       questions: 3,
+      seen: 0,
       safe: 0,
       allTime: { correct: 0, total: 0, rate: null, exact: null },
       hasData: isWeak,

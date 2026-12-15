@@ -48,6 +48,16 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 
 **Changed**
 
+- **New domain colours** in the whole app: sapphire (D1), amethyst (D2), magenta (D3), ocean (D4) and indigo (D5), in
+  light and dark mode. The mustard and fuchsia tones are gone, all five are readable as text on white and on dark
+  without a special tone. The domain code is always written out, so a colour is never the only hint.
+- **Notes page redesigned.** A quiet head with tabs D1 to D5, a large domain numeral, "n / m covered" and a thin bar.
+  Every task statement shows how far you are ("New", "3 of 6 seen", "All seen"), computed from your answers (a task
+  statement is covered when all its questions were answered once; nothing new is stored). An open topic has the key
+  points next to the exam traps on wide screens, and Deep dive, Build it and Try a question are three separate folds
+  (long ones in two columns). A jump row leads to the three sections, the "Which one when?" blocks are set apart by a
+  line, and the exercise list is now "Hands-on checklist" with a count and a bar. A full browser storage shows a line
+  under the list instead of a pop-up. The note about AI-written content moved to a quiet footnote under the head.
 - Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
   About.
 - Questions before something is lost (leaving a round or exam, discarding, replacing, removing, resetting, deleting,
@@ -65,9 +75,8 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   of its domain, answer options have a thin border (the chosen one a thicker ring), and answered options no longer
   change colour when the pointer rests on them. In the statistics, the ready indicator is the page's main card (a rim
   in the domain colours until it turns green), the percentages are large, the domains carry their tag and the "Close"
-  status is a half-filled grey dot instead of an orange one. In the study notes, the domain has its own card with a rim
-  in its colour, the task statements are one grouped list with a chevron on every fold-out, the tables use only
-  hairlines, and finished exercises are crossed out. The choice buttons (questions per round, domain, scenario) are
+  status is a half-filled grey dot instead of an orange one. In the study notes, the task statements are one grouped
+  list with a chevron on every fold-out, the tables use only hairlines, and finished exercises are crossed out. The choice buttons (questions per round, domain, scenario) are
   pills. Settings is one white card per group. The "Reset progress" and "Delete all data" buttons are plain outlined
   buttons instead of red ones, because red now only means a wrong answer; the confirmation dialogs stay. The result of
   a round and of an exam is the main card of its page (a rim in the domain colours, one soft glow, the buttons below
