@@ -97,10 +97,12 @@ export function RunningExamNote({
   exam,
   now,
   onResume,
+  onDiscard,
 }: {
   exam: Exam;
   now: number;
   onResume: () => void;
+  onDiscard: () => void;
 }) {
   return (
     <div className="practice-suggestion">
@@ -108,6 +110,9 @@ export function RunningExamNote({
       <div className="button-row practice-start">
         <button className="button secondary" type="button" onClick={onResume}>
           Resume exam
+        </button>
+        <button className="button ghost" type="button" onClick={onDiscard}>
+          Discard exam
         </button>
       </div>
     </div>

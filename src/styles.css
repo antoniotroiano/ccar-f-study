@@ -200,8 +200,7 @@ p {
   isolation: isolate;
   /* Edge to edge: the margin pulls the card out of the centred column, the padding puts the text back on its edge */
   margin: 0 calc(50% - 50vw) 16px;
-  padding: calc(var(--site-bar-h) + env(safe-area-inset-top, 0px) + 28px)
-    calc(50vw - 50% + var(--home-inset)) 96px;
+  padding: 28px calc(50vw - 50% + var(--home-inset)) 96px;
   background: #0f1117;
   color: #f4f5f7;
 }
@@ -3074,6 +3073,7 @@ html[data-font-size="large"] {
 }
 .screen-settings .settings-tabs + .settings-group {
   margin-top: 12px;
+  border-top: 0; /* the tab strip already draws the line above the first section */
 }
 .settings-level {
   margin: 0 0 10px;
@@ -4734,23 +4734,23 @@ code {
   }
 }
 
-/* Home: the top bar lies on the dark header (it scrolls away with it) and takes the light colours of the header */
+/* Home and Stats: the top bar sticks like on every page and takes the dark ground and light colours of the header,
+   so the header continues under it. Same size and place as on the other pages. */
 .site-bar-home {
   --ink: #f4f5f7;
   --ink-soft: rgba(244, 245, 247, 0.82);
   --primary: #f4f5f7;
-  position: absolute;
-  inset: 0 0 auto;
   border-bottom: 0;
-  background: transparent;
+  background: #0f1117;
   color: #f4f5f7;
 }
-.site-bar-home .site-bar-inner {
-  padding-inline: calc(max(16px, env(safe-area-inset-left, 0px)) + var(--home-inset));
-}
+/* The title of Home sits in the header below, so the bar does not repeat it where the links fill the bar */
 @media (min-width: 640px) {
-  .site-bar-home .site-bar-inner {
-    padding-inline: calc(24px + var(--home-inset));
+  .site-bar-home-title .site-brand {
+    display: none;
+  }
+  .site-bar-home-title .site-actions {
+    margin-left: auto;
   }
 }
 .home-screen {
@@ -4855,12 +4855,6 @@ body {
   margin: 0 0 12px;
   font-size: 1rem;
   font-weight: 600;
-}
-
-/* Settings, "Exam": three chips of different length stack instead of leaving one alone on a second row */
-.choice-group-column {
-  flex-direction: column;
-  align-items: flex-start;
 }
 
 /* Letter and digit shortcuts need a keyboard: phones and tablets do not show the switch */

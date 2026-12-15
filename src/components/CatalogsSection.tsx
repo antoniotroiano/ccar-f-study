@@ -1,6 +1,7 @@
 /* Settings, "Catalogs": import of own catalogs and the list of all catalogs.
    Safe areas: the page sits inside the padded .screen. */
 import { useRef, type ChangeEvent } from "react";
+import { catalogPromptText, catalogTemplateText } from "../catalog-template";
 import { useApp } from "../context";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
 import {
@@ -11,6 +12,8 @@ import {
   unreadableFileReport,
   type ImportReport,
 } from "../more-flow";
+import { copyText } from "../lib/clipboard";
+import { downloadText } from "../lib/download";
 import type { Catalog } from "../types";
 
 interface CatalogsSectionProps {
@@ -59,6 +62,15 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
     onReport(result.report);
   }
 
+  async function copyPrompt() {
+    const isCopied = await copyText(catalogPromptText());
+    showToast(
+      isCopied
+        ? "Prompt copied."
+        : "Copying is blocked here. Open the Help page and copy the prompt from the box.",
+    );
+  }
+
   async function remove(catalog: Catalog) {
     if (!(await removeCatalog(catalog))) return;
     onReport(null);
@@ -67,7 +79,11 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
 
   return (
     <>
-      <p className="hint">Have your own questions? Import a catalog from a JSON file.</p>
+      <p className="hint">
+        Have your own questions? Import a catalog from a JSON file. Not sure how the file looks?
+        Download the template, or copy the prompt and give it to an AI together with your material.
+        An AI can make mistakes, so read the questions before you use them.
+      </p>
       <div className="button-row">
         <button
           className="button secondary"
@@ -75,6 +91,16 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
           onClick={() => catalogInput.current?.click()}
         >
           Import catalog
+        </button>
+        <button
+          className="button secondary"
+          type="button"
+          onClick={() => downloadText("catalog-template.json", catalogTemplateText())}
+        >
+          Download template (JSON)
+        </button>
+        <button className="button secondary" type="button" onClick={() => void copyPrompt()}>
+          Copy prompt for an AI
         </button>
       </div>
       <input

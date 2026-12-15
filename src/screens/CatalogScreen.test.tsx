@@ -336,6 +336,21 @@ describe("running exam on the round view", () => {
     fireEvent.click(screen.getByRole("button", { name: "Resume exam" }));
     expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
   });
+
+  it("discards the running exam from the round view only after the learner confirms", async () => {
+    renderApp([EXAM_CATALOG]);
+    clickButton("Practice");
+    openMockExam();
+    clickButton("Start exam");
+    clickButton(/Pause the exam/);
+    clickButton("Practice");
+    clickButton("Discard exam");
+    await answerQuestion(false);
+    expect(screen.getByText("Exam paused")).toBeInTheDocument();
+    clickButton("Discard exam");
+    await answerQuestion(true);
+    expect(screen.queryByText("Exam paused")).not.toBeInTheDocument();
+  });
 });
 
 describe("short hints and help link", () => {

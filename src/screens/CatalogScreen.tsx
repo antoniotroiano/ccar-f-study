@@ -127,6 +127,10 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
     setVersion((value) => value + 1);
   }
 
+  async function discardExam() {
+    if (catalog && (await examActions.discard(catalog))) setVersion((value) => value + 1);
+  }
+
   function runSuggestion() {
     if (suggestion.kind === "diagnostic") navigate({ name: "diagnostic" });
     else if (suggestion.kind === "domain") start(suggestion.domain, settings.length, "mixed");
@@ -266,6 +270,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                     exam={runningExam}
                     now={now}
                     onResume={() => examActions.resume(catalog)}
+                    onDiscard={discardExam}
                   />
                 ) : null}
                 {showsSuggestion ? <SuggestedStep step={suggestion} onRun={runSuggestion} /> : null}
