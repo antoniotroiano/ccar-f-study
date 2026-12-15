@@ -7,8 +7,8 @@ import {
   formatCheckedDate,
   formatDuration,
   formatRate,
+  formatShortDate,
   formatTableRate,
-  rateNote,
   joinLetters,
   letterOf,
 } from "./format";
@@ -96,20 +96,17 @@ describe("formatCheckedDate", () => {
   });
 });
 
-describe("formatTableRate and rateNote", () => {
-  it("shows a dash without answers and says nothing about it", () => {
+describe("formatTableRate", () => {
+  it("shows a dash without answers", () => {
     expect(formatTableRate(tallyCounts(0, 0))).toBe("–");
-    expect(rateNote(tallyCounts(0, 0))).toBeUndefined();
   });
 
-  it("shows a dash with too few answers and explains it", () => {
+  it("shows a dash with too few answers", () => {
     expect(formatTableRate(tallyCounts(3, 5))).toBe("–");
-    expect(rateNote(tallyCounts(3, 5))).toBe("not enough data");
   });
 
   it("shows the rate with enough answers", () => {
     expect(formatTableRate(tallyCounts(8, 10))).toBe("80 %");
-    expect(rateNote(tallyCounts(8, 10))).toBeUndefined();
   });
 });
 
@@ -157,5 +154,15 @@ describe("describePausedRound", () => {
     expect(describePausedRound("all", "weak", [])).toBe("Weak domains");
     expect(describePausedRound("D2", "weak", [])).toBe("Weak domains · D2");
     expect(describePausedRound("all", "mistakes", [])).toBe("Mistakes");
+  });
+});
+
+describe("formatShortDate", () => {
+  it("shows day and month in English", () => {
+    expect(formatShortDate(Date.UTC(2026, 11, 14, 12))).toBe("14 Dec");
+  });
+
+  it("returns nothing for an invalid time", () => {
+    expect(formatShortDate(Number.NaN)).toBe("");
   });
 });

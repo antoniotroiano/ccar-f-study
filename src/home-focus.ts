@@ -11,7 +11,7 @@ export type NextStep =
   | { kind: "practice" };
 
 // Lowest recent rate first; the caller only passes domains that count as weak, so every rate is known
-function weakestDomain(domains: DomainStats[]): DomainStats | null {
+export function weakestDomain(domains: DomainStats[]): DomainStats | null {
   const rated = domains.filter((item) => item.recent.exact !== null);
   if (rated.length === 0) return null;
   return rated.reduce((lowest, item) =>

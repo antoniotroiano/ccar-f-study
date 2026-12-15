@@ -1,6 +1,6 @@
 /* Bar at the top of every screen: the title (leads home) and, from 640 px up, the places and the theme switch.
    On a phone the places live in the tab bar and behind its "More" tab.
-   On Home the bar lies on the dark header (class site-bar-home) and takes its light colours.
+   On Home and Stats the bar lies on the dark header (class site-bar-home) and takes its light colours.
    Safe areas: the CSS pads .site-bar with env(safe-area-inset-top) and the sides. */
 import { useApp } from "../context";
 import { mainItems, MORE_ITEMS } from "../nav";
@@ -13,6 +13,8 @@ export function TopBar() {
   const isDark = state.theme === "dark";
   const nextThemeLabel = isDark ? "light mode" : "dark mode";
   const currentNav = navOfRoute(state.route);
+  // Home and Stats open with the dark deck, so the bar takes its light colours there
+  const onDeck = currentNav === "home" || currentNav === "stats";
   // Home is the title, so the links start with the study places
   const links = [
     ...mainItems(state.catalogs).filter((item) => item.name !== "home"),
@@ -20,7 +22,7 @@ export function TopBar() {
   ];
 
   return (
-    <header className={`site-bar${currentNav === "home" ? " site-bar-home" : ""}`}>
+    <header className={`site-bar${onDeck ? " site-bar-home" : ""}`}>
       <div className="site-bar-inner">
         <NavLink className="site-brand" route={HOME_ROUTE} isCurrent={currentNav === "home"}>
           CCAR-F Study

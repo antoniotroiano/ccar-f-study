@@ -351,7 +351,8 @@ Im Dark Mode nur über Helligkeitsstufen (Seite → Karte → erhöhte Fläche).
 (Toast, Modal, Sheet). Karten haben keinen Schatten.
 
 **The One Glow Rule.** Höchstens ein Farbschein pro Übersichtsseite, und zwar im Aurora-Header (Home) bzw. hinter dem
-wichtigsten Element (Ergebnis einer Runde, Kopf der Statistik). Er besteht aus mindestens drei unscharfen radialen
+wichtigsten Element (Ergebnis einer Runde). Stats nutzt den Aurora-Header wie Home, mit dem Rezept von Home, nur etwas höher
+platziert, weil der Header kürzer ist und das Panel seinen unteren Rand verdeckt. Er besteht aus mindestens drei unscharfen radialen
 Verläufen in Domänenfarben (Weichzeichner ca. 40 px), im Header mit 85 %, sonst mit 30 bis 50 % Deckkraft, und wird
 von Nachbarn nicht abgeschnitten. Kein Glas und kein `backdrop-filter`.
 
@@ -461,12 +462,15 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **"Close" ist weder richtig noch falsch:** In der Statistik ein halb gefüllter grauer Punkt statt eines orangen.
 - **Ein Pfeil für alles Aufklappbare:** ein kleiner Chevron (nach unten, offen nach oben) in Nebentextfarbe, kein Plus,
   kein Dreieck.
+- **Stats-Zeilen:** Rot gibt es auf Stats nur einmal, für die schwächste Domäne ("Weak area"). Weitere Domänen unter dem
+  Ziel heißen "Below target" in Tinte, mit ihrem Abstand in Worten. Jede Zeile unter dem Ziel hat die Aktion "Practice Dn".
+  Verlaufsbalken (Runden, Prüfungen) sind neutral grau, damit sie nie lauter sind als die Domänenbalken. Zielmarken tragen
+  einen Saum in Kartenfarbe, damit sie auch auf gefüllten Balken und im Dark Mode sichtbar bleiben.
 - **Karte eines Blocks (`.panel`):** weiß, Haarlinie, 12 px, Titel 1,5 rem. Sie fasst einen Block einer Seite
   zusammen (Rundeneinstellung, Prüfungsstart, Domänen, jede Gruppe der Einstellungen).
 - **Hauptkarte einer Seite:** Rand in den fünf Domänenfarben (`--rim-domains`, Plateau Rule) um eine weiße Innenkarte plus
   ein Farbschein (`--glow-domains`). Auf Home übernimmt der Aurora-Header den Farbschein, die Hauptkarte hat dort nur
-  das Panel. Sie gilt für den Hauptkatalog auf Home, die Bereitschaft in der Statistik, solange sie nicht grün
-  ist, und das Ergebnis einer Runde oder Prüfung. Die Notes-Seite hat keine Hauptkarte (siehe nächster Punkt).
+  das Panel. Sie gilt für den Hauptkatalog auf Home und das Ergebnis einer Runde oder Prüfung. Stats hat keinen Verlaufsrand: dort trägt der Aurora-Header die Farbe. Die Notes-Seite hat keine Hauptkarte (siehe nächster Punkt).
 - **Der Stapel der Karteikarten** (zwei schräge Karten hinter der obersten) ist die einzige Stelle mit schrägen
   Elementen.
 - **Pillen** für Filter, Auswahl, Timer, Markieren und das Suchfeld. Buttons mit Fläche haben 12 px.

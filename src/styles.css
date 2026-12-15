@@ -1638,31 +1638,573 @@ p {
   gap: 8px;
 }
 
-/* Statistics */
-.stats-section {
-  margin-bottom: 24px;
-  padding: 20px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
+/* Statistics (DESIGN.md, Stats): the dark deck of the page like Home, a panel that overlaps it, then flat sections.
+   One glow only: the deck's. The glow recipe is Home's, moved up because this deck is shorter than Home's and the
+   panel covers its bottom edge. */
+.stats-deck {
+  padding-bottom: 88px;
+}
+.stats-deck::before {
+  background:
+    radial-gradient(34% 42% at 10% 62%, #1853c6, transparent 70%),
+    radial-gradient(32% 45% at 42% 80%, #7233bb, transparent 70%),
+    radial-gradient(30% 40% at 74% 66%, #b51c79, transparent 70%),
+    radial-gradient(28% 40% at 100% 42%, #007896, transparent 70%),
+    radial-gradient(18% 25% at 58% 84%, #3334a0, transparent 70%);
+}
+.stats-title {
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
+}
+.stats-criteria-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin: 22px 0 0;
+  color: rgba(244, 245, 247, 0.9);
+}
+.stats-criteria-figure {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #f4f5f7;
+  font-variant-numeric: tabular-nums;
+}
+.stats-criteria-of {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: rgba(244, 245, 247, 0.7);
+  margin-right: 8px;
+}
+.stats-criteria {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: rgba(244, 245, 247, 0.92);
+}
+.stats-criteria li {
+  text-wrap: pretty;
+}
+.stats-criteria strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f4f5f7;
+}
+.stats-criteria-missing {
+  font-weight: 600;
+  color: #f4f5f7;
 }
 
-.stats-section {
-  isolation: isolate; /* keeps the glow behind the card's own content */
+.stats-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 22px;
+  margin-top: -56px;
+  padding: 24px var(--home-inset) 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
 }
-.stats-section h2 {
-  margin: 0 0 12px;
+.stats-panel-title {
+  grid-column: 1 / -1;
+  margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
+  line-height: 1.2;
 }
-.stats-section h3 {
-  margin: 20px 0 8px;
-  font-size: 1.125rem;
-  font-weight: 600;
+.stats-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 28px;
+  margin: 0;
+}
+.stats-figures dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+/* Both labels sit on one line; the values share a baseline whatever their size */
+.stats-figures dd {
+  display: flex;
+  align-items: baseline;
+  min-height: 2.6rem;
+  margin: 4px 0 0;
+  line-height: 1.05;
+}
+.stats-figure {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stats-figure-small {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats-figure-of {
+  margin-left: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.stats-figure-note {
+  margin-left: 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.stats-next {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.stats-next > p:first-child {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.stats-next .button-row {
+  align-items: center;
+}
+.stats-next .hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  text-wrap: pretty;
 }
 
-/* Ready indicator. Not ready yet: the hero card of the page, a rim in the five domain colours around a white inner
-   card and one soft glow. Ready: plain green, because green only ever means "right". */
+/* Trend: the line is stretched in a 100 x 100 box, so the end point is an HTML dot placed by percent */
+.trend {
+  margin: 12px 0 0;
+}
+.trend-plot {
+  position: relative;
+  height: 64px;
+  margin-left: 4.5rem; /* room for the label of the target line */
+}
+.trend-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trend-target {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.trend-line {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.trend-target-label {
+  position: absolute;
+  right: 100%;
+  padding-right: 8px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.trend-end {
+  position: absolute;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px -4px 0 0;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+}
+.trend figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.stats-section {
+  margin-top: 40px;
+}
+.stats-section h3,
+.stats-section h4,
+.stats-others h2,
+.stats-more > h3 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.2;
+}
+.stats-section h3 strong,
+.stats-section h4 strong {
+  font-weight: 800;
+}
+.stats-more .stats-section {
+  margin-top: 24px;
+}
+.stats-more .stats-section h4 {
+  font-size: 1.125rem;
+}
+.stats-section .hint {
+  margin: 0 0 16px;
+}
+
+/* Bar with an optional tick: the target on a domain, the pass line on an exam */
+.stats-meter {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+}
+.stats-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--domain, var(--ink));
+}
+.stats-meter.has-mark::after {
+  content: "";
+  position: absolute;
+  left: var(--mark);
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.7;
+  /* a rim in the card colour keeps the tick visible on a filled bar, in the dark theme too */
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.stats-order {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 3px;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius-full);
+}
+.stats-order-option {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stats-order-option[aria-pressed="true"] {
+  background: var(--primary-soft);
+  color: var(--ink);
+  font-weight: 800;
+}
+@media (hover: hover) {
+  .stats-order-option:hover {
+    color: var(--ink);
+  }
+}
+
+.stats-domains {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stats-domain {
+  --domain: var(--d1);
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: start;
+  gap: 2px 10px;
+}
+.stats-domain-d2 {
+  --domain: var(--d2);
+}
+.stats-domain-d3 {
+  --domain: var(--d3);
+}
+.stats-domain-d4 {
+  --domain: var(--d4);
+}
+.stats-domain-d5 {
+  --domain: var(--d5);
+}
+.stats-domain-code {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--domain);
+}
+.stats-domain-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.stats-domain-rate {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.stats-domain-rate small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.stats-domain .stats-meter {
+  grid-column: 2 / 4;
+  margin-top: 4px;
+}
+.stats-domain-state {
+  grid-column: 2 / 4;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.stats-domain-action {
+  grid-column: 2 / 4;
+  margin-top: -4px;
+}
+.stats-domain-state strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+.stats-domain.is-weak .stats-domain-state strong {
+  color: var(--wrong);
+}
+.stats-legend {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.stats-legend-tick {
+  flex: none;
+  width: 2px;
+  height: 12px;
+  margin-top: 2px;
+  background: var(--ink);
+  opacity: 0.7;
+}
+
+.stats-history-pair {
+  display: grid;
+  gap: 0 56px;
+}
+.stats-history {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stats-history > li {
+  display: grid;
+  grid-template-columns: 4rem 1fr 6.5rem;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.stats-history-date {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.stats-history-score {
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* The history is context for the domains above, so its bars are quiet: neutral, never brighter than a domain bar */
+.stats-history .stats-meter-fill {
+  background: var(--ink-soft);
+}
+.stats-history-summary {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.stats-history-summary strong {
+  color: var(--ink);
+}
+.stats-section .link-button {
+  margin-top: 4px;
+}
+.stats-history-note {
+  grid-column: 2 / 4;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.stats-history-note strong {
+  color: var(--ink);
+}
+.stats-exam-domains {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.stats-exam-domains li {
+  display: flex;
+  align-items: center;
+  gap: 0 4px;
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+.stats-exam-domains strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.stats-exam-domains .is-lowest strong {
+  font-weight: 800;
+}
+.stats-exam-domains .link-button {
+  min-height: 44px;
+  font-size: 0.8125rem;
+}
+
+/* Other catalogs: a short summary, the full statistics folded */
+.stats-others {
+  margin-top: 48px;
+}
+.stats-others h2 {
+  margin-bottom: 12px;
+}
+.stats-more {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.stats-more h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.stats-more .hint {
+  margin: 0;
+}
+.stats-more .link-button {
+  justify-self: start;
+  min-height: 44px;
+}
+.stats-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 4px 0 0;
+}
+.stats-mini dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.stats-mini dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stats-mini small {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.stats-reported {
+  margin-top: 40px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.stats-reported-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stats-reported-head h2 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.reported-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.stats-reported .link-button {
+  min-height: 44px;
+}
+.stats-reported .hint {
+  margin: 4px 0 12px;
+}
+
+@media (min-width: 960px) {
+  .stats-deck {
+    padding-bottom: 120px;
+  }
+  .stats-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 48px;
+    margin-top: -80px;
+    padding: 32px var(--home-inset) 36px;
+  }
+  /* the list reads down the first column, then down the second (D1 to D3, then D4 and D5) */
+  .stats-domains {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    gap: 22px 56px;
+  }
+  .stats-deck-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 56px;
+    align-items: start;
+  }
+  .stats-deck-body .stats-criteria {
+    margin-top: 28px;
+  }
+  .stats-history-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats-more {
+    max-width: 640px;
+  }
+}
+
+/* Ready box of the exam result: plain green when above the line, because green only ever means "right" */
 .ready {
   position: relative;
   margin-bottom: 12px;
@@ -1693,142 +2235,11 @@ p {
   background: var(--primary-soft);
   border: 1px solid var(--line);
 }
-/* Without a rim the title and the text are one block: no second gap between them */
+/* Title and text are one block: no second gap between them */
 .ready-yes .ready-body,
-.ready-no:not(.ready-hero) .ready-body {
+.ready-no .ready-body {
   padding-top: 0;
 }
-.ready-hero {
-  padding: var(--rim-width);
-  border: 0;
-  border-radius: var(--rim-radius);
-  background: var(--rim-domains);
-}
-.ready-hero h3 {
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--surface);
-}
-.ready-hero .ready-body {
-  border-radius: 0 0 var(--radius) var(--radius);
-  background: var(--surface);
-}
-.ready-hero::before {
-  content: "";
-  position: absolute;
-  inset: -36px -28px -56px;
-  z-index: -1;
-  background: var(--glow-domains);
-  filter: blur(36px);
-  pointer-events: none;
-}
-
-.stat-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 16px 0;
-}
-
-.stat {
-  display: grid;
-  gap: 2px;
-  padding: 12px;
-  border-radius: var(--radius-small);
-  background: var(--bg);
-}
-
-.stat-value {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.stat-label {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-.coverage {
-  margin-bottom: 6px;
-}
-
-.stats-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.stats-table th,
-.stats-table td {
-  padding: 8px 6px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-.stats-table thead th {
-  color: var(--ink-soft);
-  font-weight: 500;
-}
-.stats-table .chip {
-  margin: 0 0 4px;
-}
-.stats-table td:nth-child(2),
-.stats-table td:nth-child(3) {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.light {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-.dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--line);
-}
-.light-green .dot {
-  background: var(--right-line);
-}
-/* "Close" is neither right nor wrong: a half-filled neutral dot instead of an orange one */
-.light-amber .dot {
-  box-sizing: border-box;
-  border: 1.5px solid var(--ink-soft);
-  background: linear-gradient(90deg, var(--ink-soft) 50%, transparent 50%);
-}
-.light-red .dot {
-  background: var(--wrong-line);
-}
-
-.round-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-
-.round-list li {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr 6.5rem;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.875rem;
-}
-
-.round-date {
-  color: var(--ink-soft);
-}
-.round-score {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Exam */
 .timer {
   min-width: 4.6em;
@@ -1956,12 +2367,6 @@ p {
 .qcell.marked:not(.answered) {
   border-color: var(--primary);
   box-shadow: inset 0 0 0 1px var(--primary);
-}
-
-.exam-domains {
-  grid-column: 1 / -1;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
 }
 
 .exam-running {
@@ -2282,13 +2687,6 @@ p {
 .two-col {
   display: block;
 }
-.stats-top,
-.stats-blocks {
-  display: block;
-}
-.stats-block {
-  margin-bottom: 8px;
-}
 .kbd-hint {
   display: none;
 }
@@ -2394,20 +2792,6 @@ p {
     align-items: start;
   }
   .two-col > div > h2:first-child {
-    margin-top: 0;
-  }
-  .stats-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 32px;
-    align-items: start;
-  }
-  .stats-blocks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 32px;
-  }
-  .stat-pair {
     margin-top: 0;
   }
   .qgrid {
@@ -3915,13 +4299,6 @@ code {
 .topic-nav .link-button:last-child {
   margin-left: auto;
   text-align: right;
-}
-
-.stats-domain-name {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--ink-soft);
 }
 
 /* Question dialog (replaces window.confirm). Safe areas: the backdrop pads itself with the insets, so the box

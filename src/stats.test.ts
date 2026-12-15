@@ -6,10 +6,12 @@ import {
   domainLight,
   groupStatementsByDomain,
   isNewLearner,
+  rateTrend,
   tallyCounts,
   weakestGroup,
 } from "./stats";
 import type { StatementStats, StatsContext } from "./stats";
+import type { HistoryEntry } from "./types";
 import { saveExamResults, saveHistory, saveProgress, saveRounds } from "./storage";
 import {
   TEST_TASK_STATEMENTS,
@@ -247,6 +249,7 @@ describe("computeStats", () => {
         allGreen: true,
         coverageOk: true,
         examsOk: true,
+        examsPassed: 2,
       });
     });
 
@@ -402,5 +405,72 @@ describe("weakestGroup", () => {
   it("returns null when no statement is weak", () => {
     expect(weakestGroup([group("D1", 0), group("D2", 0)])).toBeNull();
     expect(weakestGroup([])).toBeNull();
+  });
+});
+
+describe("rateTrend", () => {
+  // answers in time order; the first `wrong` ones are wrong, all others right
+  function answers(count: number, wrong = 0): HistoryEntry[] {
+    return Array.from({ length: count }, (_, index) => ({
+      t: index + 1,
+      catalogId: "test",
+      questionId: "q",
+      domain: "D1" as const,
+      correct: index >= wrong,
+      mode: "learn" as const,
+    }));
+  }
+
+  it("is empty below the minimum number of answers", () => {
+    expect(rateTrend(answers(49))).toEqual([]);
+  });
+
+  it("gives one point from the minimum on", () => {
+    expect(rateTrend(answers(50))).toEqual([{ t: 50, rate: 100 }]);
+  });
+
+  it("gives a point after every step, oldest first, ending with the newest answer", () => {
+    const trend = rateTrend(answers(100));
+    expect(trend.map((point) => point.t)).toEqual([50, 75, 100]);
+  });
+
+  it("rates every point by the window that ended there", () => {
+    // 40 wrong answers first, then right ones: the rate rises as the wrong ones leave the window
+    const trend = rateTrend(answers(200, 40));
+    expect(trend.map((point) => point.rate)).toEqual([20, 47, 60, 85, 100, 100, 100]);
+  });
+
+  it("keeps at most the configured number of points", () => {
+    expect(rateTrend(answers(1000)).length).toBeLessThanOrEqual(12);
+  });
+
+  it("is empty without history", () => {
+    expect(rateTrend([])).toEqual([]);
+  });
+});
+
+describe("computeStats trend and exams passed", () => {
+  it("carries the trend of the catalog's answers", () => {
+    const catalog = makeFullCatalog(3);
+    const flags = Array.from({ length: 60 }, () => true);
+    saveHistory(historyFor(catalog, "D1", flags));
+    expect(computeStats(catalog, context(catalog)).trend).toEqual([{ t: 60, rate: 100 }]);
+  });
+
+  it("counts the passed ones among the latest timed exams", () => {
+    const catalog = makeFullCatalog(2);
+    const result = (t: number, correct: number): ExamResult => ({
+      t,
+      catalogId: "test",
+      total: 60,
+      correct,
+      percent: Math.round((correct / 60) * 100),
+      perDomain: {},
+      timedOut: false,
+      mode: "timed",
+      durationSeconds: 100,
+    });
+    saveExamResults([result(1, 30), result(2, 50)]);
+    expect(computeStats(catalog, context(catalog)).ready.examsPassed).toBe(1);
   });
 });

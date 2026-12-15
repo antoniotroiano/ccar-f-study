@@ -1,0 +1,376 @@
+import { describe, expect, it } from "vitest";
+import { CONFIG } from "./config";
+import type { Domain } from "./config";
+import {
+  domainState,
+  examDomainRates,
+  firstTopicOf,
+  focusSummary,
+  needsPractice,
+  readyCriteria,
+  roundsSummary,
+  showsAllTimeNote,
+  sortDomains,
+  trendShape,
+  weakestExamDomain,
+  weakestOf,
+} from "./stats-view";
+import { tallyCounts } from "./stats";
+import type { CatalogStats, DomainStats } from "./stats";
+import type { ExamResult, RoundRecord } from "./types";
+
+function domainStats(domain: Domain, correct: number, total: number): DomainStats {
+  const recent = tallyCounts(correct, total);
+  const isWeak = total >= CONFIG.MIN_ANSWERS && (recent.exact ?? 100) < CONFIG.WEAK_THRESHOLD;
+  const light =
+    total < CONFIG.MIN_ANSWERS
+      ? "none"
+      : (recent.exact ?? 0) >= CONFIG.READY_TARGET
+        ? "green"
+        : "red";
+  return {
+    domain,
+    recent,
+    allTime: recent,
+    light,
+    isWeak,
+    coverage: { seen: 0, total: 10, percent: 0 },
+  };
+}
+
+function statsOf(domains: DomainStats[], overrides: Partial<CatalogStats> = {}): CatalogStats {
+  const answers = domains.reduce((sum, item) => sum + item.recent.total, 0);
+  return {
+    overall: { recent: tallyCounts(0, answers), allTime: tallyCounts(0, answers) },
+    domains,
+    statements: [],
+    weakDomains: domains.filter((item) => item.isWeak),
+    coverage: { seen: 0, total: 0, percent: 0 },
+    ready: { isReady: false, allGreen: false, coverageOk: false, examsOk: false, examsPassed: 0 },
+    trend: [],
+    rounds: [],
+    exams: [],
+    ...overrides,
+  };
+}
+
+describe("readyCriteria", () => {
+  it("counts the domains on target, the coverage and the passed exams", () => {
+    const stats = statsOf([domainStats("D1", 8, 10), domainStats("D2", 5, 10)], {
+      coverage: { seen: 6, total: 10, percent: 60 },
+      ready: { isReady: false, allGreen: false, coverageOk: false, examsOk: false, examsPassed: 1 },
+    });
+    expect(readyCriteria(stats).map((item) => item.figure)).toEqual([
+      "1 of 2",
+      "60\u00a0%",
+      "1 of 2",
+    ]);
+  });
+
+  it("names the domains that are not on target yet", () => {
+    const stats = statsOf([
+      domainStats("D1", 8, 10),
+      domainStats("D3", 5, 10),
+      domainStats("D5", 1, 2),
+    ]);
+    expect(readyCriteria(stats)[0]?.missing).toBe("D3, D5");
+  });
+
+  it("names nothing missing before any domain has a rate", () => {
+    const stats = statsOf([domainStats("D1", 0, 0), domainStats("D2", 1, 2)]);
+    expect(readyCriteria(stats)[0]?.missing).toBeUndefined();
+  });
+
+  it("names nothing missing when every domain is on target", () => {
+    expect(readyCriteria(statsOf([domainStats("D1", 8, 10)]))[0]?.missing).toBeUndefined();
+  });
+
+  it("carries whether each condition is met", () => {
+    const stats = statsOf([], {
+      ready: { isReady: false, allGreen: true, coverageOk: false, examsOk: true, examsPassed: 2 },
+    });
+    expect(readyCriteria(stats).map((item) => item.isMet)).toEqual([true, false, true]);
+  });
+});
+
+describe("focusSummary", () => {
+  it("is empty without any answer", () => {
+    expect(focusSummary(statsOf([domainStats("D1", 0, 0)]))).toEqual({ kind: "empty" });
+  });
+
+  it("names the weakest domain and how far it is below the target", () => {
+    const stats = statsOf([
+      domainStats("D1", 8, 10),
+      domainStats("D3", 13, 20),
+      domainStats("D4", 5, 10),
+    ]);
+    expect(focusSummary(stats)).toMatchObject({
+      kind: "weak",
+      domain: "D4",
+      rate: 50,
+      pointsBelow: 20,
+    });
+  });
+
+  it("is steady when answers exist but no domain is weak", () => {
+    expect(focusSummary(statsOf([domainStats("D1", 9, 10)]))).toEqual({ kind: "steady" });
+  });
+
+  it("shows at least one point below target for a rate that rounds up to it", () => {
+    // 69.6 % shows as 70 % but is still weak
+    const item = domainStats("D2", 696, 1000);
+    expect(item.isWeak).toBe(true);
+    expect(focusSummary(statsOf([item]))).toMatchObject({ kind: "weak", pointsBelow: 1 });
+  });
+});
+
+describe("domainState", () => {
+  it("gives the weakest domain one state with the points below target", () => {
+    expect(domainState(domainStats("D1", 5, 10), true)).toEqual({ kind: "weak", pointsBelow: 20 });
+  });
+
+  it("calls another domain under the target below target, so red stays with the weakest", () => {
+    expect(domainState(domainStats("D2", 67, 100), false)).toEqual({
+      kind: "below",
+      pointsBelow: 3,
+    });
+  });
+
+  it("calls a domain at the target on target", () => {
+    expect(domainState(domainStats("D1", 7, 10), false)).toEqual({ kind: "onTarget" });
+  });
+
+  it("calls a domain with too few answers no data", () => {
+    expect(domainState(domainStats("D1", 2, 3), false)).toEqual({ kind: "noData" });
+  });
+
+  it("only offers practice below the target", () => {
+    expect(needsPractice({ kind: "weak", pointsBelow: 5 })).toBe(true);
+    expect(needsPractice({ kind: "below", pointsBelow: 3 })).toBe(true);
+    expect(needsPractice({ kind: "onTarget" })).toBe(false);
+    expect(needsPractice({ kind: "noData" })).toBe(false);
+  });
+});
+
+describe("weakestOf", () => {
+  it("returns the weak domain with the lowest rate", () => {
+    const domains = [domainStats("D1", 8, 10), domainStats("D3", 13, 20), domainStats("D4", 5, 10)];
+    expect(weakestOf(domains)).toBe("D4");
+  });
+
+  it("returns null when no domain is weak", () => {
+    expect(weakestOf([domainStats("D1", 9, 10)])).toBeNull();
+  });
+});
+
+describe("showsAllTimeNote", () => {
+  function withAllTime(correct: number, total: number, recentCorrect: number, recentTotal: number) {
+    return {
+      ...domainStats("D1", recentCorrect, recentTotal),
+      allTime: tallyCounts(correct, total),
+    };
+  }
+
+  it("stays quiet when the all-time rate matches the recent one", () => {
+    expect(showsAllTimeNote(withAllTime(70, 100, 14, 20))).toBe(false);
+  });
+
+  it("shows a difference of three points or more", () => {
+    expect(showsAllTimeNote(withAllTime(65, 100, 14, 20))).toBe(true);
+  });
+
+  it("shows the all-time rate when the recent one is missing", () => {
+    expect(showsAllTimeNote(withAllTime(30, 50, 1, 2))).toBe(true);
+  });
+
+  it("shows nothing without enough all-time answers", () => {
+    expect(showsAllTimeNote(withAllTime(2, 3, 2, 3))).toBe(false);
+  });
+});
+
+describe("sortDomains", () => {
+  const domains = [
+    domainStats("D1", 8, 10),
+    domainStats("D2", 2, 3),
+    domainStats("D3", 5, 10),
+    domainStats("D4", 7, 10),
+  ];
+
+  it("keeps the order of the exam guide by default", () => {
+    expect(sortDomains(domains, "domain").map((item) => item.domain)).toEqual([
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+    ]);
+  });
+
+  it("puts the lowest rate first and a domain without a rate last", () => {
+    expect(sortDomains(domains, "weakest").map((item) => item.domain)).toEqual([
+      "D3",
+      "D4",
+      "D1",
+      "D2",
+    ]);
+  });
+
+  it("does not change the list it is given", () => {
+    sortDomains(domains, "weakest");
+    expect(domains[0]?.domain).toBe("D1");
+  });
+});
+
+function examOf(perDomain: ExamResult["perDomain"]): ExamResult {
+  return {
+    t: 1,
+    catalogId: "test",
+    total: 60,
+    correct: 40,
+    percent: 67,
+    perDomain,
+    timedOut: false,
+    mode: "timed",
+    durationSeconds: 100,
+  };
+}
+
+describe("exam domains", () => {
+  it("lists the rate of each domain that has questions, in domain order", () => {
+    const entry = examOf({ D3: { correct: 6, total: 8 }, D1: { correct: 12, total: 16 } });
+    expect(examDomainRates(entry)).toEqual([
+      { domain: "D1", rate: 75 },
+      { domain: "D3", rate: 75 },
+    ]);
+  });
+
+  it("skips a domain without questions", () => {
+    expect(examDomainRates(examOf({ D2: { correct: 0, total: 0 } }))).toEqual([]);
+  });
+
+  it("names the lowest domain when it is under the pass line", () => {
+    const entry = examOf({ D1: { correct: 14, total: 16 }, D4: { correct: 9, total: 16 } });
+    expect(weakestExamDomain(entry)).toBe("D4");
+  });
+
+  it("names none when every domain passed", () => {
+    const entry = examOf({ D1: { correct: 14, total: 16 }, D4: { correct: 13, total: 16 } });
+    expect(weakestExamDomain(entry)).toBeNull();
+  });
+
+  it("names none for an exam without domain results", () => {
+    expect(weakestExamDomain(examOf({}))).toBeNull();
+  });
+});
+
+function roundOf(correct: number, length: number): RoundRecord {
+  return { t: 1, catalogId: "test", length, correct, percent: 0 };
+}
+
+describe("roundsSummary", () => {
+  it("needs two rounds", () => {
+    expect(roundsSummary([roundOf(5, 10)], 5)).toBeNull();
+    expect(roundsSummary([], 5)).toBeNull();
+  });
+
+  it("averages by questions, not by rounds", () => {
+    expect(roundsSummary([roundOf(10, 10), roundOf(0, 30)], 5)).toEqual({
+      count: 2,
+      average: 25,
+      change: null,
+    });
+  });
+
+  it("compares the newest rounds with the older ones", () => {
+    const newest = [roundOf(8, 10), roundOf(8, 10)];
+    const older = [roundOf(5, 10), roundOf(5, 10)];
+    expect(roundsSummary([...newest, ...older], 2)).toEqual({ count: 2, average: 80, change: 30 });
+  });
+
+  it("reports a drop as a negative change", () => {
+    const summary = roundsSummary([roundOf(4, 10), roundOf(4, 10), roundOf(9, 10)], 2);
+    expect(summary?.change).toBe(-50);
+  });
+});
+
+describe("firstTopicOf", () => {
+  it("returns the first task statement of a domain", () => {
+    expect(firstTopicOf("D3")).toBe("3.1");
+  });
+});
+
+describe("trendShape", () => {
+  it("runs from the left edge to the right edge", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 60 },
+        { t: 2, rate: 65 },
+        { t: 3, rate: 75 },
+      ],
+      70,
+    );
+    expect(shape.points.map((point) => point.x)).toEqual([0, 50, 100]);
+  });
+
+  it("puts a higher rate higher up and keeps the target between", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 60 },
+        { t: 2, rate: 80 },
+      ],
+      70,
+    );
+    expect(shape.points[1]?.y).toBeLessThan(shape.points[0]?.y ?? 0);
+    expect(shape.targetY).toBeGreaterThan(shape.points[1]?.y ?? 100);
+    expect(shape.targetY).toBeLessThan(shape.points[0]?.y ?? 0);
+  });
+
+  it("stays inside the box for rates at the edges", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 0 },
+        { t: 2, rate: 100 },
+      ],
+      70,
+    );
+    for (const point of shape.points) {
+      expect(point.y).toBeGreaterThanOrEqual(0);
+      expect(point.y).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("does not divide by zero for a flat line on the target", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 70 },
+        { t: 2, rate: 70 },
+      ],
+      70,
+    );
+    expect(Number.isFinite(shape.targetY)).toBe(true);
+  });
+
+  it("covers at least the minimum span so a small move stays small", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 66 },
+        { t: 2, rate: 68 },
+      ],
+      70,
+    );
+    expect(shape.high - shape.low).toBeGreaterThanOrEqual(CONFIG.TREND_MIN_SPAN);
+    expect(shape.low).toBeLessThanOrEqual(66);
+    expect(shape.high).toBeGreaterThanOrEqual(70);
+  });
+
+  it("stays between 0 and 100 when the span is widened at the edge", () => {
+    const shape = trendShape(
+      [
+        { t: 1, rate: 96 },
+        { t: 2, rate: 98 },
+      ],
+      70,
+    );
+    expect(shape.high).toBeLessThanOrEqual(100);
+    expect(shape.low).toBeGreaterThanOrEqual(0);
+  });
+});

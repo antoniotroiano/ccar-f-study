@@ -1,9 +1,17 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { saveExamResults, saveFlag, saveHistory, saveRounds } from "../storage";
+import { saveExamResults, saveFlag, saveHistory, saveProgress, saveRounds } from "../storage";
+import { act } from "react";
 import type { Domain } from "../config";
 import type { HistoryEntry } from "../types";
-import { clickButton, renderApp, clickBackLink, clickSectionLink } from "../test-render";
+import {
+  EXAM_CATALOG,
+  TEST_CATALOG,
+  answerQuestion,
+  clickButton,
+  clickSectionLink,
+  renderApp,
+} from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -30,13 +38,19 @@ function historyOf(domain: Domain, flags: boolean[], startAt = 1): HistoryEntry[
   }));
 }
 
+function domainRow(domain: Domain): HTMLElement {
+  const row = screen
+    .getAllByRole("listitem")
+    .find((item) => item.querySelector(".stats-domain-code")?.textContent === domain);
+  if (!row) throw new Error(`no row for ${domain}`);
+  return row;
+}
+
 describe("statistics page", () => {
-  it("opens from the start page and leads back", () => {
+  it("opens from the navigation and shows the title", () => {
     openStats();
-    expect(screen.getByRole("heading", { name: "Stats" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your progress" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#stats");
-    clickBackLink("Home");
-    expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 
   it("says so when nothing was practised yet", () => {
@@ -44,11 +58,26 @@ describe("statistics page", () => {
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
     expect(screen.getByText("No finished rounds yet.")).toBeInTheDocument();
     expect(screen.getByText("No exam simulations yet.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Ready indicator: not yet" })).toBeInTheDocument();
-    expect(screen.getByText(/0 of 20 questions answered at least once/)).toBeInTheDocument();
+    expect(screen.getByText(/Nothing to measure yet/)).toBeInTheDocument();
+    // no dashes for rates that do not exist yet
+    expect(screen.queryByText("All time")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Your rate per domain appears after your first answers."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start a round" })).toBeInTheDocument();
   });
 
-  it("shows the rate per domain and marks a weak area", () => {
+  it("names the three readiness criteria with their own numbers", () => {
+    openStats();
+    expect(screen.getByText(/readiness criteria met/).parentElement).toHaveTextContent(
+      "0 / 3 readiness criteria met",
+    );
+    expect(screen.getByText(/domains at 70 % over the last 100 answers/)).toBeInTheDocument();
+    expect(screen.getByText(/of the questions answered once \(goal 80 %\)/)).toBeInTheDocument();
+    expect(screen.getByText(/timed exam simulations at 72 % or more/)).toBeInTheDocument();
+  });
+
+  it("shows the rate per domain and marks a weak area once", () => {
     saveHistory([
       ...historyOf(
         "D1",
@@ -61,24 +90,92 @@ describe("statistics page", () => {
       ),
     ]);
     openStats();
-    const rows = within(screen.getByRole("table")).getAllByRole("row");
-    const d1 = rows.find((row) => within(row).queryByRole("rowheader", { name: /^D1/ }));
-    const d2 = rows.find((row) => within(row).queryByRole("rowheader", { name: /^D2/ }));
-    expect(d1).toHaveTextContent("0 %");
-    expect(d1).toHaveTextContent("Weak area");
-    expect(d2).toHaveTextContent("100 %");
-    expect(d2).not.toHaveTextContent("Weak area");
+    expect(domainRow("D1")).toHaveTextContent("0 %");
+    expect(domainRow("D1")).toHaveTextContent("Weak area · 70 points under target");
+    expect(domainRow("D2")).toHaveTextContent("100 %");
+    expect(domainRow("D2")).toHaveTextContent("On target");
+    expect(domainRow("D2")).not.toHaveTextContent("Weak area");
+  });
+
+  it("gives every domain bar a name for screen readers", () => {
+    saveHistory(
+      historyOf(
+        "D2",
+        Array.from({ length: 10 }, () => true),
+      ),
+    );
+    openStats();
+    expect(
+      within(domainRow("D2")).getByRole("img", { name: "100 percent, target 70" }),
+    ).toBeInTheDocument();
   });
 
   it("calls a domain with few answers not enough data", () => {
     saveHistory(historyOf("D3", [true, true]));
     openStats();
-    const row = within(screen.getByRole("table"))
-      .getAllByRole("row")
-      .find((item) => within(item).queryByRole("rowheader", { name: /^D3/ }));
-    expect(row).toHaveTextContent("Not enough data");
-    expect(row).not.toHaveTextContent("not enough data");
-    expect(within(row!).getByTitle("not enough data")).toBeInTheDocument();
+    expect(domainRow("D3")).toHaveTextContent("Not enough data yet · 2 of 10 answers");
+    expect(domainRow("D3")).not.toHaveTextContent("Weak area");
+  });
+
+  it("names the weakest domain and starts a round in it", () => {
+    saveHistory(
+      historyOf(
+        "D1",
+        Array.from({ length: 10 }, () => false),
+      ),
+    );
+    openStats();
+    expect(screen.getByText("D1 is your weakest domain")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Practice D1" })[0]!);
+    expect(window.location.hash).toBe("#run");
+  });
+
+  it("leads from the weakest domain to its study notes", () => {
+    saveHistory(
+      historyOf(
+        "D1",
+        Array.from({ length: 10 }, () => false),
+      ),
+    );
+    openStats();
+    clickButton("Study notes D1");
+    expect(window.location.hash).toBe("#learn/1.1");
+  });
+
+  it("says there is no weak area when every rated domain is on target", () => {
+    saveHistory(
+      historyOf(
+        "D2",
+        Array.from({ length: 10 }, () => true),
+      ),
+    );
+    openStats();
+    expect(screen.getByText("No weak area right now.")).toBeInTheDocument();
+    expect(screen.queryByText(/is your weakest domain/)).not.toBeInTheDocument();
+  });
+
+  it("draws the trend once enough answers exist", () => {
+    saveHistory(
+      historyOf(
+        "D1",
+        Array.from({ length: 80 }, (_, index) => index >= 20),
+      ),
+    );
+    openStats();
+    expect(
+      screen.getByRole("img", { name: /Rate over the last 100 answers: \d+ % on .*, \d+ % now/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("draws no trend with few answers", () => {
+    saveHistory(
+      historyOf(
+        "D1",
+        Array.from({ length: 12 }, () => true),
+      ),
+    );
+    openStats();
+    expect(screen.queryByRole("img", { name: /Rate over the last/ })).not.toBeInTheDocument();
   });
 
   it("lists finished rounds and exam simulations", () => {
@@ -99,9 +196,10 @@ describe("statistics page", () => {
     openStats();
     expect(screen.getByText("7/10 · 70 %")).toBeInTheDocument();
     expect(screen.getByText("50/60 · 83 %")).toBeInTheDocument();
-    expect(
-      screen.getByText(/D1 75 % · above ≈72 % · time ran out · no time limit/),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Above ≈72 %")).toBeInTheDocument();
+    expect(screen.getByText(/time ran out · no time limit/)).toBeInTheDocument();
+    expect(screen.getByText("75 %", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getAllByText("13 Dec")).toHaveLength(2);
   });
 
   it("marks an exam below the threshold", () => {
@@ -119,31 +217,307 @@ describe("statistics page", () => {
       },
     ]);
     openStats();
-    expect(screen.getByText(/below ≈72 %/)).toBeInTheDocument();
+    expect(screen.getByText("Below ≈72 %")).toBeInTheDocument();
+  });
+
+  it("keeps the statistics of another catalog folded until asked", () => {
+    renderApp([TEST_CATALOG, EXAM_CATALOG]);
+    clickSectionLink("Stats");
+    expect(screen.getByRole("heading", { name: "More catalogs" })).toBeInTheDocument();
+    const toggle = screen.getByRole("button", { name: "Show statistics" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getAllByText("No finished rounds yet.")).toHaveLength(1);
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Hide statistics" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    // a catalog nobody has answered in shows one line instead of three empty sections
+    expect(screen.getByText("Nothing answered yet.")).toBeInTheDocument();
+    expect(screen.getAllByText("No finished rounds yet.")).toHaveLength(1);
+  });
+
+  it("lists the sections of a folded catalog once it has answers", () => {
+    saveRounds([{ t: NOW, catalogId: "exam", length: 10, correct: 7, percent: 70 }]);
+    renderApp([TEST_CATALOG, EXAM_CATALOG]);
+    clickSectionLink("Stats");
+    fireEvent.click(screen.getByRole("button", { name: "Show statistics" }));
+    expect(screen.getByText("7/10 · 70 %")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing answered yet.")).not.toBeInTheDocument();
+  });
+
+  it("hides the readiness criteria of a catalog that has one fixed round", () => {
+    const small = { ...EXAM_CATALOG, fixedRound: true };
+    renderApp([TEST_CATALOG, small]);
+    clickSectionLink("Stats");
+    expect(screen.getByText("Questions seen")).toBeInTheDocument();
+    expect(screen.queryByText("Criteria met")).not.toBeInTheDocument();
+  });
+
+  it("names the readiness criteria of a catalog with exams", () => {
+    renderApp([TEST_CATALOG, EXAM_CATALOG]);
+    clickSectionLink("Stats");
+    expect(screen.getByText("Criteria met")).toBeInTheDocument();
+  });
+});
+
+describe("leading on from the domains", () => {
+  const falseAnswers = (count: number) => Array.from({ length: count }, () => false);
+
+  it("names the domains that are not on target in the deck", () => {
+    saveHistory([
+      ...historyOf(
+        "D1",
+        Array.from({ length: 10 }, () => true),
+      ),
+      ...historyOf("D3", falseAnswers(10), 100),
+    ]);
+    openStats();
+    expect(screen.getByText(/Missing D2, D3, D4, D5/)).toBeInTheDocument();
+  });
+
+  it("offers a round in every domain under the target, not only the weakest", () => {
+    saveHistory([
+      ...historyOf("D1", falseAnswers(10)),
+      ...historyOf(
+        "D2",
+        Array.from({ length: 10 }, (_, index) => index < 6),
+        100,
+      ),
+    ]);
+    openStats();
+    expect(
+      within(domainRow("D1")).getByRole("button", { name: "Practice D1" }),
+    ).toBeInTheDocument();
+    expect(
+      within(domainRow("D2")).getByRole("button", { name: "Practice D2" }),
+    ).toBeInTheDocument();
+    expect(domainRow("D2")).toHaveTextContent("Below target · 10 points under target");
+    expect(domainRow("D2")).not.toHaveTextContent("Weak area");
+  });
+
+  it("offers no round in a domain on target or without data", () => {
+    saveHistory(
+      historyOf(
+        "D2",
+        Array.from({ length: 10 }, () => true),
+      ),
+    );
+    openStats();
+    expect(within(domainRow("D2")).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(domainRow("D4")).queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("starts a round in the chosen domain", () => {
+    saveHistory([...historyOf("D1", falseAnswers(10)), ...historyOf("D2", falseAnswers(10), 100)]);
+    openStats();
+    fireEvent.click(within(domainRow("D2")).getByRole("button", { name: "Practice D2" }));
+    expect(window.location.hash).toBe("#run");
+  });
+
+  it("puts the weakest domain first on request", () => {
+    saveHistory([
+      ...historyOf(
+        "D1",
+        Array.from({ length: 10 }, () => true),
+      ),
+      ...historyOf("D4", falseAnswers(10), 100),
+    ]);
+    openStats();
+    const codes = () =>
+      Array.from(document.querySelectorAll(".stats-domain-code")).map((item) => item.textContent);
+    expect(codes()[0]).toBe("D1");
+    const button = screen.getByRole("button", { name: "Weakest first" });
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(codes()[0]).toBe("D4");
+    expect(codes().at(-1)).not.toBe("D4");
+  });
+
+  it("names the all-time rate of a domain only when it differs from the recent one", () => {
+    // the last answers are all right, but over the years D1 was right 40 % of the time
+    saveHistory(
+      historyOf(
+        "D1",
+        Array.from({ length: 20 }, () => true),
+      ),
+    );
+    saveProgress({
+      "test::d1-0": {
+        box: 1,
+        right: 8,
+        wrong: 12,
+        last: 1,
+        byDevice: { legacy: { right: 8, wrong: 12 } },
+      },
+    });
+    openStats();
+    expect(domainRow("D1")).toHaveTextContent("100 %");
+    expect(domainRow("D1")).toHaveTextContent("40 % all time");
+    expect(domainRow("D2")).not.toHaveTextContent("all time");
+  });
+
+  it("explains what a weak area is", () => {
+    saveHistory(historyOf("D1", falseAnswers(10)));
+    openStats();
+    expect(
+      screen.getByText(/Weak area: the lowest rate among the domains under the target/),
+    ).toBeInTheDocument();
+  });
+
+  it("leads from the weakest domain of an exam to a round in it", () => {
+    saveExamResults([
+      {
+        t: NOW,
+        catalogId: "test",
+        total: 60,
+        correct: 43,
+        percent: 72,
+        perDomain: { D1: { correct: 14, total: 16 }, D4: { correct: 8, total: 16 } },
+        timedOut: false,
+        mode: "timed",
+        durationSeconds: 100,
+      },
+    ]);
+    openStats();
+    expect(screen.getByText(/lowest/)).toBeInTheDocument();
+    clickButton("Practice D4");
+    expect(window.location.hash).toBe("#run");
+  });
+
+  it("offers no round for an exam without a domain under the pass line", () => {
+    saveExamResults([
+      {
+        t: NOW,
+        catalogId: "test",
+        total: 60,
+        correct: 50,
+        percent: 83,
+        perDomain: { D1: { correct: 14, total: 16 } },
+        timedOut: false,
+        mode: "timed",
+        durationSeconds: 100,
+      },
+    ]);
+    openStats();
+    expect(screen.queryByText(/lowest/)).not.toBeInTheDocument();
+  });
+});
+
+describe("recent rounds", () => {
+  function rounds(count: number) {
+    return Array.from({ length: count }, (_, index) => ({
+      t: NOW + index * 1000,
+      catalogId: "test",
+      length: 10,
+      correct: index < count - 5 ? 5 : 8,
+      percent: index < count - 5 ? 50 : 80,
+    }));
+  }
+
+  it("summarises the rounds and says how far they moved", () => {
+    saveRounds(rounds(8));
+    openStats();
+    expect(screen.getByText(/over the last 5 rounds/).parentElement).toHaveTextContent(
+      "Average 80 % over the last 5 rounds, up 30 points on the rounds before",
+    );
+  });
+
+  it("shows the newest five rounds and the rest on request", () => {
+    saveRounds(rounds(8));
+    openStats();
+    const list = () => document.querySelectorAll("#stats-rounds li").length;
+    expect(list()).toBe(5);
+    const toggle = screen.getByRole("button", { name: "Show all 8 rounds" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(list()).toBe(8);
+    clickButton("Show fewer rounds");
+    expect(list()).toBe(5);
+  });
+
+  it("needs no toggle and no summary for a single round", () => {
+    saveRounds(rounds(1));
+    openStats();
+    expect(screen.queryByText(/Average/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument();
   });
 });
 
 describe("reported questions", () => {
-  it("explains how to report when there are none", () => {
+  it("is folded and counts the reports", () => {
+    saveFlag("test", "d1-0", "");
     openStats();
-    expect(screen.getByText(/None yet\. After answering a question/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Reported questions · 1" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Download list" })).not.toBeInTheDocument();
   });
 
-  it("lists a report and removes it", () => {
+  it("does not take room on the page while there is no report", () => {
+    openStats();
+    expect(screen.queryByText(/Reported questions/)).not.toBeInTheDocument();
+  });
+
+  it("opens with a name that says what it opens", () => {
+    saveFlag("test", "d1-0", "");
+    openStats();
+    const toggle = screen.getByRole("button", { name: "Show reported questions" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Hide reported questions" })).toBeInTheDocument();
+  });
+
+  it("names the domain instead of the id of a reported question", () => {
     saveFlag("test", "d1-0", "answer B also fits");
     openStats();
+    clickButton("Show reported questions");
     expect(screen.getByText("Question d1-0?")).toBeInTheDocument();
     expect(screen.getByText("answer B also fits")).toBeInTheDocument();
+    expect(screen.getByText(/^D1 · /)).toBeInTheDocument();
+    expect(screen.queryByText(/d1-0 ·/)).not.toBeInTheDocument();
+  });
+
+  it("leads to the study notes of the task statement of a reported question", () => {
+    saveFlag("test", "d1-0", "");
+    const catalog = {
+      ...TEST_CATALOG,
+      questions: TEST_CATALOG.questions.map((item) =>
+        item.id === "d1-0" ? { ...item, taskStatement: "1.2" } : item,
+      ),
+    };
+    renderApp([catalog]);
+    clickSectionLink("Stats");
+    clickButton("Show reported questions");
+    expect(screen.getByText(/^D1 · Task 1\.2 · /)).toBeInTheDocument();
+    clickButton("Study notes 1.2");
+    expect(window.location.hash).toBe("#learn/1.2");
+  });
+
+  it("asks before it removes a report", async () => {
+    saveFlag("test", "d1-0", "answer B also fits");
+    openStats();
+    clickButton("Show reported questions");
     clickButton("Remove report");
+    await act(async () => {});
+    await answerQuestion(false);
+    expect(screen.getByText("answer B also fits")).toBeInTheDocument();
+  });
+
+  it("removes the report after the learner agrees, and the section goes with the last one", async () => {
+    saveFlag("test", "d1-0", "answer B also fits");
+    openStats();
+    clickButton("Show reported questions");
+    clickButton("Remove report");
+    await answerQuestion(true);
     expect(screen.queryByText("answer B also fits")).not.toBeInTheDocument();
-    expect(screen.getByText(/None yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/Reported questions/)).not.toBeInTheDocument();
   });
 
   it("says when the reported question left the catalog", () => {
     saveFlag("test", "gone", "");
     openStats();
+    clickButton("Show reported questions");
     expect(screen.getByText("This question is no longer in the catalog.")).toBeInTheDocument();
+    expect(screen.getByText(/^gone · /)).toBeInTheDocument();
   });
 
   it("downloads the list as a file", async () => {
@@ -156,6 +530,7 @@ describe("reported questions", () => {
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     openStats();
+    clickButton("Show reported questions");
     fireEvent.click(screen.getByRole("button", { name: "Download list" }));
     expect(click).toHaveBeenCalledTimes(1);
     const text = await (blob as Blob | null)?.text();

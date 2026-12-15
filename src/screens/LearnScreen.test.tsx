@@ -364,7 +364,7 @@ describe("study notes: extras and practice question", () => {
     fireEvent.click(within(first).getByRole("button", { name: "Show a question" }));
     expect(within(first).getByText(/Nothing is recorded here/)).toBeInTheDocument();
     fireEvent.click(
-      within(first).getByRole("button", { name: "Practise 1.1 to count your answers" }),
+      within(first).getByRole("button", { name: "Practice 1.1 to count your answers" }),
     );
     expect(window.location.hash).toBe("#run");
   });

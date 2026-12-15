@@ -108,7 +108,21 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   catalog description, including the note that the questions are drafted by AI, runs across the full width at the bottom
   of the panel. Further catalogs come under "More catalogs", followed by a dashed "Add a catalog" tile that opens the
   catalog import in Settings.
-- **Domain gradient fixed:** the rim around the main cards (statistics and results) now uses the
+- **Stats page redesigned** (`#stats`): the dark header of Home with the title "Your progress" and "n / 3 readiness
+  criteria met", each criterion with its own number (domains on target, questions answered once, timed exams passed).
+  The panel below shows the rate of your last 100 answers with a small trend line and the target, the total over all
+  answers, and one sentence about your weakest domain with "Practice D3" and "Study notes D3" (or "Start a round"
+  when nothing is answered yet). The header names the domains that are still missing. The trend line prints its scale
+  and the target sits on its dashed line. Each domain is a row with its coloured bar, a tick at the 70 % target and one
+  status (weak area, below target, on target, not enough data) instead of a table with two verdicts; only the weakest
+  domain is red, every domain under the target offers "Practice Dn", and "Weakest first" puts the rows in order of
+  need. Rounds start with their average and how far it moved and show the newest five ("Show all 8 rounds" for the
+  rest). Exam simulations show a tick at the 72 % pass line and the verdict first, then the rate of each domain with
+  the lowest one marked and a "Practice Dn" next to it. Further catalogs keep their own statistics, folded under
+  "More catalogs" (a catalog with one fixed round shows no readiness criteria). Reported questions appear only when
+  there are some, name their domain and task statement, lead to the study notes and ask before a report is removed.
+  The bars have names for screen readers, and dates read "14 Dec". "Practice" is spelled the same everywhere.
+- **Domain gradient fixed:** the rim around the main cards (results) now uses the
   five domain colours at full strength, 7 px wide, held as plateaus and blended in the oklab colour space so no orange
   or red appears between the colours, and the title and text always sit on white inside the rim. The glow behind it is
   larger and uses four domain colours. The dark theme uses its lighter domain tones.

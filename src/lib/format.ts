@@ -22,14 +22,10 @@ export function formatRate(tally: Tally, requireMinimum: boolean): string {
   return `${tally.rate} %`;
 }
 
-// For table cells: too few answers show a dash, the cell explains it in its title (see rateNote)
+// For compact rates: too few answers show a dash
 export function formatTableRate(tally: Tally): string {
   if (tally.total < CONFIG.MIN_ANSWERS) return "–";
   return `${tally.rate} %`;
-}
-
-export function rateNote(tally: Tally): string | undefined {
-  return tally.total > 0 && tally.total < CONFIG.MIN_ANSWERS ? "not enough data" : undefined;
 }
 
 // 3725 seconds -> "1:02:05", 125 seconds -> "2:05"
@@ -46,6 +42,13 @@ export function formatCheckedDate(isoDate: string): string {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// "14 Dec", for lists of rounds and exams; an invalid time gives an empty text
+export function formatShortDate(time: number): string {
+  const date = new Date(time);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
 // The counter on the start page, split so the number can be shown large; days comes from daysToExam.

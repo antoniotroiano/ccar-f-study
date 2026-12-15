@@ -18,9 +18,16 @@ export const CONFIG = {
   READY_COVERAGE: 80, // share of the catalog (percent) that must have been answered once
   AMBER_MARGIN: 15, // amber light: within this many points below the target
 
+  TREND_STEP: 25, // the trend line gets a point after every this many answers ...
+  TREND_MIN_ANSWERS: 50, // ... and starts once a point rests on at least this many answers
+  TREND_POINTS: 12, // at most this many points
+  TREND_MIN_SPAN: 30, // the trend scale covers at least this many points, so a small move stays small
+  ALL_TIME_NOTE_MIN_DIFF: 3, // a domain row names its all-time rate only when it differs this much from the recent one
+
   HISTORY_LIMIT: 1000, // stored answers
   ROUNDS_LIMIT: 200, // stored rounds
   ROUNDS_SHOWN: 10, // rounds listed in the statistics
+  ROUNDS_FIRST_SHOWN: 5, // ... of which this many are visible before "Show all"
 
   BACKUP_REMINDER_DAYS: 30, // the start page reminds of a backup when the last one is older
   BACKUP_REMINDER_MIN_ANSWERS: 20, // ... but only once this many answers exist

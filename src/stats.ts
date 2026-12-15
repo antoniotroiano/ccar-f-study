@@ -58,9 +58,37 @@ export interface CatalogStats {
   statements: StatementStats[];
   weakDomains: DomainStats[];
   coverage: { seen: number; total: number; percent: number };
-  ready: { isReady: boolean; allGreen: boolean; coverageOk: boolean; examsOk: boolean };
+  ready: {
+    isReady: boolean;
+    allGreen: boolean;
+    coverageOk: boolean;
+    examsOk: boolean;
+    examsPassed: number; // of the latest timed exams (at most READY_EXAM_COUNT) those at the pass threshold
+  };
+  trend: TrendPoint[]; // rate of the last-answers window over time, oldest first; empty without enough answers
   rounds: RoundRecord[];
   exams: ExamResult[];
+}
+
+export interface TrendPoint {
+  t: number; // time of the newest answer in the window
+  rate: number;
+}
+
+// The rate of the last-answers window as it was after every TREND_STEP-th answer, counted back from the newest one.
+// History is in time order. Points built on fewer than TREND_MIN_ANSWERS answers are not shown.
+export function rateTrend(history: HistoryEntry[]): TrendPoint[] {
+  const points: TrendPoint[] = [];
+  for (
+    let end = history.length;
+    end >= CONFIG.TREND_MIN_ANSWERS && points.length < CONFIG.TREND_POINTS;
+    end -= CONFIG.TREND_STEP
+  ) {
+    const window = history.slice(Math.max(0, end - CONFIG.LAST_ANSWERS_WINDOW), end);
+    const correct = window.filter((entry) => entry.correct).length;
+    points.unshift({ t: history[end - 1]?.t ?? 0, rate: percent(correct, window.length) });
+  }
+  return points;
 }
 
 // What the statistics need to know besides the catalog itself
@@ -236,9 +264,10 @@ export function computeStats(catalog: Catalog, context: StatsContext): CatalogSt
   const latestExams = exams
     .filter((entry) => !entry.mode || entry.mode === "timed")
     .slice(-EXAM.READY_EXAM_COUNT);
-  const examsOk =
-    latestExams.length >= EXAM.READY_EXAM_COUNT &&
-    latestExams.every((entry) => isExamPassed(entry.correct, entry.total));
+  const examsPassed = latestExams.filter((entry) =>
+    isExamPassed(entry.correct, entry.total),
+  ).length;
+  const examsOk = latestExams.length >= EXAM.READY_EXAM_COUNT && examsPassed === latestExams.length;
 
   const allGreen = domains.length > 0 && domains.every((item) => item.light === "green");
   const coverageOk = coveragePercent >= CONFIG.READY_COVERAGE;
@@ -252,7 +281,14 @@ export function computeStats(catalog: Catalog, context: StatsContext): CatalogSt
     statements,
     weakDomains: domains.filter((item) => item.isWeak),
     coverage: { seen, total: catalog.questions.length, percent: coveragePercent },
-    ready: { isReady: allGreen && coverageOk && examsOk, allGreen, coverageOk, examsOk },
+    ready: {
+      isReady: allGreen && coverageOk && examsOk,
+      allGreen,
+      coverageOk,
+      examsOk,
+      examsPassed,
+    },
+    trend: rateTrend(history),
     rounds: loadRounds().filter(isOwn).slice(-CONFIG.ROUNDS_SHOWN).reverse(),
     exams: exams.slice(-CONFIG.ROUNDS_SHOWN).reverse(),
   };

@@ -50,7 +50,7 @@ function TaskRow({
             {item.safe} of {item.questions} learned
           </span>
           <span className="task-go">
-            Practise <Icon name="next" />
+            Practice <Icon name="next" />
           </span>
         </span>
       </button>

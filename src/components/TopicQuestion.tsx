@@ -81,7 +81,7 @@ export function TopicQuestion({ taskId, onPractice, random = Math.random }: Topi
         Nothing is recorded here.{" "}
         {onPractice ? (
           <button className="link-button" type="button" onClick={onPractice}>
-            Practise {taskId} to count your answers
+            Practice {taskId} to count your answers
           </button>
         ) : null}
       </p>
