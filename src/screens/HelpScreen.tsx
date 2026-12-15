@@ -375,6 +375,22 @@ export function HelpScreen() {
             </p>
           </>,
         ],
+        [
+          "Badges",
+          <>
+            <p>
+              The Badges block at the end of {stats} leads to your badges: milestones such as every
+              question of a domain answered once, then in box 4 or higher, then in box 5. They are
+              worked out from your answers whenever you open the page. Nothing is saved, so a badge
+              can go away when your data changes, for example after a reset or when a question is
+              added to the catalog.
+            </p>
+            <p className="hint">
+              Badges do not count answers or days in a row, and a timed mock exam is the only exam
+              that counts.
+            </p>
+          </>,
+        ],
       ],
     },
     {

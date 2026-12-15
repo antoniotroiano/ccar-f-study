@@ -15,6 +15,7 @@ export type Route =
   | { name: "cards" }
   | { name: "browse" }
   | { name: "glossary" }
+  | { name: "badges" } // milestones, worked out from the stored data
   | { name: "learn"; taskId: string | null }; // the study notes, opened at one task statement when set
 
 export const HOME_ROUTE: Route = { name: "home" };
@@ -51,7 +52,8 @@ export function routeFromHash(hash: string, catalogIds: string[]): Route {
     name === "diagnostic" ||
     name === "cards" ||
     name === "browse" ||
-    name === "glossary"
+    name === "glossary" ||
+    name === "badges"
   ) {
     return { name };
   }
@@ -92,7 +94,7 @@ export function isRunRoute(route: Route): boolean {
 export type NavName = "home" | "practice" | "learn" | "stats" | "search" | "help" | "settings";
 
 // Everything that is a way to practise belongs to Practice: its overview, the Questions page with the mock exam and the
-// diagnostic, Browse, Cards and Glossary. A run and the result belong to no place.
+// diagnostic, Browse, Cards and Glossary. Badges belong to Stats. A run and the result belong to no place.
 export function navOfRoute(route: Route): NavName | null {
   switch (route.name) {
     case "home":
@@ -104,8 +106,10 @@ export function navOfRoute(route: Route): NavName | null {
     case "cards":
     case "glossary":
       return "practice";
-    case "learn":
     case "stats":
+    case "badges":
+      return "stats";
+    case "learn":
     case "search":
     case "help":
     case "settings":

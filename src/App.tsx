@@ -11,6 +11,7 @@ import { useSearchShortcut } from "./hooks/shortcuts";
 import { useUpdateBar } from "./hooks/use-update-bar";
 import { showsTabBar } from "./router";
 import { CatalogScreen } from "./screens/CatalogScreen";
+import { BadgesScreen } from "./screens/BadgesScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { DiagnosticScreen } from "./screens/DiagnosticScreen";
 import { FlashcardsScreen } from "./screens/FlashcardsScreen";
@@ -71,6 +72,8 @@ function Screen() {
       return <BrowseScreen />;
     case "glossary":
       return <GlossaryScreen />;
+    case "badges":
+      return <BadgesScreen />;
   }
 }
 

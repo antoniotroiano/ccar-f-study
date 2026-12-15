@@ -28,6 +28,14 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   "Delete all data" cover it. A backup made by this version also loads in 0.5.0, which lists the terms as questions
   with progress in the import preview. **Glossary progress** also appears on the Stats page (terms seen and safe, in total and per domain); it stays out of the exam figures. The id `glossary` can no longer be used by an imported catalog. The texts were
   written by AI from the public docs, not from the Exam Guide, and are not independently reviewed.
+- **Badges** (`#badges`, reached from a "Badges" block on the Stats page): milestones of learning, worked out from the
+  stored data each time the page opens, so nothing is saved and no new storage key exists. A domain badge for each of
+  D1 to D5 has three levels (every question answered once, every question in box 4 or higher, every question in
+  box 5). First Diagnostic, Exam Rehearsal (a timed mock exam handed in, passed, and the last two passed), Whole
+  Syllabus (every task statement practised, every question of each answered) and Glossary (every term seen, every term in
+  box 4 or higher) complete the set. Each card shows the level as text, the open condition and how far you are. A badge is a
+  state, not a possession: it can go away when the data changes (a reset, a new question in the catalog). There are
+  no streaks and no counts of answers or days, and nothing is announced.
 - **Weakest task statements** on the Stats page, between the domains and the recent rounds: up to five task
   statements under 70 % (from 3 answers, rate over all answers), lowest first, each with a bar, the number of answers,
   "Practise" (a round of that task statement) and "Note". Without enough answers the card says so, and when none is

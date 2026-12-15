@@ -5,6 +5,7 @@ import { ExamList, RoundList } from "../components/StatsHistory";
 import { ReportedQuestions } from "../components/ReportedQuestions";
 import { StatsDeck } from "../components/StatsDeck";
 import { StatsDomains } from "../components/StatsDomains";
+import { StatsBadges } from "../components/StatsBadges";
 import { StatsGlossary } from "../components/StatsGlossary";
 import { StatsWeakest } from "../components/StatsWeakest";
 import { StatsPanel } from "../components/StatsPanel";
@@ -70,6 +71,14 @@ function StatsDetails({
             <strong>Glossary</strong> progress
           </Heading>
           <StatsGlossary />
+        </section>
+      ) : null}
+      {level === 3 && !catalog.fixedRound ? (
+        <section className="stats-section">
+          <Heading>
+            <strong>Badges</strong>
+          </Heading>
+          <StatsBadges />
         </section>
       ) : null}
       <div className="stats-history-pair">

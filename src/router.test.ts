@@ -23,6 +23,7 @@ describe("routeToHash", () => {
     expect(routeToHash({ name: "cards" })).toBe("#cards");
     expect(routeToHash({ name: "browse" })).toBe("#browse");
     expect(routeToHash({ name: "glossary" })).toBe("#glossary");
+    expect(routeToHash({ name: "badges" })).toBe("#badges");
   });
 
   it("adds the task statement to the study notes address", () => {
@@ -59,6 +60,7 @@ describe("routeFromHash", () => {
     expect(routeFromHash("#cards", IDS)).toEqual({ name: "cards" });
     expect(routeFromHash("#browse", IDS)).toEqual({ name: "browse" });
     expect(routeFromHash("#glossary", IDS)).toEqual({ name: "glossary" });
+    expect(routeFromHash("#badges", IDS)).toEqual({ name: "badges" });
     expect(routeFromHash(routeToHash({ name: "cards" }), IDS)).toEqual({ name: "cards" });
   });
 
@@ -156,8 +158,9 @@ describe("tabOfRoute", () => {
     expect(tabOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
   });
 
-  it("maps statistics to its own tab", () => {
+  it("maps statistics and badges to the Stats tab", () => {
     expect(tabOfRoute({ name: "stats" })).toBe("stats");
+    expect(tabOfRoute({ name: "badges" })).toBe("stats");
   });
 
   it("maps search, help and settings to More", () => {
@@ -217,6 +220,7 @@ describe("showsTabBar", () => {
       { name: "cards" },
       { name: "browse" },
       { name: "glossary" },
+      { name: "badges" },
       { name: "stats" },
       { name: "search" },
       { name: "help" },
