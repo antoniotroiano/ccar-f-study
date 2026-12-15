@@ -2,22 +2,36 @@
    The round is already counted and saved when this page shows. */
 import { useMemo } from "react";
 import { DiagnosticCards } from "../components/DiagnosticCards";
-import { Bar, ScoreRing, WeakBadge } from "../components/parts";
-import { ReviewItem } from "../components/ReviewItem";
-import { CONFIG, DOMAINS } from "../config";
+import { ResultDomains } from "../components/ResultDomains";
+import { ResultHero } from "../components/ResultHero";
+import { ReviewList } from "../components/ReviewList";
+import { CONFIG } from "../config";
 import { useApp } from "../context";
 import { useStartRound } from "../hooks/use-start-round";
-import { percent } from "../quiz";
+import {
+  domainResults,
+  mistakesToPractise,
+  roundDomainCounts,
+  scrollToReview,
+  weakAreasVerdict,
+  boxLine,
+  confidenceLine,
+  lowestDomainSentence,
+} from "../result-actions";
+import { diagnosticAdvice } from "../learning";
+import { loadProgress } from "../storage";
 import { computeStats } from "../stats";
 import type { FinishedRound } from "../app-state";
-import type { Rating } from "../config";
 
-const RATING_ORDER: { rating: Rating; label: string }[] = [
-  { rating: "again", label: "Wrong" },
-  { rating: "guessed", label: "Guessed" },
-  { rating: "unsure", label: "Unsure" },
-  { rating: "sure", label: "Sure" },
-];
+function reviewHeading(count: number): string {
+  if (count === 0) return "Review wrong answers";
+  return `Review ${count} wrong ${count === 1 ? "answer" : "answers"}`;
+}
+
+function diagnosticSentence(startDomains: string[]): string | undefined {
+  if (startDomains.length === 0) return undefined;
+  return `Start with ${startDomains.join(" and ")}. Only a few questions per domain, so this is a rough guide.`;
+}
 
 function ResultBody({ finished }: { finished: FinishedRound }) {
   const { state, taskStatements, navigate } = useApp();
@@ -29,64 +43,103 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
     [round.catalog, state.catalogs, taskStatements],
   );
 
+  const domainRows = useMemo(
+    () => domainResults(roundDomainCounts(results.perDomain)),
+    [results.perDomain],
+  );
+  // the round is already saved, so its wrong answers are counted in box 1
+  const mistakeCount = useMemo(
+    () => mistakesToPractise(round.catalog, loadProgress(), taskStatements),
+    [round.catalog, taskStatements],
+  );
+  const weakVerdict = weakAreasVerdict(stats);
+  const boxText = boxLine(boxes);
+  const confidenceText = confidenceLine(results.ratingCounts);
+  // the diagnostic names its own start domains, so the head and the cards say the same thing
+  const diagnosticStart = isDiagnostic ? diagnosticAdvice(results.perDomain).start : [];
+  const firstStart = diagnosticStart[0]?.domain;
+  const heroSentence = isDiagnostic
+    ? diagnosticSentence(diagnosticStart.map((item) => item.domain))
+    : (lowestDomainSentence(domainRows, true) ??
+      (results.wrong + results.guessed === 0
+        ? "Every question was right. Try a timed exam or a scenario round next."
+        : undefined));
+  const practiseDomain = (domain: string) =>
+    startRound(round.catalog, domain, state.settings.length, "mixed");
+
   return (
     <section className="screen result-screen">
-      <div className="result-hero">
-        <h1>{round.catalog.title}</h1>
-        <div className="result-hero-body">
-          <div className="result-hero-summary">
-            <ScoreRing percent={results.percent} />
-            <p>
-              {results.correct} correct, {results.wrong} wrong
-              {results.guessed ? `, ${results.guessed} guessed` : ""}
-              <br />
-              {results.total} questions
-            </p>
-          </div>
-          <div className="button-row">
-            {isDiagnostic ? null : (
-              <button
-                className="button"
-                type="button"
-                onClick={() =>
-                  startRound(round.catalog, round.domainFilter, round.requestedLength, round.mode)
-                }
-              >
-                Next round
-              </button>
-            )}
-            <button
-              className={`button${isDiagnostic ? "" : " secondary"}`}
-              type="button"
-              onClick={() => navigate({ name: "home" })}
-            >
-              Back to catalogs
-            </button>
-          </div>
-        </div>
-      </div>
+      <ResultHero
+        percent={results.percent}
+        headline={isDiagnostic ? "Diagnostic complete" : "Round complete"}
+        correct={results.correct}
+        outOf={results.total}
+        facts={[
+          <span key="catalog">{round.catalog.title}</span>,
+          <span key="wrong">
+            <b>{results.wrong}</b> wrong
+          </span>,
+          ...(results.guessed
+            ? [
+                <span key="guessed">
+                  <b>{results.guessed}</b> guessed (counts as not correct)
+                </span>,
+              ]
+            : []),
+        ]}
+        say={heroSentence}
+        onBack={() => navigate({ name: "home" })}
+      >
+        {firstStart ? (
+          <button
+            className="button"
+            type="button"
+            onClick={() => startRound(round.catalog, firstStart, state.settings.length, "mixed")}
+          >
+            Practice {firstStart}
+          </button>
+        ) : null}
+        {isDiagnostic || mistakeCount === 0 ? null : (
+          <button
+            className="button"
+            type="button"
+            onClick={() => startRound(round.catalog, "all", state.settings.length, "mistakes")}
+          >
+            Practice my mistakes ({mistakeCount})
+          </button>
+        )}
+        {isDiagnostic ? null : (
+          <button
+            className={`button${mistakeCount === 0 ? "" : " link"}`}
+            type="button"
+            onClick={() =>
+              startRound(round.catalog, round.domainFilter, round.requestedLength, round.mode)
+            }
+          >
+            Next round
+          </button>
+        )}
+        <button
+          className={`button${isDiagnostic && !firstStart ? "" : " link"}`}
+          type="button"
+          onClick={() => navigate({ name: "home" })}
+        >
+          Back to catalogs
+        </button>
+        {results.wrongQuestions.length === 0 ? null : (
+          <button className="button link" type="button" onClick={scrollToReview}>
+            Review {results.wrongQuestions.length} wrong
+          </button>
+        )}
+      </ResultHero>
       <div className="two-col">
-        <div>
-          <h2>By domain</h2>
-          <ul className="domain-list">
-            {DOMAINS.map((domain) => {
-              const entry = results.perDomain[domain];
-              if (!entry) return null;
-              const total = entry.correct + entry.wrong;
-              const score = percent(entry.correct, total);
-              return (
-                <li className="domain-row" key={domain}>
-                  <span className="domain-name" data-domain={domain}>
-                    {domain}
-                  </span>
-                  <Bar percent={score} />
-                  <span className="domain-score">
-                    {entry.correct}/{total} · {score} %
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="result-start">
+          {isDiagnostic ? null : (
+            <>
+              <h2>By domain</h2>
+              <ResultDomains rows={domainRows} onPractice={practiseDomain} />
+            </>
+          )}
           {isDiagnostic ? (
             <>
               <h2>Where to start</h2>
@@ -110,48 +163,39 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
               <p className="hint">This result is saved on the Diagnostic page.</p>
             </>
           ) : null}
-          <h2>Where your questions are now</h2>
-          <ul className="box-list">
-            {Object.entries(boxes).map(([box, count]) => (
-              <li className="box-chip" key={box}>
-                <span className="box-name">Box {box}</span>
-                <strong>{count}</strong>
-              </li>
-            ))}
-          </ul>
-          <p className="hint">
-            Ratings this round:{" "}
-            {RATING_ORDER.map(
-              ({ rating, label }) => `${label} ${results.ratingCounts[rating]}`,
-            ).join(" · ")}
-          </p>
-          <h2>Weak areas</h2>
-          {stats.weakDomains.length > 0 ? (
-            <ul className="weak-list">
-              {stats.weakDomains.map((item) => (
-                <li key={item.domain}>
-                  <WeakBadge /> <strong>{item.domain}</strong> · {item.recent.rate} % over your last{" "}
-                  {item.recent.total} answers
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="hint">No weak areas right now.</p>
-          )}
         </div>
-        <div>
-          <h2>Review wrong answers</h2>
-          {results.wrongQuestions.length === 0 ? (
-            <p className="notice">No wrong answers. Well done!</p>
-          ) : (
-            results.wrongQuestions.map((item) => (
-              <ReviewItem
-                key={`${item.question.id}-${item.question.repeatNumber}`}
-                catalog={round.catalog}
-                question={item.question}
-                selected={item.selected}
-              />
-            ))
+        <ReviewList
+          className="result-review"
+          catalog={round.catalog}
+          entries={results.wrongQuestions}
+          heading={reviewHeading}
+          emptyText="No wrong answers. Well done!"
+        />
+        <div className="result-rest">
+          <h2>This round</h2>
+          {boxText ? <p>{boxText}</p> : null}
+          {confidenceText ? <p className="hint">{confidenceText}</p> : null}
+          {isDiagnostic ? null : (
+            <>
+              <h2>Weak areas</h2>
+              {weakVerdict.kind === "weak" ? (
+                <ul className="weak-list">
+                  {weakVerdict.domains.map((item) => (
+                    <li key={item.domain}>
+                      <strong>{item.domain}</strong> · {item.recent.rate} % over your last{" "}
+                      {item.recent.total} answers
+                    </li>
+                  ))}
+                </ul>
+              ) : weakVerdict.kind === "clear" ? (
+                <p className="hint">No weak areas right now.</p>
+              ) : (
+                <p className="hint">
+                  Too few answers to name a weak area yet. A domain is rated after{" "}
+                  {CONFIG.MIN_ANSWERS} recent answers.
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -471,8 +471,8 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
   Notes-Kopf: Kopfzeile ("‹ Home", "Result"), große Zahl in Tinte (Ziffern 800, "%" dünn 200), rechts Satz und Kennzahl
   mit grauem Nenner, 4-px-Balken (bei Prüfungen mit Marke bei 72 %), Eckdaten, ein Satz mit dem nächsten Schritt und
   genau ein schwarzer Button. Darunter "By domain" und "Review" als weiße Listen mit Haarlinien wie die Task Statements.
-  Mockup `docs/0.5.0/mockups/end.html`. Der bunte Verlaufsrand ist für die ganze App verworfen (`--rim-domains` bleibt
-  nur, bis die letzten Stellen umgebaut sind).
+  Mockup `docs/0.5.0/mockups/end.html`. Der bunte Verlaufsrand ist für die ganze App verworfen; die Tokens `--rim-domains`
+  und `--glow-domains` sind aus `src/styles.css` entfernt.
 - **Der Stapel der Karteikarten** (zwei schräge Karten hinter der obersten) ist die einzige Stelle mit schrägen
   Elementen.
 - **Pillen** für Filter, Auswahl, Timer, Markieren und das Suchfeld. Buttons mit Fläche haben 12 px.

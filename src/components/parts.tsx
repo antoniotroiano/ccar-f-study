@@ -15,28 +15,6 @@ export function Bar({ percent, domain }: { percent: number; domain?: Domain }) {
   );
 }
 
-const RING_RADIUS = 52;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-export function ScoreRing({ percent }: { percent: number }) {
-  const filled = (percent / 100) * RING_CIRCUMFERENCE;
-  return (
-    <div className="ring" role="img" aria-label={`Score ${percent} percent`}>
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle className="ring-track" cx="60" cy="60" r={RING_RADIUS} />
-        <circle
-          className="ring-fill"
-          cx="60"
-          cy="60"
-          r={RING_RADIUS}
-          strokeDasharray={`${filled.toFixed(1)} ${RING_CIRCUMFERENCE.toFixed(1)}`}
-        />
-      </svg>
-      <span className="ring-value">{percent} %</span>
-    </div>
-  );
-}
-
 export function WeakBadge() {
   return (
     <span className="badge-weak">

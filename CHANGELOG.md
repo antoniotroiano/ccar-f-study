@@ -94,9 +94,8 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   status is a half-filled grey dot instead of an orange one. In the study notes, the task statements are one grouped
   list with a chevron on every fold-out, the tables use only hairlines, and finished exercises are crossed out. The choice buttons (questions per round, domain, scenario) are
   pills. Settings is one white card per group. The "Reset progress" and "Delete all data" buttons are plain outlined
-  buttons instead of red ones, because red now only means a wrong answer; the confirmation dialogs stay. The result of
-  a round and of an exam is the main card of its page (a rim in the domain colours, one soft glow, the buttons below
-  the score), and the domains in the result lists carry their tag. On the flashcards, the domains are a list with a
+  buttons instead of red ones, because red now only means a wrong answer; the confirmation dialogs stay. The domains
+  in the result lists carry their tag. On the flashcards, the domains are a list with a
   colour dot and a chevron, and the card shows two cards behind it while more than one is left. The search field is a
   pill, the matching study notes are one grouped list, and the fold-outs of the Help page use the same chevron as
   everywhere else instead of a plus and a minus. On the catalog page, the round setup, the exam setup and the domain
@@ -145,10 +144,21 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   phones the buttons stay above the tab bar. At the end, the page says how many cards needed another look (kept only
   on screen, nothing is stored) and offers Start again, Other domain and Practice. Leaving a deck that is more than
   half done asks first, and the domain you came from is chosen again.
-- **Domain gradient fixed:** the rim around the main cards (results) now uses the
-  five domain colours at full strength, 7 px wide, held as plateaus and blended in the oklab colour space so no orange
-  or red appears between the colours, and the title and text always sit on white inside the rim. The glow behind it is
-  larger and uses four domain colours. The dark theme uses its lighter domain tones.
+- **Result page redesigned** (`#end`, after a round, a diagnostic or a mock exam). The head is built like the Notes
+  page and has no coloured rim, no glow and no card: a bar with "Home", the score as a large numeral with its sentence
+  ("Below the pass line", "Round complete"), a thin bar (a mock exam shows the 72 % pass line on it), the facts, one
+  sentence about the next step and one filled button.
+  - **"Practice my mistakes (N)"** is the first action of a round and of an exam, and each domain with a missed
+    question has its own "Practice D3". The domains are listed weakest first.
+  - **The review is shorter and can be filtered.** Each row shows the domain, the task statement and what happened
+    ("Wrong", "Incomplete", "Not answered") and cuts the question after two lines. A heading counts the questions,
+    chips filter by status or domain (only chips that narrow the list), and "Review N" in the head jumps to it. On a
+    phone the review comes before the boxes.
+  - **Plainer statements:** the boxes are one line ("After this round: 8 in box 1 · 2 in box 2."), the confidence is
+    one line without the wrong answers, a first round no longer says "No weak areas right now" (it says that there
+    are too few answers), the pace of an exam shows from five answers on, and the pass line sentence names the
+    distance in points. The diagnostic result no longer lists the domains twice.
+  - The page ends above the home indicator of a phone (`env(safe-area-inset-bottom)`).
 - **Round and exam screens redesigned** (the running view, `#run`):
   - A question is a card: the domain tag and the scenario title share one line, and on a phone the text is cut after
     three lines with "Read all", so the first answers are on screen. An open scenario stays open for the next

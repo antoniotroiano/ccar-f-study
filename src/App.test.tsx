@@ -418,8 +418,9 @@ describe("question screen", () => {
     }
     fireEvent.click(wrongOption());
     clickButton("Show results");
-    expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
-    expect(screen.getByText(/0 correct, 5 wrong/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Round complete" })).toBeInTheDocument();
+    expect(document.querySelector(".result-figure")).toHaveTextContent("0 / 5 correct");
+    expect(document.querySelector(".result-facts")).toHaveTextContent("5 wrong");
     expect(loadHistory()).toHaveLength(5);
     expect(window.location.hash).toBe("#end");
     clickButton("Back to catalogs");

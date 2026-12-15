@@ -259,13 +259,25 @@ describe("submitting", () => {
 
   it("shows the result and records answers and result after confirming", async () => {
     await submitAfterOneAnswer(true);
-    expect(screen.getByRole("heading", { name: "Exam: Exam catalog" })).toBeInTheDocument();
-    expect(screen.getByText(/1 of 60 correct/)).toBeInTheDocument();
-    expect(screen.getByText(/59 not answered/)).toBeInTheDocument();
-    expect(screen.getByText(/Below the approximate pass threshold of 72 %/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Below the pass line" })).toBeInTheDocument();
+    expect(document.querySelector(".result-figure")).toHaveTextContent("1 / 60 correct");
+    expect(document.querySelector(".result-facts")).toHaveTextContent("59 not answered");
+    expect(screen.getByText(/points below the approximate pass line/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /pass line 72 percent/ })).toBeInTheDocument();
     expect(loadHistory()).toHaveLength(1);
     expect(loadExamResults()).toHaveLength(1);
     expect(window.location.hash).toBe("#end");
+  });
+
+  it("offers to practise the mistakes of the exam", async () => {
+    await submitAfterOneAnswer(false);
+    clickButton("Practice my mistakes (1)");
+    expect(screen.getByRole("heading", { name: /Question 1 of 1/ })).toBeInTheDocument();
+  });
+
+  it("offers no mistakes button when nothing is in box 1", async () => {
+    await submitAfterOneAnswer(true);
+    expect(screen.queryByRole("button", { name: /Practice my mistakes/ })).not.toBeInTheDocument();
   });
 
   it("lists the wrong and unanswered questions to review", async () => {
@@ -273,6 +285,24 @@ describe("submitting", () => {
     expect(document.querySelectorAll("details.review-item")).toHaveLength(60);
     // the 59 unanswered questions say so (closed items stay in the DOM)
     expect(screen.getAllByText("You did not answer this question.")).toHaveLength(59);
+  });
+
+  it("counts the review in its heading and shows the status in each row", async () => {
+    await submitAfterOneAnswer(false);
+    expect(screen.getByRole("heading", { name: "Review 60 questions" })).toBeInTheDocument();
+    expect(document.querySelectorAll(".review-status")).toHaveLength(60);
+    expect(screen.getAllByText("Not answered", { selector: ".review-status" })).toHaveLength(59);
+  });
+
+  it("filters the review to the questions that were not answered", async () => {
+    await submitAfterOneAnswer(false);
+    fireEvent.click(screen.getByRole("button", { name: "Not answered 59" }));
+    expect(document.querySelectorAll("details.review-item")).toHaveLength(59);
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 59 of 60");
+    fireEvent.click(screen.getByRole("button", { name: "Wrong 1" }));
+    expect(document.querySelectorAll("details.review-item")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "All 60" }));
+    expect(document.querySelectorAll("details.review-item")).toHaveLength(60);
   });
 
   it("notes that an untimed exam is not comparable", async () => {

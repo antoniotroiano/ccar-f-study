@@ -30,12 +30,19 @@ describe("round result", () => {
     startRound();
     finishRound(true);
     expect(screen.getByRole("img", { name: "Score 100 percent" })).toBeInTheDocument();
-    expect(screen.getByText(/5 correct, 0 wrong/)).toBeInTheDocument();
-    expect(screen.getByText("Where your questions are now")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Ratings this round: Wrong 0 · Guessed 0 · Unsure 0 · Sure 5/),
-    ).toBeInTheDocument();
+    expect(document.querySelector(".result-figure")).toHaveTextContent("5 / 5 correct");
+    expect(document.querySelector(".result-facts")).toHaveTextContent("0 wrong");
+    expect(screen.getByText("After this round: 5 in box 2.")).toBeInTheDocument();
+    expect(screen.getByText("How sure you were: 5 sure.")).toBeInTheDocument();
     expect(screen.getByText("No wrong answers. Well done!")).toBeInTheDocument();
+  });
+
+  it("does not claim 'no weak areas' after a first round with few answers", () => {
+    renderApp();
+    startRound();
+    finishRound(true);
+    expect(screen.queryByText("No weak areas right now.")).not.toBeInTheDocument();
+    expect(screen.getByText(/Too few answers to name a weak area yet/)).toBeInTheDocument();
   });
 
   it("counts a guessed answer separately", () => {
@@ -50,7 +57,9 @@ describe("round result", () => {
     }
     fireEvent.click(wrongOption());
     clickButton("Show results");
-    expect(screen.getByText(/0 correct, 4 wrong, 1 guessed/)).toBeInTheDocument();
+    expect(document.querySelector(".result-figure")).toHaveTextContent("0 / 5 correct");
+    expect(document.querySelector(".result-facts")).toHaveTextContent("4 wrong");
+    expect(document.querySelector(".result-facts")).toHaveTextContent("1 guessed");
   });
 
   it("lists wrong answers to review and opens the explanation", () => {
@@ -69,6 +78,39 @@ describe("round result", () => {
     finishRound(true);
     clickButton("Next round");
     expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
+  });
+
+  it("offers to practise the mistakes of a round with wrong answers", () => {
+    renderApp();
+    startRound();
+    finishRound(false);
+    clickButton("Practice my mistakes (5)");
+    expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
+  });
+
+  it("offers no mistakes button after a round without wrong answers", () => {
+    renderApp();
+    startRound();
+    finishRound(true);
+    expect(screen.queryByRole("button", { name: /Practice my mistakes/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next round" })).toBeInTheDocument();
+  });
+
+  it("starts a round for a domain with a missed question", () => {
+    renderApp();
+    startRound();
+    finishRound(false);
+    // the five questions are drawn at random, so any domain with a missed question may be shown
+    const [domainButton] = screen.getAllByRole("button", { name: /^Practice D\d/ });
+    fireEvent.click(domainButton as HTMLElement);
+    expect(screen.getByRole("heading", { name: /Question 1 of/ })).toBeInTheDocument();
+  });
+
+  it("has no domain button when every question of the domain was right", () => {
+    renderApp();
+    startRound();
+    finishRound(true);
+    expect(screen.queryByRole("button", { name: /^Practice D\d/ })).not.toBeInTheDocument();
   });
 
   it("leads back to the start page", () => {
