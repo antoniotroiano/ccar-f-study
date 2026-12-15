@@ -1,10 +1,11 @@
 /* Bar at the top of every screen: the title (leads home) and, from 640 px up, the places and the theme switch.
    On a phone the places live in the tab bar and behind its "More" tab.
    On Home and Stats the bar lies on the dark header (class site-bar-home) and takes its light colours.
+   During a round or exam (class site-bar-run) the links are muted, so they do not compete with the question.
    Safe areas: the CSS pads .site-bar with env(safe-area-inset-top) and the sides. */
 import { useApp } from "../context";
 import { mainItems, MORE_ITEMS } from "../nav";
-import { HOME_ROUTE, navOfRoute } from "../router";
+import { HOME_ROUTE, isRunRoute, navOfRoute } from "../router";
 import { Icon } from "./Icon";
 import { NavLink } from "./NavLink";
 
@@ -22,7 +23,9 @@ export function TopBar() {
   ];
 
   return (
-    <header className={`site-bar${onDeck ? " site-bar-home" : ""}`}>
+    <header
+      className={`site-bar${onDeck ? " site-bar-home" : ""}${isRunRoute(state.route) ? " site-bar-run" : ""}`}
+    >
       <div className="site-bar-inner">
         <NavLink className="site-brand" route={HOME_ROUTE} isCurrent={currentNav === "home"}>
           CCAR-F Study

@@ -302,7 +302,7 @@ describe("question screen", () => {
     expect(screen.getByText("Correct")).toBeInTheDocument();
     expect(screen.getByText("How well did you know it?")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Guessed" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
   it("rates a right answer and then allows Next", () => {
@@ -315,15 +315,13 @@ describe("question screen", () => {
     expect(loadHistory()).toMatchObject([{ correct: true }]);
   });
 
-  it("rates a wrong answer automatically and explains where the question goes", () => {
+  it("counts a wrong answer at once and says that it comes back", () => {
     renderApp();
     openQuestionScreen();
     fireEvent.click(wrongOption());
     expect(screen.getByText("Not quite")).toBeInTheDocument();
-    expect(screen.getByText("Rated: Wrong (automatic)")).toBeInTheDocument();
-    expect(
-      screen.getByText("It goes to box 1 and comes back in a later round."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Counted as wrong.")).toBeInTheDocument();
+    expect(screen.getByText("It comes back in a later round.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
 

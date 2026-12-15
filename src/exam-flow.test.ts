@@ -144,13 +144,17 @@ describe("moving between questions", () => {
     expect(exam.visitStart).toBe(START);
   });
 
-  it("lets only answered questions and the next open one be opened", () => {
+  it("lets any question of the exam be opened, answered or not", () => {
     const exam = newExam();
-    expect(canOpenQuestion(exam, 0, 0)).toBe(true);
-    expect(canOpenQuestion(exam, 1, 0)).toBe(false);
-    expect(canOpenQuestion(exam, 3, 3)).toBe(true);
-    expect(canOpenQuestion(exam, 60, 60)).toBe(false);
-    expect(canOpenQuestion(exam, -1, 0)).toBe(false);
+    expect(canOpenQuestion(exam, 0)).toBe(true);
+    expect(canOpenQuestion(exam, 17)).toBe(true);
+    expect(canOpenQuestion(exam, exam.questions.length - 1)).toBe(true);
+  });
+
+  it("does not open a question outside the exam", () => {
+    const exam = newExam();
+    expect(canOpenQuestion(exam, exam.questions.length)).toBe(false);
+    expect(canOpenQuestion(exam, -1)).toBe(false);
   });
 });
 

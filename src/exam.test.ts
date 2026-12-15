@@ -1,3 +1,4 @@
+import { requiredSelections } from "./quiz";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   applyExamTracking,
@@ -5,10 +6,11 @@ import {
   createExam,
   examAvailability,
   examPace,
+  reachedAnnouncements,
   examPlanDelayMs,
   examQuotas,
   examRemainingMs,
-  firstUnansweredIndex,
+  isPaceKnown,
   isExamAnswered,
   isExamPassed,
   pauseExam,
@@ -179,7 +181,6 @@ describe("answering", () => {
     selectExamOption(exam, 2);
     expect(isExamAnswered(exam, 1)).toBe(true);
     expect(countExamAnswered(exam)).toBe(1);
-    expect(firstUnansweredIndex(exam)).toBe(0);
   });
 
   it("locks a checked answer in review mode", () => {
@@ -349,5 +350,44 @@ describe("recordExamResult", () => {
         durationSeconds: 60,
       },
     ]);
+  });
+});
+
+describe("pace line", () => {
+  it("is not known before the first answers", () => {
+    expect(isPaceKnown(smallExam())).toBe(false);
+  });
+
+  it("is known from five answered questions", () => {
+    const exam = smallExam();
+    exam.questions = [...exam.questions, ...exam.questions]; // six single-answer slots are enough here
+    const singles = exam.questions.map((question) => requiredSelections(question) === 1);
+    exam.answers = exam.questions.map((_, index) => (singles[index] ? [0] : null));
+    expect(countExamAnswered(exam)).toBe(4);
+    expect(isPaceKnown(exam)).toBe(false);
+    exam.answers[1] = [1, 2];
+    expect(countExamAnswered(exam)).toBe(5);
+    expect(isPaceKnown(exam)).toBe(true);
+  });
+});
+
+describe("time announcements", () => {
+  const MINUTE = 60_000;
+
+  it("has none while plenty of time is left", () => {
+    expect(reachedAnnouncements(30 * MINUTE)).toEqual([]);
+  });
+
+  it("reaches the ten minute point at ten minutes", () => {
+    expect(reachedAnnouncements(10 * MINUTE)).toEqual([10]);
+  });
+
+  it("reaches both points in the last minute", () => {
+    expect(reachedAnnouncements(59_000)).toEqual([10, 1]);
+  });
+
+  it("has none without a time limit or when time is up", () => {
+    expect(reachedAnnouncements(Infinity)).toEqual([]);
+    expect(reachedAnnouncements(0)).toEqual([]);
   });
 });

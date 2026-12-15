@@ -89,5 +89,7 @@ export const EXAM = {
   READY_EXAM_COUNT: 2, // this many latest exams must reach the pass threshold for a green indicator
   PACE_SLOWEST: 3, // slowest questions listed in the pace summary
   WARN_MINUTES: 10, // timer turns to a warning below this
+  ANNOUNCE_MINUTES: [10, 1], // a screen reader is told once when the time left falls to these
+  PACE_MIN_ANSWERS: 5, // the pace line shows only after this many answers, before that it says nothing
   RESULTS_LIMIT: 100, // stored exam results
 } as const;

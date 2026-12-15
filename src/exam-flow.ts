@@ -100,9 +100,9 @@ export function checkAnswer(exam: Exam): boolean | null {
   return saveExamState(exam);
 }
 
-// No skipping: only answered questions and the next open one can be opened.
-export function canOpenQuestion(exam: Exam, index: number, firstOpen: number): boolean {
-  return index >= 0 && index < exam.questions.length && index <= firstOpen;
+// Any question can be opened, answered or not: the learner may skip and come back. Unanswered ones count as wrong.
+export function canOpenQuestion(exam: Exam, index: number): boolean {
+  return index >= 0 && index < exam.questions.length;
 }
 
 export function moveToQuestion(exam: Exam, index: number, now: number = Date.now()): boolean {

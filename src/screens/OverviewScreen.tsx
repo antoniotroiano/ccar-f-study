@@ -61,6 +61,11 @@ export function OverviewScreen() {
               disabled={index > reachable}
               onClick={() => open(index)}
             >
+              {answer ? (
+                <span className="qcell-state">
+                  <Icon name={answer.isCorrect ? "check" : "cross"} />
+                </span>
+              ) : null}
               {index + 1}
               {question.isRepeat ? <span className="qcell-tag">R</span> : null}
             </button>
@@ -68,7 +73,7 @@ export function OverviewScreen() {
         })}
       </div>
       <p className="hint">
-        Green = correct. Red = wrong. Outline = open. R = repeat of a wrong question.
+        Tick = correct. Cross = wrong. Outline = open. R = repeat of a wrong question.
       </p>
       <div className="button-row">
         <button

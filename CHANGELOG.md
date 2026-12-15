@@ -137,6 +137,24 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   five domain colours at full strength, 7 px wide, held as plateaus and blended in the oklab colour space so no orange
   or red appears between the colours, and the title and text always sit on white inside the rim. The glow behind it is
   larger and uses four domain colours. The dark theme uses its lighter domain tones.
+- **Round and exam screens redesigned** (the running view, `#run`):
+  - A question is a card: the domain tag and the scenario title share one line, and on a phone the text is cut after
+    three lines with "Read all", so the first answers are on screen. An open scenario stays open for the next
+    question of the same scenario. All fold-outs use one chevron.
+  - Progress shows right and wrong by shape too: dots with a tick or a cross (up to 12 questions), thin segments with
+    an outline and a hatched, taller wrong one above that. The round overview cells carry a tick or a cross.
+  - After an answer the screen scrolls so the end of the options stays in sight above the verdict. The rating
+    ("How well did you know it?") sits under the verdict, so the bottom bar keeps one height. Wording is plainer
+    ("Counted as wrong.", "It comes back in a later round."). Chosen options in a Select 2 question keep their letter.
+  - Hovering an option only changes its border (a filled option means selected), source links have a 44 px tap area,
+    and the site links are lighter during a run.
+  - **Exam:** you can move on without an answer and open any question from the overview (unanswered questions still
+    count as wrong). Mark and Overview moved into the bottom bar, the overview has its own bar with Back and Submit,
+    marked questions are cut to two lines, and the pace line appears after five answers. Mark and Overview show their
+    words from 460 px wide, below that only the icon. The exam always shows the whole question (only rounds cut it on a phone). A screen reader is told when
+    10 minutes and 1 minute are left; the timer itself looks as before.
+  - **On a touch screen "Check before answering" is on by default**, so a tap while scrolling no longer counts at
+    once. A choice you saved earlier is kept, and Settings can switch it off.
 
 **Fixed**
 

@@ -617,33 +617,91 @@ p {
 }
 
 .topbar .bar,
-.segments {
+.progress-marks {
   flex: 1;
 }
 
-.segments {
+.progress-marks {
   display: flex;
-  gap: 3px;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
 }
 
+/* Dots (up to 12 questions): an empty ring, a tick on right, a cross on wrong */
+.dot {
+  display: grid;
+  place-items: center;
+  flex: 0 1 14px;
+  aspect-ratio: 1;
+  min-width: 8px;
+  border: 1.5px solid var(--line-ui);
+  border-radius: 50%;
+  color: var(--bg);
+}
+.dot .icon {
+  width: 80%;
+  height: 80%;
+  stroke-width: 3.4;
+}
+.dot.right {
+  border-color: var(--right);
+  background: var(--right);
+}
+.dot.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong);
+}
+.dot.current {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px; /* stays inside the 4 px gap, so it never touches the next mark */
+}
+
+/* Phones: with Mark and Overview beside it, the Back button of the exam bar keeps only its arrow (it has a label
+   for screen readers), so Next is never pushed past the edge (measured at 375 px) */
+@media (max-width: 559px) {
+  .action-bar .back-label {
+    display: none;
+  }
+  .action-bar .button:has(.back-label) {
+    flex: none;
+    width: 46px;
+    padding: 0;
+  }
+  .action-bar-inner {
+    gap: 8px;
+  }
+}
+
+/* Very narrow phones: the Pause button keeps only its icon (it has an aria-label), so the marks fit */
+@media (max-width: 359px) {
+  .pause-button {
+    padding: 0 12px;
+  }
+  .pause-button span {
+    display: none;
+  }
+}
+
+/* Segments (13 to 60 questions): idle has an outline, wrong is taller and hatched */
 .segment {
   flex: 1;
-  height: 6px;
+  height: 8px;
+  border: 1.5px solid var(--line-ui);
   border-radius: var(--radius-full);
-  background: var(--line);
-  transition: background-color 150ms ease-out;
 }
-
 .segment.right {
-  background: var(--right-line);
+  border-color: var(--right);
+  background: var(--right);
 }
 .segment.wrong {
-  background: var(--wrong-line);
+  height: 12px;
+  border-color: var(--wrong);
+  background: repeating-linear-gradient(135deg, var(--wrong) 0 3px, transparent 3px 5px);
 }
 .segment.current {
-  box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 4px var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .counter {
@@ -752,9 +810,9 @@ p {
 }
 
 @media (hover: hover) {
+  /* border only: a filled option means "selected" */
   .option:hover:not(:disabled, [aria-disabled="true"]) {
     border-color: var(--primary);
-    background: var(--primary-soft);
   }
 }
 .option:active:not(:disabled) {
@@ -903,8 +961,17 @@ p {
 }
 
 .why-others summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
   font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+.why-others summary::-webkit-details-marker {
+  display: none;
 }
 .why-others ul {
   display: grid;
@@ -934,6 +1001,8 @@ p {
   font-size: 0.9375rem;
 }
 .source a {
+  display: inline-block;
+  padding: 13px 0; /* 44 px tap area around the 18 px line */
   color: var(--primary);
 }
 
@@ -1079,6 +1148,31 @@ p {
 
 .action-bar .button:last-child {
   flex: 1;
+}
+
+/* Mark and Overview of the exam, between Back and the main action. They show their word where there is room
+   (from 460 px, measured: at 414 px Next would be pushed past the edge), below that only the icon (the aria-label and the title carry the name). */
+.action-bar .button.icon-only {
+  flex: none;
+  gap: 6px;
+  padding: 0 14px;
+}
+.action-bar .button.icon-only.on {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.icon-label {
+  white-space: nowrap;
+}
+@media (max-width: 459px) {
+  .icon-label {
+    display: none;
+  }
+  .action-bar .button.icon-only {
+    width: 46px;
+    padding: 0;
+  }
 }
 
 /* Results */
@@ -1545,38 +1639,22 @@ p {
   color: var(--ink-soft);
 }
 
-.screen.with-action-bar.tall-bar {
-  padding-bottom: 168px;
-}
-
-.action-bar .button.compact {
-  flex: none;
-  padding: 0 14px;
-}
-
+/* The rating sits in the feedback card, so the action bar keeps one height */
 .rating-group {
-  flex: 1;
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  margin: 4px 0 12px;
 }
 .rating-prompt {
-  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--ink-soft);
 }
 .rating-buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-.action-bar .rating-group .button {
-  flex: none;
-}
-
 .button.rating {
-  flex-direction: column;
-  gap: 0;
-  min-height: 56px;
+  min-height: 48px;
   padding: 0 8px;
   line-height: 1.2;
 }
@@ -1596,10 +1674,6 @@ p {
     background: var(--primary-soft);
     border-color: var(--primary);
   }
-}
-
-.action-bar-inner {
-  align-items: flex-end;
 }
 
 /* Results: boxes and weak areas */
@@ -2259,52 +2333,16 @@ p {
   color: var(--on-primary);
 }
 
+/* Answered count and pace above the question card; Mark and Overview sit in the action bar */
 .exam-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.exam-meta .hint {
-  margin: 0;
-}
-/* Each text stays in one piece; on a narrow screen they wrap as whole lines and the buttons go below */
-.exam-meta {
-  flex-wrap: wrap;
-}
-.exam-meta-text {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
-  flex: 1 1 12rem;
+  margin: 0 0 4px;
 }
-.exam-meta-text .hint {
+.exam-meta .hint {
+  margin: 0;
   white-space: nowrap;
-}
-
-.mark-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--line-ui);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mark-button.on {
-  border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
-  background: var(--primary-soft);
-  color: var(--ink);
 }
 
 .option.selected {
@@ -2322,7 +2360,9 @@ p {
 
 .exam-overview-title {
   margin: 0;
+  font-size: 1.125rem;
   font-weight: 700;
+  color: var(--ink);
 }
 
 .qgrid {
@@ -2375,29 +2415,77 @@ p {
   background: var(--primary-soft);
 }
 
-/* Scenario context */
-.scenario {
-  margin: 4px 0 14px;
-  padding: 10px 14px;
-  border-radius: var(--radius-small);
-  background: var(--surface);
+/* Question card: tags and scenario title in one line, then the text (cut after three lines on phones) */
+.stem {
+  margin: 8px 0 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
-
+.stem-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.stem > .stem-row {
+  margin-bottom: 8px;
+}
+.stem .chip {
+  margin: 0;
+}
 .scenario summary {
-  font-weight: 600;
+  min-height: 32px;
+  margin-bottom: 8px;
   cursor: pointer;
+  list-style: none;
 }
-.scenario p {
-  margin-top: 8px;
-  color: var(--ink-soft);
+.scenario summary::-webkit-details-marker {
+  display: none;
 }
-
 .scenario-label {
-  margin-right: 4px;
+  flex: none;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--primary);
+}
+.scenario-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scenario p {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+}
+.stem .question-text {
+  margin-bottom: 0;
+}
+.stem-more {
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (max-width: 639px) {
+  .stem-text:not(.open) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
 }
 
 /* Exam overview: marked questions and locked cells */
@@ -2434,10 +2522,22 @@ p {
     border-color: var(--primary);
   }
 }
+.marked-item span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 .marked-number {
   font-weight: 700;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
+}
+
+/* Running round or exam: the places stay reachable (the app asks before leaving) but step back.
+   Lighter weight, not lower opacity: the contrast of the links stays as it is. */
+.site-bar-run .site-link {
+  font-weight: 500;
 }
 
 /* Site bar: the title on every screen. From 640 px up also the places and the theme switch. */
@@ -2646,15 +2746,6 @@ p {
   height: 16px;
 }
 
-.meta-actions {
-  display: inline-flex;
-  gap: 8px;
-}
-.mark-button .icon {
-  width: 16px;
-  height: 16px;
-}
-
 .qcell.right {
   border-color: var(--right-line);
   background: var(--right-bg);
@@ -2668,6 +2759,17 @@ p {
 .qcell:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+.qcell-state {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  display: inline-flex;
+}
+.qcell .qcell-state .icon {
+  position: static;
+  width: 12px;
+  height: 12px;
 }
 .qcell-tag {
   position: absolute;
@@ -2746,10 +2848,6 @@ p {
     min-width: 200px;
     margin-left: auto;
   }
-  .action-bar .rating-group {
-    flex: 0 1 520px;
-    margin-left: auto;
-  }
 
   .catalog-list {
     display: grid;
@@ -2797,6 +2895,11 @@ p {
   .qgrid {
     grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
   }
+}
+
+/* The toggle sits on its own line under the keys, so no separator dangles at a line end */
+.kbd-toggle {
+  display: block;
 }
 
 /* Keyboard hint: only with a mouse or keyboard, not on touch screens */
@@ -3119,7 +3222,9 @@ html[data-font-size="large"] {
 }
 /* One chevron for every fold-out (see the study notes) */
 .help-section > summary::after,
-.help-sub summary::after {
+.help-sub summary::after,
+.scenario summary::after,
+.why-others summary::after {
   content: "";
   flex: none;
   width: 8px;
@@ -3130,7 +3235,9 @@ html[data-font-size="large"] {
   transform: rotate(45deg);
 }
 .help-section[open] > summary::after,
-.help-sub[open] > summary::after {
+.help-sub[open] > summary::after,
+.scenario[open] summary::after,
+.why-others[open] summary::after {
   margin-bottom: -3px;
   transform: rotate(-135deg);
 }
@@ -3601,37 +3708,6 @@ code {
   margin-left: 0;
 }
 
-/* Phones: the exam header stays low so the first answer is on screen. The counter in the top bar
-   already says "n/60", so the long count text goes; Overview and Mark share one row with the pace. */
-@media (max-width: 639px) {
-  .exam-count {
-    display: none;
-  }
-  .exam-meta {
-    flex-wrap: nowrap;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .exam-meta .meta-actions {
-    order: 1;
-    flex: none;
-  }
-  .exam-meta-text {
-    order: 2;
-    flex: 1 1 auto;
-    min-width: 0;
-    justify-content: flex-end;
-    text-align: right;
-  }
-  .exam-meta-text .hint {
-    white-space: normal;
-    font-size: 0.8125rem;
-  }
-  .exam-meta .mark-button {
-    padding: 0 10px;
-    font-size: 0.8125rem;
-  }
-}
 .pace-summary {
   margin: 16px 0;
 }

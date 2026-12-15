@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   KEY_DEVICE,
   KEY_FLAGS,
@@ -12,6 +12,7 @@ import {
   LEGACY_DEVICE,
   cleanDiagnostic,
   cleanProgressEntry,
+  isTouchDevice,
   clearRun,
   countAnswer,
   dataId,
@@ -236,6 +237,53 @@ describe("flags", () => {
     expect(flagFor("core", "q1")?.note).toBe("looks wrong");
     removeFlag("core", "q1");
     expect(flagFor("core", "q1")).toBeNull();
+  });
+});
+
+describe("check before answering by device", () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  function setTouch(isTouch: boolean) {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: isTouch && query === "(hover: none) and (pointer: coarse)",
+    })) as unknown as typeof window.matchMedia;
+  }
+
+  it("is on by default on a touch screen", () => {
+    setTouch(true);
+    expect(loadSettings().checkFirst).toBe(true);
+  });
+
+  it("is off by default with a mouse", () => {
+    setTouch(false);
+    expect(loadSettings().checkFirst).toBe(false);
+  });
+
+  it("keeps a saved choice of off on a touch screen", () => {
+    setTouch(true);
+    localStorage.setItem(KEY_SETTINGS, JSON.stringify({ checkFirst: false }));
+    expect(loadSettings().checkFirst).toBe(false);
+  });
+
+  it("keeps a saved choice of on with a mouse", () => {
+    setTouch(false);
+    localStorage.setItem(KEY_SETTINGS, JSON.stringify({ checkFirst: true }));
+    expect(loadSettings().checkFirst).toBe(true);
+  });
+
+  it("is off without matchMedia", () => {
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
+    expect(loadSettings().checkFirst).toBe(false);
+    expect(isTouchDevice()).toBe(false);
+  });
+
+  it("treats an invalid saved value like no choice", () => {
+    setTouch(true);
+    localStorage.setItem(KEY_SETTINGS, JSON.stringify({ checkFirst: "yes" }));
+    expect(loadSettings().checkFirst).toBe(true);
   });
 });
 

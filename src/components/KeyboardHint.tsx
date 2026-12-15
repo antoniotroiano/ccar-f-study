@@ -8,9 +8,9 @@ export function KeyboardHint({ isRating }: { isRating: boolean }) {
   return (
     <p className="kbd-hint">
       Keyboard: {keys}
-      {isRating ? "" : "Enter continue · "}← → navigate ·{" "}
+      {isRating ? "" : "Enter continue · "}← → navigate
       <button
-        className="link-button"
+        className="link-button kbd-toggle"
         type="button"
         onClick={() => updateSettings({ shortcuts: !isOn })}
       >

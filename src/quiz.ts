@@ -172,6 +172,17 @@ export function countCompleted(round: Round): number {
   return round.questions.filter((_, index) => isCompleted(round, index)).length;
 }
 
+export type AnswerState = "todo" | "right" | "wrong";
+
+// One state per question for the progress marks of a round
+export function answerStates(round: Round): AnswerState[] {
+  return round.questions.map((_, index) => {
+    const answer = round.answers[index];
+    if (!answer) return "todo";
+    return answer.isCorrect ? "right" : "wrong";
+  });
+}
+
 export function roundLength(round: Round): number {
   return round.questions.filter((question) => !question.isRepeat).length;
 }

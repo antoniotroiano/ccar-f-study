@@ -408,6 +408,13 @@ function isOneOf<T extends string>(allowed: readonly T[], value: unknown): value
   return allowed.includes(value as T);
 }
 
+// A phone or tablet: the main pointer is a finger and nothing hovers. Same condition as the keyboard hint in CSS, inverted.
+const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
+
+export function isTouchDevice(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(TOUCH_QUERY).matches;
+}
+
 export function loadSettings(): Settings {
   const settings = readJson(KEY_SETTINGS, isPlainObject, {});
   const length = settings.length as number;
@@ -415,7 +422,9 @@ export function loadSettings(): Settings {
   return {
     length: CONFIG.ROUND_LENGTHS.includes(length as never) ? length : CONFIG.DEFAULT_ROUND_LENGTH,
     domain: typeof settings.domain === "string" ? settings.domain : "all",
-    checkFirst: settings.checkFirst === true,
+    // A saved choice wins. Without one a touch screen starts with "check before answering", because a thumb on a
+    // scrolling page easily taps an answer that then counts at once.
+    checkFirst: typeof settings.checkFirst === "boolean" ? settings.checkFirst : isTouchDevice(),
     examMode: EXAM_MODES.includes(examMode) ? examMode : "timed",
     shortcuts: settings.shortcuts !== false, // single-key shortcuts (A-F, 1-4) on question screens
     repeat: isPlainObject(settings.repeat) ? (settings.repeat as Record<string, boolean>) : {},

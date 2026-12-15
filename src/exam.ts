@@ -189,11 +189,6 @@ export function isExamAnswered(exam: Exam, index: number): boolean {
   return Boolean(answer && question && answer.length === requiredSelections(question));
 }
 
-export function firstUnansweredIndex(exam: Exam): number {
-  const index = exam.questions.findIndex((_, position) => !isExamAnswered(exam, position));
-  return index === -1 ? exam.questions.length : index;
-}
-
 export function selectExamOption(exam: Exam, optionIndex: number): void {
   const index = exam.currentIndex;
   const question = exam.questions[index];
@@ -356,6 +351,17 @@ export function scoreExam(exam: Exam, timedOut: boolean, now: number): ExamScore
     pace: examPace(exam),
     durationSeconds: Math.max(0, Math.round((finishedAt - exam.startedAt) / 1000)),
   };
+}
+
+// With only a few answers the pace is noise (one quick answer already reads as "2 min ahead")
+export function isPaceKnown(exam: Exam): boolean {
+  return countExamAnswered(exam) >= EXAM.PACE_MIN_ANSWERS;
+}
+
+// The announcement points (in minutes) the time left has reached, largest first
+export function reachedAnnouncements(remainingMs: number): number[] {
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) return [];
+  return EXAM.ANNOUNCE_MINUTES.filter((minutes) => remainingMs <= minutes * MS_PER_MINUTE);
 }
 
 // Minutes ahead (negative) or behind (positive) the plan of EXAM.MINUTES / EXAM.QUESTIONS per answered question

@@ -144,13 +144,19 @@ describe("taking an exam", () => {
     expect(timer()).toBe("No time limit");
   });
 
-  it("gives no feedback after an answer and needs an answer before Next", () => {
+  it("gives no feedback after an answer", () => {
     startExam();
-    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
     fireEvent.click(correctOption());
     expect(screen.queryByText("Correct")).not.toBeInTheDocument();
     expect(screen.queryByText("Not quite")).not.toBeInTheDocument();
+  });
+
+  it("lets the learner move on without an answer", () => {
+    startExam();
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+    clickButton("Next");
+    expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
+    expect(screen.getByText("0 answered")).toBeInTheDocument();
   });
 
   it("lets the learner change the answer before moving on", () => {
@@ -172,15 +178,30 @@ describe("taking an exam", () => {
 
   it("marks and unmarks a question", () => {
     startExam();
-    clickButton("Mark");
-    expect(screen.getByRole("button", { name: "Marked" })).toHaveAttribute("aria-pressed", "true");
-    clickButton("Marked");
-    expect(screen.getByRole("button", { name: "Mark" })).toBeInTheDocument();
+    clickButton("Mark for review");
+    expect(screen.getByRole("button", { name: "Marked for review" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    clickButton("Marked for review");
+    expect(screen.getByRole("button", { name: "Mark for review" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
-  it("shows how far ahead of or behind the plan the learner is", () => {
+  it("shows no pace before the first answers", () => {
     startExam();
-    expect(screen.getByText("Pace: on plan")).toBeInTheDocument();
+    expect(screen.queryByText(/Pace:/)).not.toBeInTheDocument();
+  });
+
+  it("shows how far ahead of or behind the plan the learner is after five answers", () => {
+    startExam();
+    for (let answered = 0; answered < 5; answered++) {
+      fireEvent.click(correctOption());
+      clickButton("Next");
+    }
+    expect(screen.getByText(/^Pace: /)).toBeInTheDocument();
   });
 
   it("chooses an option with a letter key", () => {
@@ -189,21 +210,21 @@ describe("taking an exam", () => {
     expect(document.querySelectorAll(".option.selected")).toHaveLength(1);
   });
 
-  it("opens the overview, where only reachable questions can be opened", () => {
+  it("opens the overview, where every question can be opened", () => {
     startExam();
     fireEvent.click(correctOption());
     clickButton("Overview");
     expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.getByText("1 answered · 59 not answered · 0 marked")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Question 2, not answered" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Question 3, not answered" })).toBeDisabled();
-    clickButton("Question 2, not answered");
-    expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Question 40, not answered" })).toBeEnabled();
+    clickButton("Question 40, not answered");
+    expect(screen.getByRole("heading", { name: "Question 40 of 60" })).toBeInTheDocument();
   });
 
   it("lists marked questions in the overview", () => {
     startExam();
-    clickButton("Mark");
+    clickButton("Mark for review");
     fireEvent.click(correctOption());
     clickButton("Overview");
     expect(screen.getByRole("heading", { name: "Marked for review" })).toBeInTheDocument();
@@ -321,8 +342,9 @@ describe("pausing and resuming", () => {
   });
 
   it("keeps the time that was left while paused", () => {
-    const exam = startNewExam(EXAM_CATALOG, false, "timed", Date.now() - 30 * MINUTE);
-    pauseAndSave(exam, Date.now() - 10 * MINUTE);
+    const now = Date.now(); // read once: two reads can differ by a millisecond and show 1:39:59
+    const exam = startNewExam(EXAM_CATALOG, false, "timed", now - 30 * MINUTE);
+    pauseAndSave(exam, now - 10 * MINUTE);
     renderApp([EXAM_CATALOG]);
     expect(screen.getByText("1:40:00 left")).toBeInTheDocument();
   });

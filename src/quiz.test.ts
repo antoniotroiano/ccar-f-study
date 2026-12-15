@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addRepeat,
+  answerStates,
   buildQuestion,
   calculateResults,
   countCompleted,
@@ -174,6 +175,18 @@ describe("answering", () => {
     rateAnswer(round, 0, "sure");
     expect(needsRating(round, 0)).toBe(false);
     expect(countCompleted(round)).toBe(1);
+  });
+
+  it("lists right, wrong and open questions in order", () => {
+    const round = plainRound([question("a", [0]), question("b", [0]), question("c", [0])]);
+    expect(answerStates(round)).toEqual(["todo", "todo", "todo"]);
+    submitAnswer(round, 0, [0]);
+    submitAnswer(round, 1, [1]);
+    expect(answerStates(round)).toEqual(["right", "wrong", "todo"]);
+  });
+
+  it("returns no states for a round without questions", () => {
+    expect(answerStates(plainRound([]))).toEqual([]);
   });
 
   it("points to the first question that is not finished", () => {

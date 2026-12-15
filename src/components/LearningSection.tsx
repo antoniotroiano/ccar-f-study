@@ -65,7 +65,7 @@ export function LearningSection() {
         onToggle={() => updateSettings({ checkFirst: !settings.checkFirst })}
       >
         Tapping an answer only selects it. The answer counts when you press &quot;Check
-        answer&quot;. Useful on a phone.
+        answer&quot;. On a phone this is on until you switch it off.
       </SwitchRow>
 
       <h3>Exam mode</h3>

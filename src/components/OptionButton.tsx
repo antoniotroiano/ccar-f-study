@@ -17,7 +17,6 @@ export function OptionButton({ question, index, answer, pending, onClick }: Opti
   if (!option) return null;
   const required = requiredSelections(question);
   let state = "";
-  let badge: React.ReactNode = letterOf(index);
   let note: React.ReactNode = null;
   let isDisabled = false;
   let pressed: boolean | undefined;
@@ -47,8 +46,12 @@ export function OptionButton({ question, index, answer, pending, onClick }: Opti
     pressed = isSelected;
     if (isSelected) {
       state = " selected";
-      badge = <Icon name="check" />;
-      note = "Selected";
+      note = (
+        <>
+          <Icon name="check" />
+          Selected
+        </>
+      );
     } else if (required > 1 && pending.length >= required) {
       state = " blocked";
       isDisabled = true; // N already selected: deselect one first
@@ -66,7 +69,7 @@ export function OptionButton({ question, index, answer, pending, onClick }: Opti
       disabled={!answer && isDisabled}
       onClick={onClick}
     >
-      <span className="badge">{badge}</span>
+      <span className="badge">{letterOf(index)}</span>
       <span className="option-body">
         <span className="option-text">{option.text}</span>
         {note ? <span className="option-note">{note}</span> : null}

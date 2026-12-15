@@ -5,13 +5,14 @@ import { AnswerExplanation } from "../components/AnswerExplanation";
 import { Icon } from "../components/Icon";
 import { KeyboardHint } from "../components/KeyboardHint";
 import { OptionButton } from "../components/OptionButton";
-import { ScenarioBox } from "../components/ScenarioBox";
+import { QuestionStem } from "../components/QuestionStem";
 import { SelectHint } from "../components/SelectHint";
 import { Bar } from "../components/parts";
 import { CONFIG, RATINGS, type Rating } from "../config";
 import { useApp } from "../context";
 import { useQuestionShortcuts } from "../hooks/shortcuts";
 import {
+  answerStates,
   isAnswered,
   isCompleted,
   needsRating,
@@ -38,30 +39,33 @@ const RATING_LABELS: Record<Rating, string> = {
   sure: "Sure",
 };
 const SELF_RATINGS = RATINGS.filter((rating) => rating !== "again");
-const MAX_SEGMENTS = 60; // more questions than this get a plain bar
+const VERDICT_SHARE_FROM_TOP = 0.35; // how far down the visible area the verdict lands
+const MAX_MARKS = 60; // more questions than this get a plain bar
+const MAX_DOTS = 12; // up to this many the marks are dots with a tick or a cross, more are thin segments
 
+// Right and wrong are told by shape too (tick, cross, hatching), not by colour alone.
 function Progress({ round }: { round: Round }) {
   const total = round.questions.length;
-  if (total > MAX_SEGMENTS) return <Bar percent={percent(countCompleted(round), total)} />;
-  const stateOf = (index: number) => {
-    const answer = round.answers[index];
-    if (!answer) return "todo";
-    return answer.isCorrect ? "right" : "wrong";
-  };
-  const states = round.questions.map((_, index) => stateOf(index));
+  if (total > MAX_MARKS) return <Bar percent={percent(countCompleted(round), total)} />;
+  const states = answerStates(round);
   const right = states.filter((value) => value === "right").length;
   const wrong = states.filter((value) => value === "wrong").length;
+  const shape = total > MAX_DOTS ? "segment" : "dot";
   return (
     <div
-      className="segments"
+      className="progress-marks"
       role="img"
       aria-label={`Progress: ${right + wrong} of ${total} answered, ${right} right, ${wrong} wrong`}
     >
       {states.map((value, index) => (
         <span
           key={index}
-          className={`segment ${value}${index === round.currentIndex ? " current" : ""}`}
-        />
+          className={`${shape} ${value}${index === round.currentIndex ? " current" : ""}`}
+        >
+          {shape === "dot" && value !== "todo" ? (
+            <Icon name={value === "right" ? "check" : "cross"} />
+          ) : null}
+        </span>
       ))}
     </div>
   );
@@ -166,9 +170,37 @@ interface FeedbackProps {
   question: RoundQuestion;
   answer: Answer;
   isFresh: boolean;
+  isRating: boolean; // a right answer waits for its rating, asked here under the explanation
+  onRate: (rating: Rating) => void;
 }
 
-function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
+// "How well did you know it?": the rating completes a right answer and moves its box. It comes before the
+// explanation, so it is on screen without scrolling and is not coloured by what the explanation says.
+function RatingChoice({ onRate }: { onRate: (rating: Rating) => void }) {
+  return (
+    <div className="rating-group" role="group" aria-labelledby="rating-prompt">
+      <p className="rating-prompt" id="rating-prompt">
+        How well did you know it?
+      </p>
+      <div className="rating-buttons">
+        {SELF_RATINGS.map((rating) => (
+          <button
+            key={rating}
+            className={`button rating ${rating}`}
+            type="button"
+            data-action="rate"
+            data-rating={rating}
+            onClick={() => onRate(rating)}
+          >
+            {RATING_LABELS[rating]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Feedback({ round, question, answer, isFresh, isRating, onRate }: FeedbackProps) {
   const index = round.questions.indexOf(question);
   const comesBack = round.repeatWrong && question.repeatNumber < CONFIG.MAX_REPEATS && index !== -1;
   return (
@@ -181,6 +213,7 @@ function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
         <Icon name={answer.isCorrect ? "check" : "cross"} />
         {answer.isCorrect ? "Correct" : "Not quite"}
       </h3>
+      {isRating ? <RatingChoice onRate={onRate} /> : null}
       <AnswerExplanation
         catalog={round.catalog}
         question={question}
@@ -189,8 +222,7 @@ function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
       />
       {answer.rating ? (
         <p className="rating-note">
-          Rated: {RATING_LABELS[answer.rating]}
-          {answer.isCorrect ? "" : " (automatic)"}
+          {answer.isCorrect ? `Rated: ${RATING_LABELS[answer.rating]}` : "Counted as wrong."}
         </p>
       ) : null}
       {question.isRepeat ? (
@@ -203,7 +235,7 @@ function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
         <p className="rating-note">
           {comesBack
             ? `This question comes back at the end of the round (repeat ${question.repeatNumber + 1} of ${CONFIG.MAX_REPEATS}).`
-            : "It goes to box 1 and comes back in a later round."}
+            : "It comes back in a later round."}
         </p>
       ) : null}
       <FlagBox round={round} question={question} />
@@ -211,8 +243,8 @@ function Feedback({ round, question, answer, isFresh }: FeedbackProps) {
   );
 }
 
-// Brings the verdict into view just under the fixed bars, so the explanation below it reads from the top.
-// Does nothing when the verdict is already fully visible (short questions).
+// Brings the verdict into view with the end of the options still above it, so the chosen and the right option
+// stay in sight. Does nothing when the verdict is already fully visible (short questions).
 function scrollVerdictIntoView(feedback: HTMLElement): void {
   const verdict = feedback.querySelector<HTMLElement>(".verdict") ?? feedback;
   const bottomOf = (selector: string) =>
@@ -222,7 +254,7 @@ function scrollVerdictIntoView(feedback: HTMLElement): void {
     document.querySelector(".action-bar")?.getBoundingClientRect().top ?? window.innerHeight;
   const rect = verdict.getBoundingClientRect();
   if (rect.top >= top && rect.bottom <= bottom) return;
-  window.scrollTo(0, window.scrollY + rect.top - top - 16);
+  window.scrollTo(0, window.scrollY + rect.top - top - (bottom - top) * VERDICT_SHARE_FROM_TOP);
 }
 
 export function QuestionScreen() {
@@ -310,27 +342,7 @@ export function QuestionScreen() {
   }
 
   let main;
-  if (isRating) {
-    main = (
-      <div className="rating-group">
-        <p className="rating-prompt">How well did you know it?</p>
-        <div className="rating-buttons">
-          {SELF_RATINGS.map((rating) => (
-            <button
-              key={rating}
-              className={`button rating ${rating}`}
-              type="button"
-              data-action="rate"
-              data-rating={rating}
-              onClick={() => rate(rating)}
-            >
-              {RATING_LABELS[rating]}
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  } else if (!answer && needsCheck) {
+  if (!answer && needsCheck) {
     main = (
       <button
         className="button"
@@ -359,7 +371,7 @@ export function QuestionScreen() {
 
   return (
     <>
-      <section className={`screen with-action-bar${isRating ? " tall-bar" : ""}`}>
+      <section className="screen with-action-bar">
         <h1 className="sr-only">
           Question {index + 1} of {round.questions.length}
         </h1>
@@ -386,16 +398,22 @@ export function QuestionScreen() {
         </div>
         <div className="q-layout">
           <div className="q-side">
-            <span className="chip" data-domain={question.domain}>
-              {question.domain}
-            </span>
-            {question.isRepeat ? (
-              <span className="chip repeat">
-                Repeat {question.repeatNumber}/{CONFIG.MAX_REPEATS}
-              </span>
-            ) : null}
-            <ScenarioBox catalog={round.catalog} question={question} />
-            <h2 className="question-text">{question.question}</h2>
+            <QuestionStem
+              catalog={round.catalog}
+              question={question}
+              chips={
+                <>
+                  <span className="chip" data-domain={question.domain}>
+                    {question.domain}
+                  </span>
+                  {question.isRepeat ? (
+                    <span className="chip repeat">
+                      Repeat {question.repeatNumber}/{CONFIG.MAX_REPEATS}
+                    </span>
+                  ) : null}
+                </>
+              }
+            />
             <SelectHint
               required={required}
               selectedCount={answer ? null : (pending?.length ?? 0)}
@@ -416,7 +434,14 @@ export function QuestionScreen() {
               ))}
             </div>
             {answer ? (
-              <Feedback round={round} question={question} answer={answer} isFresh={isFresh} />
+              <Feedback
+                round={round}
+                question={question}
+                answer={answer}
+                isFresh={isFresh}
+                isRating={isRating}
+                onRate={rate}
+              />
             ) : null}
           </div>
         </div>
@@ -424,7 +449,7 @@ export function QuestionScreen() {
       <nav className="action-bar" aria-label="Question navigation">
         <div className="action-bar-inner">
           <button
-            className={`button secondary${isRating ? " compact" : ""}`}
+            className="button secondary"
             type="button"
             data-action="prev"
             aria-label="Back"
@@ -432,7 +457,7 @@ export function QuestionScreen() {
             onClick={() => goTo(index - 1)}
           >
             <Icon name="back" />
-            {isRating ? "" : "Back"}
+            Back
           </button>
           {main}
         </div>
