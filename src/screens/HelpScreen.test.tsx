@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogPromptText } from "../catalog-template";
 import { APP_VERSION } from "../version";
@@ -20,24 +20,63 @@ describe("help page", () => {
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 
-  it("shows the first two sections open and folds the others", () => {
+  it("shows the intro and the quick start open and folds the topics", () => {
     renderApp();
-    expect(
-      screen.getByRole("heading", { name: "What this app does", level: 2 }).closest("details"),
-    ).toBeNull();
-    expect(
-      screen.getByRole("heading", { name: "Quick start", level: 2 }).closest("details"),
-    ).toBeNull();
-    const folded = screen
-      .getByRole("heading", { name: "Learning rounds", level: 2 })
-      .closest("details");
+    for (const name of ["What this app does", "Quick start"]) {
+      expect(screen.getByRole("heading", { name, level: 2 })).toBeInTheDocument();
+    }
+    const folded = screen.getByText("Start a round").closest("details");
     expect(folded).not.toBeNull();
     expect(folded).not.toHaveAttribute("open");
   });
 
+  it("orders the topics under four group headings", () => {
+    renderApp();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((node) => node.textContent);
+    expect(headings).toEqual([
+      "What this app does",
+      "Quick start",
+      "Study",
+      "Exams and progress",
+      "Phone and data",
+      "Own questions",
+    ]);
+  });
+
+  it("keeps the titles of folded topics out of the headings", () => {
+    renderApp();
+    expect(screen.queryByRole("heading", { name: "Start a round" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the note about AI-drafted questions visible", () => {
+    renderApp();
+    expect(screen.getByText(/drafted by AI and no person has reviewed them/)).toBeInTheDocument();
+  });
+
+  it("jumps to a group from the topic list", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    renderApp();
+    clickButton("Phone and data");
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("leads from the quick start to Settings", () => {
+    renderApp();
+    const quickStart = screen.getByRole("heading", { name: "Quick start" }).nextElementSibling!;
+    fireEvent.click(within(quickStart as HTMLElement).getByRole("button", { name: "Settings" }));
+    expect(window.location.hash).toBe("#settings");
+  });
+
+  it("lists the search and cards keys in the keyboard table", () => {
+    renderApp();
+    expect(screen.getByRole("rowheader", { name: "/" })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: "Space or Enter" })).toBeInTheDocument();
+  });
+
   it("explains the flashcards and that nothing is saved", () => {
     renderApp();
-    expect(screen.getByRole("heading", { name: "Cards", level: 2 })).toBeInTheDocument();
+    expect(screen.getByText("Cards", { selector: ".help-title" })).toBeInTheDocument();
     expect(
       screen.getByText(/Nothing is saved: closing the screen starts over/),
     ).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SEARCH_MAX_QUESTIONS } from "../search";
 import { makeCatalog, makeQuestion } from "../test-helpers";
 import { renderApp } from "../test-render";
@@ -8,6 +8,18 @@ beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/#search");
 });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function stubHover(hasHover: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: hasHover && query.includes("hover"),
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+}
 
 const CATALOG = makeCatalog(
   [
@@ -22,7 +34,7 @@ const CATALOG = makeCatalog(
 );
 
 function search(text: string) {
-  fireEvent.change(screen.getByLabelText(/Search the study notes/), { target: { value: text } });
+  fireEvent.change(screen.getByLabelText("Notes and explanations"), { target: { value: text } });
 }
 
 describe("search page", () => {
@@ -33,15 +45,72 @@ describe("search page", () => {
     expect(screen.getByText(/Type at least 2 characters/)).toBeInTheDocument();
   });
 
-  it("puts the cursor in the search box", () => {
+  it("puts the cursor in the search box on a device with a pointer", () => {
+    stubHover(true);
     renderApp([CATALOG]);
-    expect(screen.getByLabelText(/Search the study notes/)).toHaveFocus();
+    expect(screen.getByLabelText("Notes and explanations")).toHaveFocus();
   });
 
-  it("says so when nothing matches", () => {
+  it("leaves the keyboard closed on a touch screen", () => {
+    stubHover(false);
+    renderApp([CATALOG]);
+    expect(screen.getByLabelText("Notes and explanations")).not.toHaveFocus();
+  });
+
+  it("names the search and the rule when nothing matches", () => {
     renderApp([CATALOG]);
     search("zzzzqqq");
-    expect(screen.getByText("No matches.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      'No match for "zzzzqqq". All words must appear: try fewer or shorter words.',
+    );
+  });
+
+  it("clears the search from the empty result", () => {
+    renderApp([CATALOG]);
+    search("zzzzqqq");
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(screen.getByLabelText("Notes and explanations")).toHaveValue("");
+    expect(screen.getByText(/Type at least 2 characters/)).toBeInTheDocument();
+  });
+
+  it("starts a search from an example", () => {
+    renderApp([CATALOG]);
+    fireEvent.click(screen.getByRole("button", { name: "hooks" }));
+    expect(screen.getByLabelText("Notes and explanations")).toHaveValue("hooks");
+    expect(screen.queryByRole("button", { name: "hooks" })).not.toBeInTheDocument();
+  });
+
+  it("announces only a short count, not the list", () => {
+    renderApp([CATALOG]);
+    search("QUOTA retries");
+    expect(screen.getByRole("status")).toHaveTextContent("0 notes, 1 questions");
+  });
+
+  it("keeps the search when a note is opened and the learner comes back", () => {
+    renderApp([CATALOG]);
+    search("agentic loops");
+    fireEvent.click(screen.getByRole("button", { name: /1\.1 .*Agentic loops/ }));
+    window.history.replaceState(null, "", "#search");
+    fireEvent(window, new PopStateEvent("popstate"));
+    expect(screen.getByLabelText("Notes and explanations")).toHaveValue("agentic loops");
+  });
+
+  it("shows the domain and the task of a found question", () => {
+    renderApp([CATALOG]);
+    search("quota");
+    expect(screen.getByText("Task 1.1")).toBeInTheDocument();
+  });
+
+  it("says when a question was found only through its explanation", () => {
+    renderApp([CATALOG]);
+    search("quota");
+    expect(screen.getByText("Found in the explanation")).toBeInTheDocument();
+  });
+
+  it("does not say it for a question found in its stem", () => {
+    renderApp([CATALOG]);
+    search("retry budget");
+    expect(screen.queryByText("Found in the explanation")).not.toBeInTheDocument();
   });
 
   it("finds a question by its explanation and shows the answer on demand", () => {
@@ -56,7 +125,7 @@ describe("search page", () => {
   it("needs every word to match", () => {
     renderApp([CATALOG]);
     search("quota narrow");
-    expect(screen.getByText("No matches.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/No match for "quota narrow"/);
   });
 
   it("finds a study note and opens it", () => {

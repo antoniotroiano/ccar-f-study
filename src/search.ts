@@ -8,6 +8,9 @@ import type { Catalog, Question, TopicExtras } from "./types";
 export const SEARCH_MIN_LENGTH = 2;
 export const SEARCH_MAX_QUESTIONS = 30;
 
+// Starting points for the empty search page; a test checks that each one finds a study note
+export const SEARCH_EXAMPLES = ["prompt caching", "tool_choice", "MCP", "hooks"];
+
 /* The parts of a study note that are searched. The full note type comes with the study notes in a later step. */
 export interface SearchableTopic {
   id: string;
@@ -21,7 +24,7 @@ export type SearchableNotes = Partial<Record<Domain, { topics: SearchableTopic[]
 
 export interface SearchResults {
   topics: { domain: Domain; id: string; title: string }[];
-  questions: { catalog: Catalog; question: Question }[];
+  questions: { catalog: Catalog; question: Question; isStemMatch: boolean }[];
   moreQuestions: number; // matches beyond the shown limit
 }
 
@@ -63,6 +66,10 @@ function questionText(question: Question): string {
   return [question.question, question.explanation ?? "", ...question.optionExplanations].join(" ");
 }
 
+function searchWords(query: string): string[] {
+  return query.toLowerCase().split(/\s+/).filter(Boolean);
+}
+
 // Returns null while the text is too short
 export function searchContent(
   query: string,
@@ -71,7 +78,7 @@ export function searchContent(
   extras: Record<string, TopicExtras> = LEARN_EXTRA,
 ): SearchResults | null {
   if (query.trim().length < SEARCH_MIN_LENGTH) return null;
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(query);
   const matches = (text: string) => {
     const lower = text.toLowerCase();
     return words.every((word) => lower.includes(word));
@@ -90,7 +97,9 @@ export function searchContent(
   for (const catalog of catalogs) {
     if (catalog.progressId) continue;
     for (const question of catalog.questions) {
-      if (matches(questionText(question))) questions.push({ catalog, question });
+      if (!matches(questionText(question))) continue;
+      // a hit found only through the explanation says so, otherwise it looks like a random question
+      questions.push({ catalog, question, isStemMatch: matches(question.question) });
     }
   }
   return {

@@ -46,6 +46,7 @@ export interface AppState {
   finished: FinishedRound | null;
   exam: Exam | null; // an exam on screen; the "run" route shows it instead of a round
   finishedExam: FinishedExam | null;
+  searchQuery: string; // kept while a result is read, so "back" returns to the same search; never stored
 }
 
 export type Action =
@@ -63,7 +64,8 @@ export type Action =
   | { type: "setTheme"; theme: Theme; source: ThemeSource }
   | { type: "setCatalogs"; catalogs: Catalog[] }
   | { type: "toast"; message: string | null }
-  | { type: "announce"; text: string };
+  | { type: "announce"; text: string }
+  | { type: "setSearchQuery"; query: string };
 
 export function createInitialState(init: {
   catalogs: Catalog[];
@@ -96,6 +98,7 @@ export function createInitialState(init: {
     finished: null,
     exam: null,
     finishedExam: null,
+    searchQuery: "",
   };
 }
 
@@ -184,5 +187,7 @@ export function appReducer(state: AppState, action: Action): AppState {
       return { ...state, toast: action.message };
     case "announce":
       return { ...state, announcement: action.text };
+    case "setSearchQuery":
+      return { ...state, searchQuery: action.query };
   }
 }

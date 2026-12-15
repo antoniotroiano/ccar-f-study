@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SEARCH_MAX_QUESTIONS, noteDomainOf, searchContent, type SearchableNotes } from "./search";
+import {
+  SEARCH_EXAMPLES,
+  SEARCH_MAX_QUESTIONS,
+  noteDomainOf,
+  searchContent,
+  type SearchableNotes,
+} from "./search";
 import { makeCatalog, makeQuestion } from "./test-helpers";
 
 const NOTES: SearchableNotes = {
@@ -97,6 +103,16 @@ describe("searchContent", () => {
     });
   });
 
+  it("marks a question found only through its explanation", () => {
+    const [hit] = searchContent("pretooluse", NOTES, [CATALOG])?.questions ?? [];
+    expect(hit?.isStemMatch).toBe(false);
+  });
+
+  it("marks a question whose stem holds every word", () => {
+    const [hit] = searchContent("hook blocks", NOTES, [CATALOG])?.questions ?? [];
+    expect(hit?.isStemMatch).toBe(true);
+  });
+
   it("skips catalogs made from another one, so no question shows twice", () => {
     const derived = makeCatalog(CATALOG.questions, { id: "core-d1", progressId: "core" });
     expect(searchContent("pretooluse", NOTES, [CATALOG, derived])?.questions).toHaveLength(1);
@@ -165,5 +181,14 @@ describe("searchContent with deep dives and build exercises", () => {
     expect(searchContent("end_turn", NOTES, [], EXTRAS)?.topics.map((topic) => topic.id)).toEqual([
       "1.1",
     ]);
+  });
+});
+
+describe("SEARCH_EXAMPLES", () => {
+  it("each example finds at least one study note", async () => {
+    const { LEARN } = await import("./data/learn");
+    for (const example of SEARCH_EXAMPLES) {
+      expect(searchContent(example, LEARN, [])?.topics.length, example).toBeGreaterThan(0);
+    }
   });
 });

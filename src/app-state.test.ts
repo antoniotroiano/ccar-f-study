@@ -223,3 +223,15 @@ describe("settings, theme, toast", () => {
     expect(appReducer(state, { type: "toast", message: null }).toast).toBeNull();
   });
 });
+
+describe("search query", () => {
+  it("is empty at the start", () => {
+    expect(initial().searchQuery).toBe("");
+  });
+
+  it("is kept when the learner navigates away", () => {
+    const typed = appReducer(initial(), { type: "setSearchQuery", query: "caching" });
+    const moved = appReducer(typed, { type: "navigate", route: { name: "learn", taskId: "1.1" } });
+    expect(moved.searchQuery).toBe("caching");
+  });
+});
