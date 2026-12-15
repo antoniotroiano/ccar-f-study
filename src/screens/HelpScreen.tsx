@@ -256,8 +256,8 @@ export function HelpScreen() {
           "Search",
           <p>
             {search} (top bar, or behind More on a phone; the / key opens it) finds words in the
-            study notes and in the explanations of the questions. All words must appear. Your search
-            stays when you open a result and come back.
+            notes and in the explanations of the questions. All words must appear. Your search stays
+            when you open a result and come back.
           </p>,
         ],
         [
@@ -284,7 +284,7 @@ export function HelpScreen() {
       title: "Exams and progress",
       sections: [
         [
-          "Exam simulation",
+          "Mock exam",
           <>
             <p>
               The exam sits behind <strong>Mock exam</strong> on the Practice page. Under Options

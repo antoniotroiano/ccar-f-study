@@ -433,7 +433,7 @@ describe("task statement list", () => {
   it("offers the study note next to a statement that has one", () => {
     renderApp([taskedCatalog()]);
     clickButton("Practice");
-    clickButton("Read the study note for task statement 1.1");
+    clickButton("Notes for task 1.1");
     expect(window.location.hash).toBe("#learn/1.1");
   });
 });

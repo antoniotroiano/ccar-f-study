@@ -97,6 +97,36 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.03em"
     fontFeature: "'tnum' 1"
+  figure-small:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 800
+    lineHeight: 1.1
+    fontFeature: "'tnum' 1"
+  numeral:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(4.5rem, 22vw, 7rem)"
+    fontWeight: 800
+    lineHeight: 0.85
+    letterSpacing: "-0.045em"
+    fontFeature: "'tnum' 1"
+  numeral-wide:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "9rem"
+    fontWeight: 800
+    lineHeight: 0.85
+    letterSpacing: "-0.045em"
+  display-deck:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(2.25rem, 9vw, 4.5rem)"
+    fontWeight: 200
+    lineHeight: 1
+    letterSpacing: "-0.035em"
+  headline-wide:
+    fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.2
   figure-denominator:
     fontFamily: "Figtree, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1rem"
@@ -317,9 +347,14 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 - **Figure-Hero** (800, 3,25 rem, ab 960 px 4,25 rem) nur für die zwei Kennzahlen im Home-Panel.
 - **Figure** (700, 2,5 rem, Tabellenziffern) mit **Nenner** (400, 1 rem, Nebentext): Kennzahlen als
   "**42** / 179".
-- **Numeral** (D dünn 200, Ziffer 800, `clamp(4.5rem, 22vw, 7rem)`, ab 960 px 9 rem, Zeilenhöhe 0,85) nur für das große
-  Domänenzeichen im Kopf der Notes-Seite, in der Domänenfarbe. Dort auch **Domain-Name** (600, 1,5 rem, ab 960 px 2 rem)
-  und die Zahl "n / m practised" (800, 1,75 rem).
+- **Numeral** (`numeral`: D dünn 200, Ziffer 800, `clamp(4.5rem, 22vw, 7rem)`, Zeilenhöhe 0,85; `numeral-wide` 9 rem
+  ab 960 px) für das große Domänenzeichen im Kopf der Notes-Seite (in der Domänenfarbe) und die Prozentzahl im Kopf
+  einer Ergebnisseite (in Tinte). Daneben **Figure-small** (800, 1,75 rem) für die Kennzahl "n / m complete" bzw.
+  "n / m correct" und auf Notes der **Domain-Name** (600, 1,5 rem, ab 960 px `headline-wide` 2 rem).
+- **Display-deck** (200, `clamp(2.25rem, 9vw, 4.5rem)`) nur für den Titel im dunklen Kopf von Stats, eine Stufe
+  kleiner als der Home-Titel.
+- **Kleinste Schrift ist Caption (0,75 rem).** Auch Beschriftungen in Diagrammen (Zielmarke im Trend) gehen nicht
+  darunter.
 
 ### Named Rules
 

@@ -136,6 +136,14 @@ describe("round result", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
   });
 
+  it("leads on to Stats, where the round now counts", () => {
+    renderApp();
+    startRound();
+    finishRound(true);
+    clickButton("See stats");
+    expect(window.location.hash).toBe("#stats");
+  });
+
   it("offers the study note only for a task statement that has one", () => {
     // test questions carry no task statement, so no note link is offered
     renderApp();

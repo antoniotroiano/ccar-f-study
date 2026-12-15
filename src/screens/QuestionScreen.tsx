@@ -29,7 +29,6 @@ import {
   finishRound,
   openQuestion,
   rateQuestion,
-  saveRound,
 } from "../round-flow";
 import { dataId, flagFor, removeFlag, saveFlag } from "../storage";
 import type { Answer, Round, RoundQuestion } from "../types";
@@ -255,7 +254,7 @@ function scrollVerdictIntoView(feedback: HTMLElement): void {
 }
 
 export function QuestionScreen() {
-  const { state, dispatch, navigate, showToast, announce } = useApp();
+  const { state, dispatch, pauseRunAndLeave, showToast, announce } = useApp();
   const { round, pendingSelection, isFresh, settings } = state;
   useQuestionShortcuts(round !== null && state.view === "question");
 
@@ -328,14 +327,9 @@ export function QuestionScreen() {
     });
   }
 
+  // Same toast as leaving by Back: a notice would sit at the end of Home, out of view on a phone
   function pause() {
-    const isSaved = saveRound(currentRound);
-    navigate(
-      { name: "home" },
-      isSaved
-        ? "Round paused. Your progress is saved."
-        : "Could not save: this browser blocks local storage.",
-    );
+    pauseRunAndLeave(true);
   }
 
   let main;
@@ -449,12 +443,11 @@ export function QuestionScreen() {
             className="button secondary"
             type="button"
             data-action="prev"
-            aria-label="Back"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
             <Icon name="back" />
-            Back
+            Previous
           </button>
           {main}
         </div>

@@ -128,6 +128,9 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
         >
           Back to Practice
         </button>
+        <button className="button link" type="button" onClick={() => navigate({ name: "stats" })}>
+          See stats
+        </button>
         {results.wrongQuestions.length === 0 ? null : (
           <button className="button link" type="button" onClick={scrollToReview}>
             Review {results.wrongQuestions.length} wrong

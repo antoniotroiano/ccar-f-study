@@ -22,7 +22,7 @@ export function AppearanceSection() {
   return (
     <>
       <h3>Theme</h3>
-      <div className="choice-group" role="group" aria-label="Theme">
+      <div className="choice-group even" role="group" aria-label="Theme">
         {THEME_CHOICES.map(({ value, label }) => (
           <Choice
             key={value}
@@ -35,7 +35,7 @@ export function AppearanceSection() {
       <p className="hint">Device follows the light or dark setting of your phone or computer.</p>
 
       <h3>Text size</h3>
-      <div className="choice-group" role="group" aria-label="Text size">
+      <div className="choice-group even" role="group" aria-label="Text size">
         {FONT_SIZES.map((size) => (
           <Choice
             key={size}

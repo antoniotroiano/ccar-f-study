@@ -2,10 +2,10 @@
 import { Icon } from "../components/Icon";
 import { useApp } from "../context";
 import { firstOpenIndex } from "../quiz";
-import { openQuestion, saveRound } from "../round-flow";
+import { openQuestion } from "../round-flow";
 
 export function OverviewScreen() {
-  const { state, dispatch, navigate } = useApp();
+  const { state, dispatch, pauseRunAndLeave } = useApp();
   const { round } = state;
   if (!round) return null;
 
@@ -19,15 +19,10 @@ export function OverviewScreen() {
     dispatch({ type: "goToQuestion", index });
   }
 
+  // Same toast as leaving by Back: a notice would sit at the end of Home, out of view on a phone
   function pause() {
     if (!round) return;
-    const isSaved = saveRound(round);
-    navigate(
-      { name: "home" },
-      isSaved
-        ? "Round paused. Your progress is saved."
-        : "Could not save: this browser blocks local storage.",
-    );
+    pauseRunAndLeave(true);
   }
 
   return (

@@ -276,7 +276,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                 {showsSuggestion ? <SuggestedStep step={suggestion} onRun={runSuggestion} /> : null}
                 {hasPausedRound || runningExam ? <h3>New round</h3> : null}
                 <h3>Questions per round</h3>
-                <div className="choice-group" role="group" aria-label="Questions per round">
+                <div className="choice-group even" role="group" aria-label="Questions per round">
                   {CONFIG.ROUND_LENGTHS.map((length) => (
                     <Choice
                       key={length}

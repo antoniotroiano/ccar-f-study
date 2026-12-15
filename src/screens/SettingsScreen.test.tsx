@@ -392,6 +392,21 @@ describe("learning settings", () => {
   });
 });
 
+describe("round length", () => {
+  it("is one choice shared with the Practice page, and says so", () => {
+    renderSettings();
+    expect(screen.getByText(/same choice as on the Practice page/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "15" }));
+    clickBackLink("Home");
+    clickButton("Practice");
+    const group = screen.getByRole("group", { name: "Questions per round" });
+    expect(within(group).getByRole("button", { name: "15" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+});
+
 describe("appearance settings", () => {
   const chooseTheme = (name: string) =>
     fireEvent.click(within(screen.getByRole("group", { name: "Theme" })).getByText(name));

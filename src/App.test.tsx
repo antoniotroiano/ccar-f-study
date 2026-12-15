@@ -100,7 +100,9 @@ describe("start page", () => {
     renderApp();
     openQuestionScreen();
     clickButton(/Pause/);
-    expect(screen.getByText("Round paused. Your progress is saved.")).toBeInTheDocument();
+    expect(document.querySelector(".toast")).toHaveTextContent(
+      "Round paused. Your progress is saved.",
+    );
     expect(screen.getByText(/0 of 5 done/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New round" })).toBeInTheDocument();
@@ -296,7 +298,7 @@ describe("question screen", () => {
     openQuestionScreen();
     expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^[A-D]option/ })).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
@@ -449,7 +451,7 @@ describe("question screen", () => {
     openQuestionScreen();
     fireEvent.click(wrongOption());
     clickButton("Next");
-    clickButton("Back");
+    clickButton("Previous");
     expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
     expect(screen.getByText("Not quite")).toBeInTheDocument();
   });

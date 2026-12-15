@@ -138,6 +138,9 @@ export function ExamResultScreen() {
         >
           Back to Practice
         </button>
+        <button className="button link" type="button" onClick={() => navigate({ name: "stats" })}>
+          See stats
+        </button>
         {score.wrongQuestions.length === 0 ? null : (
           <button className="button link" type="button" onClick={scrollToReview}>
             Review {score.wrongQuestions.length}

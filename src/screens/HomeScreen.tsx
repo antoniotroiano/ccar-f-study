@@ -58,7 +58,7 @@ function HomeFigures({ stats }: { stats: CatalogStats }) {
         </dd>
       </div>
       <div>
-        <dt>Readiness criteria</dt>
+        <dt>Readiness</dt>
         <dd>
           <span className="home-figure">{readyCriteriaMet(stats)}</span>
           <span className="home-figure-of"> / {READY_CRITERIA_TOTAL}</span>

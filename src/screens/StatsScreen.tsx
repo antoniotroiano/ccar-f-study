@@ -63,7 +63,7 @@ function StatsDetails({
         </section>
         <section className="stats-section">
           <Heading>
-            Exam <strong>simulations</strong>
+            Mock <strong>exams</strong>
           </Heading>
           <ExamList exams={stats.exams} catalog={catalog} />
         </section>

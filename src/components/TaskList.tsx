@@ -58,8 +58,8 @@ function TaskRow({
         <button
           className="button ghost task-note"
           type="button"
-          title="Study note"
-          aria-label={`Read the study note for task statement ${item.id}`}
+          title="Notes"
+          aria-label={`Notes for task ${item.id}`}
           onClick={() => onNote(item.id)}
         >
           <Icon name="book" />

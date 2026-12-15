@@ -23,7 +23,7 @@ export function RoundsSection() {
   return (
     <>
       <h3>Questions per round</h3>
-      <div className="choice-group" role="group" aria-label="Questions per round">
+      <div className="choice-group even" role="group" aria-label="Questions per round">
         {CONFIG.ROUND_LENGTHS.map((length) => (
           <Choice
             key={length}
@@ -33,9 +33,12 @@ export function RoundsSection() {
           />
         ))}
       </div>
+      <p className="hint">
+        The same choice as on the Practice page: a change in one place shows in both.
+      </p>
 
       <h3>New questions</h3>
-      <div className="choice-group" role="group" aria-label="Share of new questions">
+      <div className="choice-group even" role="group" aria-label="Share of new questions">
         {NEW_QUESTION_SHARE_CHOICES.map((share) => (
           <Choice
             key={share}

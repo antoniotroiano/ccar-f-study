@@ -173,7 +173,7 @@ describe("taking an exam", () => {
     fireEvent.click(correctOption());
     clickButton("Next");
     expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
-    clickButton("Back");
+    clickButton("Previous");
     expect(correctOption()).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -214,7 +214,7 @@ describe("taking an exam", () => {
   it("opens the overview, where every question can be opened", () => {
     startExam();
     fireEvent.click(correctOption());
-    clickButton("Overview");
+    clickButton(/^Open overview/);
     expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.getByText("1 answered · 59 not answered · 0 marked")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Question 2, not answered" })).toBeEnabled();
@@ -227,7 +227,7 @@ describe("taking an exam", () => {
     startExam();
     clickButton("Mark for review");
     fireEvent.click(correctOption());
-    clickButton("Overview");
+    clickButton(/^Open overview/);
     expect(screen.getByRole("heading", { name: "Marked for review" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Question 1, answered, marked" }),
@@ -239,7 +239,7 @@ describe("submitting", () => {
   function askToSubmitAfterOneAnswer(isCorrect: boolean) {
     startExam();
     fireEvent.click(isCorrect ? correctOption() : wrongOption());
-    clickButton("Overview");
+    clickButton(/^Open overview/);
     clickButton("Submit exam");
   }
 
@@ -308,7 +308,7 @@ describe("submitting", () => {
 
   it("notes that an untimed exam is not comparable", async () => {
     startExam("No time limit");
-    clickButton("Overview");
+    clickButton(/^Open overview/);
     clickButton("Submit exam");
     await answerQuestion(true);
     expect(screen.getByText(/No time limit: this result is not comparable/)).toBeInTheDocument();
@@ -349,9 +349,9 @@ describe("pausing and resuming", () => {
     fireEvent.click(correctOption());
     clickButton("Next");
     clickButton(/Pause the exam/);
-    expect(
-      screen.getByText("Exam paused. The timer is stopped until you resume."),
-    ).toBeInTheDocument();
+    expect(document.querySelector(".toast")).toHaveTextContent(
+      "Exam paused. The timer is stopped until you resume.",
+    );
     expect(screen.getByText("Paused exam")).toBeInTheDocument();
     clickButton("Resume exam");
     expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
@@ -385,7 +385,7 @@ describe("pausing and resuming", () => {
   it("says the exam is saved when there is no clock", () => {
     startExam("No time limit");
     clickButton(/Pause the exam/);
-    expect(screen.getByText("Exam saved. Resume it from Home.")).toBeInTheDocument();
+    expect(document.querySelector(".toast")).toHaveTextContent("Exam saved. Resume it from Home.");
   });
 
   it("asks before the title leads home and says it is an exam", async () => {

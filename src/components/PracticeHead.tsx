@@ -27,7 +27,7 @@ export function PracticeViewSwitch({
 }) {
   return (
     <div className="practice-switch">
-      <div className="choice-group" role="group" aria-label="Practice type">
+      <div className="choice-group even" role="group" aria-label="Practice type">
         <Choice label="Round" isSelected={view === "round"} onSelect={() => onChange("round")} />
         <Choice label="Mock exam" isSelected={view === "exam"} onSelect={() => onChange("exam")} />
       </div>

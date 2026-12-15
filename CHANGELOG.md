@@ -212,9 +212,20 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   and quiet links for the rest. While something waits on Home, the block is the only action of the catalog.
 - **Result pages:** the filled button starts the domain the sentence names ("Start with D3" → "Practice D3"); Practice
   my mistakes moves to the links. The paused "weak" round is called "Below target", like its button.
+- **Leaving and coming back:** every pause (the Pause button of a round, its overview or an exam, or Back) shows the
+  same toast above the tab bar; before, the Pause buttons left a line at the end of Home, out of view on a phone. The
+  result pages link to Stats. Both run screens say "Previous" instead of "Back" for the previous question, and the
+  exam opens its overview from the counter at the top right, as a round does. Settings says that its round length
+  is the same choice as on the Practice page. Home calls its second figure "Readiness".
+- **Type scale:** the big numerals of Notes and the result pages, the small figure next to them and the Stats title
+  are now named steps of the design system. The readiness figure on Stats uses the normal figure size, the end figure
+  and the card text of Cards use existing steps, and the target label of the trend line grows from 11 to 12 px.
 
 **Fixed**
 
+- On phones, a search example such as "prompt caching" no longer runs out of its chip: only groups of short chips
+  (round length, theme, text size) share the width evenly, every other group wraps. On very narrow phones (under
+  360 px) the Help topics stand in one column, so "Exams and progress" fits.
 - Text in the top bar and on the start page buttons no longer overflows or wraps on narrow phones.
 - Hover colours no longer stay on a tapped button on touch screens.
 - Safe areas: bars, toast and content respect the notch in landscape too, and the toast no longer hides behind the

@@ -608,8 +608,8 @@ p {
   justify-content: center;
 }
 
-/* Phones: with Mark and Overview beside it, the Back button of the exam bar keeps only its arrow (it has a label
-   for screen readers), so Next is never pushed past the edge (measured at 375 px) */
+/* Phones: with Mark beside it, the Previous button of the exam bar keeps only its arrow (it has a label for screen
+   readers), so "Review and submit" is never pushed past the edge (measured at 375 px) */
 @media (max-width: 559px) {
   .action-bar .back-label {
     display: none;
@@ -655,15 +655,6 @@ p {
 .segment.current {
   outline: 2px solid var(--primary);
   outline-offset: 0; /* the 2 px ring stays inside the 3 px gap */
-}
-
-.counter {
-  min-width: 3.2em;
-  text-align: right;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
 }
 
 .pause-button {
@@ -1568,14 +1559,15 @@ p {
   }
 }
 
-/* Phones: short chips (questions, domains, scenarios) share the width evenly instead of leaving one alone on the
-   second row. Exam mode has long labels and keeps wrapping. */
+/* Phones: a group of short chips (round length, theme, text size) opts in with "even" and shares the width evenly
+   instead of leaving one alone on the second row. Every other group keeps wrapping, so a long label (exam mode, a
+   search example) never runs out of its chip. */
 @media (max-width: 639px) {
-  .choice-group:not([aria-label="Exam mode"]) {
+  .choice-group.even {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
   }
-  .choice-group:not([aria-label="Exam mode"]) .choice {
+  .choice-group.even .choice {
     min-width: 0;
     padding: 0 4px;
   }
@@ -1729,7 +1721,7 @@ p {
   color: rgba(244, 245, 247, 0.9);
 }
 .stats-criteria-figure {
-  font-size: 2.75rem;
+  font-size: 2.5rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1880,7 +1872,7 @@ p {
   padding-right: 8px;
   transform: translateY(-50%);
   white-space: nowrap;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
   color: var(--ink-soft);
@@ -3262,7 +3254,6 @@ html[data-font-size="large"] {
 .help .help-group {
   margin-top: 32px;
 }
-/* the same specificity as the phone rule for choice groups, and later, so two columns win */
 .choice-group.help-jump {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3271,6 +3262,12 @@ html[data-font-size="large"] {
 .help-jump .choice {
   padding: 0 10px;
   white-space: nowrap;
+}
+/* Very narrow phones: two columns leave no room for "Exams and progress" */
+@media (max-width: 359px) {
+  .choice-group.help-jump {
+    grid-template-columns: 1fr;
+  }
 }
 /* An inline link in a sentence: the text size of the sentence, underlined, no tap-size box */
 .help p .link-button,
@@ -4564,7 +4561,7 @@ code {
 }
 .flashcard-front {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.35;
   text-wrap: pretty;
@@ -4609,7 +4606,7 @@ code {
   min-width: 1.5rem;
   padding: 0 6px;
   border: 1px solid currentColor;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4;
@@ -4670,7 +4667,7 @@ code {
 }
 .flashcard-done-figure b {
   color: var(--ink);
-  font-size: clamp(3.5rem, 16vw, 4.5rem);
+  font-size: clamp(3.25rem, 16vw, 4.25rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;

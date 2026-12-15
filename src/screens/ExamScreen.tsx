@@ -150,12 +150,18 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
           Question {index + 1} of {exam.questions.length}
         </h1>
         <div className="topbar">
-          <PauseButton onClick={() => pauseRunAndLeave()} />
+          <PauseButton onClick={() => pauseRunAndLeave(true)} />
           <ExamTimer exam={exam} now={now} />
           <Bar percent={percent(answered, exam.questions.length)} />
-          <span className="counter">
+          <button
+            className="counter-button"
+            type="button"
+            aria-label={`Open overview, question ${index + 1} of ${exam.questions.length}`}
+            onClick={openOverview}
+          >
+            <Icon name="grid" />
             {index + 1}/{exam.questions.length}
-          </span>
+          </button>
         </div>
         <div className="q-layout">
           <div className="q-side">
@@ -209,12 +215,12 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
             className="button secondary"
             type="button"
             data-action="prev"
-            aria-label="Back"
+            aria-label="Previous"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
             <Icon name="back" />
-            <span className="back-label">Back</span>
+            <span className="back-label">Previous</span>
           </button>
           <button
             className={`button secondary icon-only${isMarked ? " on" : ""}`}
@@ -226,16 +232,6 @@ function ExamQuestion({ exam, now, submit }: ExamViewProps) {
           >
             <Icon name="flag" />
             <span className="icon-label">{isMarked ? "Marked" : "Mark"}</span>
-          </button>
-          <button
-            className="button secondary icon-only"
-            type="button"
-            aria-label="Overview"
-            title="Overview"
-            onClick={openOverview}
-          >
-            <Icon name="grid" />
-            <span className="icon-label">Overview</span>
           </button>
           {mainButton}
         </div>
@@ -267,7 +263,7 @@ function ExamOverview({ exam, now, submit }: ExamViewProps) {
     <>
       <section className="screen with-action-bar">
         <div className="topbar">
-          <PauseButton onClick={() => pauseRunAndLeave()} />
+          <PauseButton onClick={() => pauseRunAndLeave(true)} />
           <ExamTimer exam={exam} now={now} />
           <h1 className="exam-overview-title">Overview</h1>
         </div>
