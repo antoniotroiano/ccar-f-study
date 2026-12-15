@@ -4185,69 +4185,107 @@ code {
   color: var(--surface);
 }
 
-/* Flashcards */
-.flashcard-filters {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
+/* Cards: the head is the one of the Notes page (tab line, numeral), then what is inside; the deck below has a
+   progress bar and an index card. The colour only says "belongs to this domain" (the code D1 is always there). */
+.cards-note {
+  max-width: 60ch;
+  margin: 4px 0 20px;
+  font-size: 0.8125rem;
 }
-/* One row per domain: a dot in the domain colour (the text starts with "D1" as well), the name, a chevron */
-.flashcard-filter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+.cards-head .notes-tab small {
+  white-space: nowrap;
+}
+.cards-head:not([data-domain]) .notes-tab[aria-pressed="true"]::after {
+  background: var(--ink);
+}
+.cards-head:not([data-domain]) .notes-numeral {
   color: var(--ink);
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 150ms ease-out;
 }
-.flashcard-filter::before {
-  content: "";
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--domain-color, var(--ink-soft));
+.cards-start-button {
+  width: 100%;
+  margin: 8px 0 28px;
 }
-.flashcard-filter::after {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin: 0 4px 0 auto;
-  border-top: 2px solid var(--ink-soft);
-  border-right: 2px solid var(--ink-soft);
-  transform: rotate(45deg);
+.cards-inside h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
 }
-@media (hover: hover) {
-  .flashcard-filter:hover {
-    border-color: var(--primary);
-  }
+.cards-inside-list {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.cards-inside-item {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.cards-inside-id {
+  color: var(--domain-text, var(--ink-soft));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cards-inside-count {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The deck: the top card is white, two cards behind it hint at the stack while more than one is left */
+/* The deck: progress, then the index card. Two cards behind it hint at the stack while more than one is left;
+   the space under it stays the same on the last card, so nothing jumps. */
+.flashcard-progress {
+  margin: 4px 0 16px;
+}
+.flashcard-count {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.flashcard-count b {
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.flashcard-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--line);
+}
+.flashcard-track i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--domain-color, var(--ink));
+  transition: width 200ms ease-out;
+}
 .flashcard-deck {
   position: relative;
   isolation: isolate; /* the cards behind stay behind the top card's own background */
-  margin: 16px 0 8px;
+  margin: 0 0 32px;
 }
 .flashcard {
-  padding: 20px;
-  min-height: 160px;
+  position: relative;
+  min-height: 200px;
+  padding: 28px 20px 20px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
-.flashcard-stack {
-  margin-bottom: 32px;
+.flashcard::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 20px;
+  right: 20px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--domain-color);
 }
 .flashcard-stack::before,
 .flashcard-stack::after {
@@ -4265,19 +4303,153 @@ code {
 .flashcard-stack::after {
   transform: translateY(18px) rotate(2deg);
 }
-.flashcard-front {
-  margin: 12px 0 0;
-  font-size: 1.25rem;
+.flashcard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.flashcard-code {
+  color: var(--domain-text);
+  font-size: 1.5rem;
+  font-weight: 200;
+  line-height: 1;
+}
+.flashcard-code b {
+  font-weight: 800;
+}
+.flashcard-task {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.4;
+}
+.flashcard-label {
+  margin: 18px 0 4px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flashcard-front {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.flashcard-answer {
+  margin-top: 20px;
+  padding-top: 2px;
+  border-top: 1px solid var(--line);
+  animation: flashcard-turn 180ms ease-out;
+}
+.flashcard-back {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.flashcard-hint {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+.flashcard-front:focus,
+.flashcard-back:focus {
+  outline: none; /* a focus target for screen readers, not a control */
+}
+@keyframes flashcard-turn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.flashcard-actions {
+  display: flex;
+  gap: 12px;
 }
 .flashcard-actions .button {
   flex: 1 1 8rem;
 }
-.flashcard-back {
-  margin: 16px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+/* The key is shown only where there is a keyboard */
+.key-chip {
+  display: none;
+  min-width: 1.5rem;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0.75;
+}
+@media (hover: hover) and (pointer: fine) {
+  .key-chip {
+    display: inline-block;
+  }
+}
+/* Wider screens: a deck as wide as the page is hard to read, and the tilted cards behind it would reach down to the
+   buttons (the tilt grows with the width), so the deck gets a reading width, sits in the middle and has more room
+   below; the end of a deck does the same, so the page does not jump */
+@media (min-width: 640px) {
+  .flashcard-run,
+  .flashcard-done {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+  .flashcard-deck {
+    margin-bottom: 48px;
+  }
+}
+/* Phones: the answer buttons stay in reach of the thumb, just above the tab bar */
+@media (max-width: 639px) {
+  .flashcard-actions {
+    position: sticky;
+    bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    padding: 12px 0;
+    background: var(--bg);
+  }
+}
+
+.flashcard-done {
+  padding: 24px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.flashcard-done > .notice {
+  margin: 0;
+}
+.flashcard-done-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.flashcard-done-figure {
+  margin: 4px 0 6px;
+  color: var(--ink-soft);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.flashcard-done-figure b {
+  color: var(--ink);
+  font-size: clamp(3.5rem, 16vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.flashcard-done-text {
+  margin: 0;
+}
+.flashcard-done .button-row {
+  align-items: center;
 }
 
 /* Study notes: reading width like the other text pages; the topic card itself stays wide */

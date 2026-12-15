@@ -178,9 +178,11 @@ export function HelpScreen() {
       <>
         <p>
           The Cards link (behind More on a phone, in the top bar on wider screens) opens cards for
-          plain facts, such as lists and names. Pick a domain, read the question, press Show answer,
-          then Again or Got it. Again brings the card back later in the same session. Space or Enter
-          shows the answer.
+          plain facts, such as lists and names. Choose All or a domain, press Start, read the
+          question, press Show answer, then Again or Got it. Again brings the card back later in the
+          same session. With a keyboard, Space or Enter shows the answer, then 1 or the left arrow
+          means Again and 2 or the right arrow means Got it (the digits follow the letter and digit
+          shortcuts in Settings). At the end you see how many cards needed another look.
         </p>
         <p className="hint">
           Nothing is saved: closing the screen starts over. The cards were written by AI from the

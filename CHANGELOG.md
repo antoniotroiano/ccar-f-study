@@ -122,6 +122,17 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   "More catalogs" (a catalog with one fixed round shows no readiness criteria). Reported questions appear only when
   there are some, name their domain and task statement, lead to the study notes and ask before a report is removed.
   The bars have names for screen readers, and dates read "14 Dec". "Practice" is spelled the same everywhere.
+- **Cards page redesigned** like the Notes page. The head is the same: a tab line (All, D1 to D5 with the exam weight)
+  and the large numeral with the name and the number of cards, then one "Start n cards" button and "What is inside",
+  the task statements of the chosen domain with their number of cards. One short note says the cards are AI-written,
+  not independently reviewed and that nothing is saved. In a deck, a bar with "5 / 12 done" shows the progress, and the
+  card is an index card with a tab edge, the domain and task statement, a Question and an Answer part and a short turn
+  (off with reduced motion). After turning a card, the keys 1 or left arrow mean Again and 2 or right arrow mean Got it
+  (the digits follow the letter and digit shortcuts in Settings); the keys show in the buttons only with a keyboard.
+  The focus moves to the answer and to the next card, so keyboard and screen reader users do not lose their place. On
+  phones the buttons stay above the tab bar. At the end, the page says how many cards needed another look (kept only
+  on screen, nothing is stored) and offers Start again, Other domain and Practice. Leaving a deck that is more than
+  half done asks first, and the domain you came from is chosen again.
 - **Domain gradient fixed:** the rim around the main cards (results) now uses the
   five domain colours at full strength, 7 px wide, held as plateaus and blended in the oklab colour space so no orange
   or red appears between the colours, and the title and text always sit on white inside the rim. The glow behind it is
