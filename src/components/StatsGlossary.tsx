@@ -33,7 +33,7 @@ export function StatsGlossary() {
               key={row.domain}
               style={{ "--domain": `var(--d${row.domain.slice(1)})` } as CSSProperties}
             >
-              <span className="stats-weakest-code">{row.domain}</span>
+              <span className="stats-glossary-code">{row.domain}</span>
               <span className="stats-glossary-name">{DOMAIN_NAMES[row.domain]}</span>
               <span className="stats-glossary-count">
                 {row.seen} / {row.total} seen · {row.safe} safe

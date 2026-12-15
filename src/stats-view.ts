@@ -4,7 +4,7 @@ import type { Domain } from "./config";
 import { weakestDomain } from "./home-focus";
 import { percent } from "./quiz";
 import type { CatalogStats, DomainStats, StatementStats, TrendPoint } from "./stats";
-import type { ExamResult, RoundRecord } from "./types";
+import type { ExamResult } from "./types";
 
 export interface Criterion {
   figure: string;
@@ -140,30 +140,6 @@ export function weakestExamDomain(entry: ExamResult): Domain | null {
   return lowest && lowest.rate < EXAM.PASS_PERCENT ? lowest.domain : null;
 }
 
-export interface RoundsSummary {
-  count: number; // rounds in the average
-  average: number;
-  change: number | null; // points against the rounds before, null without older rounds
-}
-
-// Rounds come newest first. The average covers the newest ones, the change compares them with the rest.
-export function roundsSummary(rounds: RoundRecord[], size: number): RoundsSummary | null {
-  if (rounds.length < 2) return null;
-  const averageOf = (list: RoundRecord[]) =>
-    percent(
-      list.reduce((sum, item) => sum + item.correct, 0),
-      list.reduce((sum, item) => sum + item.length, 0),
-    );
-  const newest = rounds.slice(0, size);
-  const older = rounds.slice(size);
-  const average = averageOf(newest);
-  return {
-    count: newest.length,
-    average,
-    change: older.length > 0 ? average - averageOf(older) : null,
-  };
-}
-
 // First study note of a domain ("D3" -> "3.1")
 export function firstTopicOf(domain: Domain): string {
   return `${domain.slice(1)}.1`;
@@ -204,6 +180,55 @@ export function trendShape(trend: TrendPoint[], target: number): TrendShape {
   };
 }
 
+/* The heatmap of the task statements: one row per domain, one cell per task statement. The rate comes from all answers.
+   A task statement with too few answers has no rate ("none"), one under the threshold is "below". */
+export type HeatState = "none" | "below" | "ok";
+
+export interface HeatCell {
+  id: string;
+  title: string | undefined;
+  state: HeatState;
+  rate: number | null;
+  strength: number; // 0 to 1, how strong the colour is drawn
+  answers: number;
+}
+
+export interface HeatRow {
+  domain: Domain;
+  cells: HeatCell[];
+}
+
+function heatCell(item: StatementStats): HeatCell {
+  const rate = item.hasData ? item.allTime.rate : null;
+  const exact = item.hasData ? item.allTime.exact : null;
+  return {
+    id: item.id,
+    title: item.title,
+    state: exact === null ? "none" : item.isWeak ? "below" : "ok",
+    rate,
+    strength: exact === null ? 0 : Math.min(Math.max(exact / 100, 0), 1),
+    answers: item.allTime.total,
+  };
+}
+
+export function heatmapRows(statements: StatementStats[]): HeatRow[] {
+  return DOMAINS.map((domain) => ({
+    domain,
+    cells: statements
+      .filter((item) => item.id.startsWith(`${domain.slice(1)}.`))
+      .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))
+      .map(heatCell),
+  })).filter((row) => row.cells.length > 0);
+}
+
+// The words a screen reader gets for a cell
+export function heatCellLabel(cell: HeatCell): string {
+  if (cell.rate === null) return `Task ${cell.id}, too few answers`;
+  const below =
+    cell.state === "below" ? `, below the target of ${CONFIG.READY_TARGET} percent` : "";
+  return `Task ${cell.id}, ${cell.rate} percent over ${cell.answers} answers${below}`;
+}
+
 export const WEAKEST_STATEMENTS_LIMIT = 5;
 
 /* The task statements called weak (enough answers, rate under the threshold), the lowest rate first. A tie goes to the
@@ -221,14 +246,4 @@ export function weakestStatements(
         a.id.localeCompare(b.id, "en", { numeric: true }),
     )
     .slice(0, Math.max(0, limit));
-}
-
-// What the card can say: not enough answers anywhere yet, nothing below the threshold, or the list
-export type WeakestStatementsView =
-  { kind: "too-few" } | { kind: "none-weak" } | { kind: "list"; statements: StatementStats[] };
-
-export function weakestStatementsView(statements: StatementStats[]): WeakestStatementsView {
-  if (!statements.some((item) => item.hasData)) return { kind: "too-few" };
-  const weakest = weakestStatements(statements);
-  return weakest.length === 0 ? { kind: "none-weak" } : { kind: "list", statements: weakest };
 }

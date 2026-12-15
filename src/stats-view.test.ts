@@ -5,10 +5,11 @@ import {
   domainState,
   examDomainRates,
   firstTopicOf,
+  heatCellLabel,
+  heatmapRows,
   focusSummary,
   needsPractice,
   readyCriteria,
-  roundsSummary,
   showsAllTimeNote,
   sortDomains,
   trendShape,
@@ -16,11 +17,10 @@ import {
   WEAKEST_STATEMENTS_LIMIT,
   weakestOf,
   weakestStatements,
-  weakestStatementsView,
 } from "./stats-view";
 import { tallyCounts } from "./stats";
 import type { CatalogStats, DomainStats, StatementStats } from "./stats";
-import type { ExamResult, RoundRecord } from "./types";
+import type { ExamResult } from "./types";
 
 function domainStats(domain: Domain, correct: number, total: number): DomainStats {
   const recent = tallyCounts(correct, total);
@@ -265,36 +265,6 @@ describe("exam domains", () => {
   });
 });
 
-function roundOf(correct: number, length: number): RoundRecord {
-  return { t: 1, catalogId: "test", length, correct, percent: 0 };
-}
-
-describe("roundsSummary", () => {
-  it("needs two rounds", () => {
-    expect(roundsSummary([roundOf(5, 10)], 5)).toBeNull();
-    expect(roundsSummary([], 5)).toBeNull();
-  });
-
-  it("averages by questions, not by rounds", () => {
-    expect(roundsSummary([roundOf(10, 10), roundOf(0, 30)], 5)).toEqual({
-      count: 2,
-      average: 25,
-      change: null,
-    });
-  });
-
-  it("compares the newest rounds with the older ones", () => {
-    const newest = [roundOf(8, 10), roundOf(8, 10)];
-    const older = [roundOf(5, 10), roundOf(5, 10)];
-    expect(roundsSummary([...newest, ...older], 2)).toEqual({ count: 2, average: 80, change: 30 });
-  });
-
-  it("reports a drop as a negative change", () => {
-    const summary = roundsSummary([roundOf(4, 10), roundOf(4, 10), roundOf(9, 10)], 2);
-    expect(summary?.change).toBe(-50);
-  });
-});
-
 describe("firstTopicOf", () => {
   it("returns the first task statement of a domain", () => {
     expect(firstTopicOf("D3")).toBe("3.1");
@@ -433,30 +403,66 @@ describe("weakestStatements", () => {
   });
 });
 
-describe("weakestStatementsView", () => {
-  const base = (id: string, total: number, exact: number | null, isWeak: boolean) =>
-    ({
+describe("heatmapRows", () => {
+  function item(id: string, correct: number, total: number): StatementStats {
+    const allTime = tallyCounts(correct, total);
+    const hasData = total >= TASK_MIN_ANSWERS;
+    return {
       id,
-      title: id,
-      questions: 5,
-      seen: 5,
+      title: `Task ${id}`,
+      questions: 10,
+      seen: 0,
       safe: 0,
-      allTime: { correct: 0, total, rate: exact, exact },
-      hasData: total >= TASK_MIN_ANSWERS,
-      isWeak,
-    }) as StatementStats;
+      allTime,
+      hasData,
+      isWeak: hasData && (allTime.exact ?? 100) < CONFIG.WEAK_THRESHOLD,
+    };
+  }
 
-  it("says too few answers when no statement has enough", () => {
-    expect(weakestStatementsView([base("1.1", 2, 50, false)])).toEqual({ kind: "too-few" });
-    expect(weakestStatementsView([])).toEqual({ kind: "too-few" });
+  it("makes one row per domain with its task statements in numeric order", () => {
+    const rows = heatmapRows([item("2.1", 5, 10), item("1.10", 5, 10), item("1.2", 5, 10)]);
+    expect(rows.map((row) => row.domain)).toEqual(["D1", "D2"]);
+    expect(rows[0]?.cells.map((cell) => cell.id)).toEqual(["1.2", "1.10"]);
   });
 
-  it("says none is weak when all rated statements are at the threshold or above", () => {
-    expect(weakestStatementsView([base("1.1", 5, 80, false)])).toEqual({ kind: "none-weak" });
+  it("leaves out a domain without task statements", () => {
+    expect(heatmapRows([])).toEqual([]);
+    expect(heatmapRows([item("3.1", 1, 1)]).map((row) => row.domain)).toEqual(["D3"]);
   });
 
-  it("lists the weak ones", () => {
-    const view = weakestStatementsView([base("1.1", 5, 40, true), base("1.2", 5, 90, false)]);
-    expect(view).toMatchObject({ kind: "list" });
+  it("marks too few answers as none, without a rate", () => {
+    const [row] = heatmapRows([item("1.1", 2, 2)]);
+    expect(row?.cells[0]).toMatchObject({ state: "none", rate: null, strength: 0, answers: 2 });
+  });
+
+  it("marks a rate under the threshold as below and one on it as ok", () => {
+    const [row] = heatmapRows([item("1.1", 69, 100), item("1.2", 70, 100), item("1.3", 10, 10)]);
+    expect(row?.cells.map((cell) => cell.state)).toEqual(["below", "ok", "ok"]);
+    expect(row?.cells[2]).toMatchObject({ rate: 100, strength: 1 });
+  });
+
+  it("shows a task statement with exactly the minimum of answers", () => {
+    const [row] = heatmapRows([item("1.1", 1, TASK_MIN_ANSWERS)]);
+    expect(row?.cells[0]?.state).toBe("below");
+  });
+});
+
+describe("heatCellLabel", () => {
+  const base = { id: "1.3", title: "T", strength: 0.5, answers: 14 } as const;
+
+  it("names rate and answers", () => {
+    expect(heatCellLabel({ ...base, state: "ok", rate: 82 })).toBe(
+      "Task 1.3, 82 percent over 14 answers",
+    );
+  });
+
+  it("adds that the target is missed", () => {
+    expect(heatCellLabel({ ...base, state: "below", rate: 55 })).toBe(
+      "Task 1.3, 55 percent over 14 answers, below the target of 70 percent",
+    );
+  });
+
+  it("says too few answers without a rate", () => {
+    expect(heatCellLabel({ ...base, state: "none", rate: null })).toBe("Task 1.3, too few answers");
   });
 });

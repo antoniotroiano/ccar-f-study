@@ -28,6 +28,13 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   "Delete all data" cover it. A backup made by this version also loads in 0.5.0, which lists the terms as questions
   with progress in the import preview. **Glossary progress** also appears on the Stats page (terms seen and safe, in total and per domain); it stays out of the exam figures. The id `glossary` can no longer be used by an imported catalog. The texts were
   written by AI from the public docs, not from the Exam Guide, and are not independently reviewed.
+- **Heatmap, question type and "Where you stand":** the Stats page has a map of the 30 task statements (one row per
+  domain, one cell each with its number and rate over all answers). The colour is the domain colour and only its
+  strength follows the rate; under 70 % the number is red with a mark, and fewer than 3 answers is a dashed cell. A cell
+  opens its title, rate, "Practise" and "Note" (arrow keys move between cells); the weakest task statement is open from the start. The map uses the full width of the page. Question type and Glossary progress sit side by side on a wide screen, and so do Mock exams and Badges. The "Recent rounds" list is gone: a round is not a fixed measure (new questions, old mistakes and weak areas differ), so its score and the "up 4 points" line said little; the rounds stay stored. Below it, "By question type" compares
+  Select 1 with Select 2 (rate, questions, answers) and says how much of the catalog Select 2 is; the share in the real
+  exam is not published. From 1024 px Home shows "Where you stand" under the main panel once a question was answered:
+  the three readiness conditions and the map in small, with a link to Stats. Nothing is stored.
 - **Badges** (`#badges`, reached from a "Badges" block on the Stats page): milestones of learning, worked out from the
   stored data each time the page opens, so nothing is saved and no new storage key exists. A domain badge for each of
   D1 to D5 has three levels (every question answered once, every question in box 4 or higher, every question in
@@ -36,10 +43,7 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   box 4 or higher) complete the set. Each card shows the level as text, the open condition and how far you are. A badge is a
   state, not a possession: it can go away when the data changes (a reset, a new question in the catalog). There are
   no streaks and no counts of answers or days, and nothing is announced.
-- **Weakest task statements** on the Stats page, between the domains and the recent rounds: up to five task
-  statements under 70 % (from 3 answers, rate over all answers), lowest first, each with a bar, the number of answers,
-  "Practise" (a round of that task statement) and "Note". Without enough answers the card says so, and when none is
-  under 70 % it says that.
+- **Result pages (round, diagnostic, exam) use the width of a wide screen:** from 960 px the score sits left and the way on (next step and buttons) right, then the domains and notes left of the wrong answers, which get the larger column. Before, a 640 px column held two narrow columns. The "Home" back link is only shown below 640 px, where the top bar has no links and the tab bar is hidden on the result page; from 640 px the top bar leads home.
 - **Browse page** (`#browse`, in the Practice overview and menu, plus a link on the Questions page):
   every question of the core catalog with the right answers marked and the explanation, grouped by domain and task
   statement. A search field and chips (All, Mistakes, Bookmarked, D1 to D5, each with its count) narrow the list.

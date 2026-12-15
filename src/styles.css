@@ -1255,6 +1255,66 @@ p {
   margin: 0 auto;
   padding-bottom: max(40px, calc(24px + env(safe-area-inset-bottom)));
 }
+/* From 640 px the top bar has the way home, and a phone has no bar at the bottom here, so only a phone keeps the link */
+@media (min-width: 640px) {
+  .result-head > .back-link {
+    display: none;
+  }
+}
+/* A wide screen: the score on the left with the way on on the right, then the domains and the notes left of the
+   review, which gets the larger column. Nothing is squeezed into a narrow column. */
+@media (min-width: 960px) {
+  .screen.result-screen {
+    max-width: 1120px;
+  }
+  .result-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+    margin-bottom: 32px;
+  }
+  .result-head > .page-title {
+    grid-column: 1 / -1;
+  }
+  .result-head > .result-hero {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+  .result-head > .result-say,
+  .result-head > .result-hint,
+  .result-head > .result-actions {
+    grid-column: 2;
+  }
+  .result-head > .result-say {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .result-head > .result-hint {
+    grid-row: 3;
+  }
+  .result-head > .result-actions {
+    grid-row: 4;
+  }
+  .result-screen .two-col {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-areas:
+      "start review"
+      "rest review";
+    row-gap: 0;
+  }
+  .result-screen .result-start {
+    grid-area: start;
+  }
+  .result-screen .result-review {
+    grid-area: review;
+  }
+  .result-screen .result-rest {
+    grid-area: rest;
+  }
+  .result-screen .result-rest > h2:first-child {
+    margin-top: 28px;
+  }
+}
 /* A text button: no border, underlined (DESIGN.md, Buttons) */
 .button.link {
   min-height: 44px;
@@ -2101,14 +2161,6 @@ p {
 /* The history is context for the domains above, so its bars are quiet: neutral, never brighter than a domain bar */
 .stats-history .stats-meter-fill {
   background: var(--ink-soft);
-}
-.stats-history-summary {
-  margin: 0 0 4px;
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-.stats-history-summary strong {
-  color: var(--ink);
 }
 .stats-section .link-button {
   margin-top: 4px;
@@ -5377,52 +5429,10 @@ body {
 
 /* Stats: the weakest task statements. A row has the domain code, the title, the rate, a bar with the target tick and
    the actions. The bar takes the colour of its domain through --domain. */
-.stats-weakest {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.stats-weakest-item {
-  display: grid;
-  grid-template-columns: 34px 1fr auto;
-  gap: 2px 10px;
-  align-items: start;
-  padding: 14px 16px;
-}
-.stats-weakest-item + .stats-weakest-item {
-  border-top: 1px solid var(--line);
-}
-.stats-weakest-code {
+.stats-glossary-code {
   color: var(--domain);
   font-size: 0.875rem;
   font-weight: 800;
-}
-.stats-weakest-title {
-  line-height: 1.35;
-}
-.stats-weakest-rate {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.stats-weakest-item .stats-meter {
-  grid-column: 2 / 4;
-  margin-top: 6px;
-}
-.stats-weakest-count {
-  grid-column: 2;
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
-}
-.stats-weakest-actions {
-  grid-column: 3;
-  display: flex;
-  gap: 4px 16px;
-  justify-content: flex-end;
 }
 
 /* Glossary: head, search, chips and folds are the Browse ones. A term opens in place; the five dots are its box. The
@@ -6178,4 +6188,241 @@ body {
 }
 .badge-card[data-art] .bar-fill {
   background: var(--badge-color);
+}
+
+/* Heatmap of the task statements (Stats) and its small copy on Home. The colour is the domain colour, only its
+   strength follows the rate. Below the target the number is red with a mark, too few answers is a dashed cell. */
+.heat {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 8px;
+}
+.heat-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.heat-code {
+  color: var(--domain);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.heat-cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.heat-cell {
+  --s: 0;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 4px 0;
+  border: 1px solid color-mix(in srgb, var(--domain) 35%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--domain) calc(var(--s) * 45%), var(--surface));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.heat-cell b {
+  color: var(--ink-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.heat-cell span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.heat-cell[data-state="below"] span {
+  color: var(--wrong);
+}
+.heat-cell[data-state="below"] span::after {
+  content: " ▾";
+  font-size: 0.7em;
+}
+.heat-cell[data-state="none"] {
+  border-style: dashed;
+  background: transparent;
+}
+.heat-cell[data-state="none"] span {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.heat-cell[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.heat-cell:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+.heat-key {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  border: 1px solid var(--line-ui);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--d1) 40%, var(--surface));
+  vertical-align: -2px;
+}
+.heat-key.is-none {
+  border-style: dashed;
+  background: transparent;
+}
+.heat-below {
+  color: var(--wrong);
+}
+.heat-detail {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.heat-detail p,
+.heat-detail .hint {
+  margin: 0;
+}
+.heat-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+@media (min-width: 640px) {
+}
+
+/* Question type (Stats) */
+.stats-kind-list {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.stats-kind {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+}
+.stats-kind small {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+.stats-kind .stats-meter {
+  grid-column: 1 / 3;
+  margin-top: 4px;
+}
+.stats-kind-rate {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where you stand (Home, from 1024 px). The grid of the catalog list puts it next to the main panel. */
+.home-stand {
+  display: none;
+}
+.stand-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.stand-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+}
+.stand-mark {
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.stand-list li[data-met="true"] .stand-mark {
+  color: var(--right);
+}
+.heat-mini {
+  display: grid;
+  gap: 3px;
+  margin: 14px 0 8px;
+}
+.heat-mini > div {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: center;
+}
+.heat-mini em {
+  color: var(--domain);
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.heat-mini-cells {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.heat-mini i {
+  --s: 0;
+  height: 14px;
+  border: 1px solid color-mix(in srgb, var(--domain) 35%, var(--line));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--domain) calc(var(--s) * 45%), var(--surface));
+}
+.heat-mini i[data-state="below"] {
+  border-color: var(--wrong);
+}
+.heat-mini i[data-state="none"] {
+  border-style: dashed;
+  background: transparent;
+}
+.heat-mini i.is-gap {
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  /* a band under the main panel, which leads across the whole row: conditions left, small map right */
+  .home-stand {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 48px;
+    align-content: start;
+    padding: 24px var(--home-inset);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .home-stand h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+    font-size: 1.125rem;
+  }
+  .home-stand .stand-list {
+    grid-column: 1;
+  }
+  .home-stand .heat-mini {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    align-self: start;
+    margin: 0;
+  }
+  .home-stand > .link-button,
+  .home-stand > .hint {
+    grid-column: 1;
+    justify-self: start;
+    margin: 0;
+  }
 }

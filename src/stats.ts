@@ -240,6 +240,33 @@ export function weakestStatement(statements: StatementStats[]): StatementStats |
   return weakest;
 }
 
+export type QuestionKind = "single" | "multi";
+
+export interface KindStats {
+  kind: QuestionKind;
+  questions: number;
+  allTime: Tally;
+}
+
+// A question that needs two right answers (Select 2) against one right answer (Select 1). Rates over all answers, a
+// guessed answer counts as wrong. A kind without questions is left out.
+export function questionKindStats(catalog: Catalog, progress: ProgressMap): KindStats[] {
+  const catalogKey = dataId(catalog);
+  const kinds: QuestionKind[] = ["single", "multi"];
+  return kinds
+    .map((kind) => {
+      const questions = catalog.questions.filter(
+        (question) => question.correct.length > 1 === (kind === "multi"),
+      );
+      return {
+        kind,
+        questions: questions.length,
+        allTime: tallyQuestions(questions, progress, catalogKey),
+      };
+    })
+    .filter((item) => item.questions > 0);
+}
+
 export function computeStats(catalog: Catalog, context: StatsContext): CatalogStats {
   const catalogKey = dataId(catalog);
   const questionIds = new Set(catalog.questions.map((question) => question.id));

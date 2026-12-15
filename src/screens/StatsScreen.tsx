@@ -1,13 +1,14 @@
-/* Statistics: how far the main catalog is from ready, rates per domain, recent rounds and exams. Other catalogs
+/* Statistics: how far the main catalog is from ready, rates per domain, the task statement map and exams. Other catalogs
    keep their own statistics, folded below. The questions the learner reported close the page. */
 import { useMemo, useState } from "react";
-import { ExamList, RoundList } from "../components/StatsHistory";
+import { ExamList } from "../components/StatsHistory";
 import { ReportedQuestions } from "../components/ReportedQuestions";
 import { StatsDeck } from "../components/StatsDeck";
 import { StatsDomains } from "../components/StatsDomains";
 import { StatsBadges } from "../components/StatsBadges";
+import { StatsHeatmap } from "../components/StatsHeatmap";
+import { StatsKinds } from "../components/StatsKinds";
 import { StatsGlossary } from "../components/StatsGlossary";
-import { StatsWeakest } from "../components/StatsWeakest";
 import { StatsPanel } from "../components/StatsPanel";
 import { CONFIG } from "../config";
 import { useApp } from "../context";
@@ -60,40 +61,42 @@ function StatsDetails({
       {level === 3 && !catalog.fixedRound ? (
         <section className="stats-section">
           <Heading>
-            Weakest <strong>task statements</strong>
+            Rate per <strong>task statement</strong>
           </Heading>
-          <StatsWeakest catalog={catalog} statements={stats.statements} />
+          <StatsHeatmap catalog={catalog} statements={stats.statements} />
         </section>
       ) : null}
       {level === 3 && !catalog.fixedRound ? (
-        <section className="stats-section">
-          <Heading>
-            <strong>Glossary</strong> progress
-          </Heading>
-          <StatsGlossary />
-        </section>
-      ) : null}
-      {level === 3 && !catalog.fixedRound ? (
-        <section className="stats-section">
-          <Heading>
-            <strong>Badges</strong>
-          </Heading>
-          <StatsBadges />
-        </section>
+        <div className="stats-history-pair">
+          <section className="stats-section">
+            <Heading>
+              By <strong>question type</strong>
+            </Heading>
+            <StatsKinds catalog={catalog} />
+          </section>
+          <section className="stats-section">
+            <Heading>
+              <strong>Glossary</strong> progress
+            </Heading>
+            <StatsGlossary />
+          </section>
+        </div>
       ) : null}
       <div className="stats-history-pair">
-        <section className="stats-section">
-          <Heading>
-            Recent <strong>rounds</strong>
-          </Heading>
-          <RoundList rounds={stats.rounds} />
-        </section>
         <section className="stats-section">
           <Heading>
             Mock <strong>exams</strong>
           </Heading>
           <ExamList exams={stats.exams} catalog={catalog} />
         </section>
+        {level === 3 && !catalog.fixedRound ? (
+          <section className="stats-section">
+            <Heading>
+              <strong>Badges</strong>
+            </Heading>
+            <StatsBadges />
+          </section>
+        ) : null}
       </div>
     </>
   );

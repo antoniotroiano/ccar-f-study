@@ -1,61 +1,13 @@
-/* Stats: the finished rounds and exam simulations of a catalog as two short lists. The rounds start with a summary
-   and show the newest few. An exam bar carries a tick at the approximate pass line and its verdict comes first,
-   because it is what the learner looks for. The weakest domain of an exam leads on to a round in it. */
-import { useState } from "react";
-import { CONFIG, EXAM } from "../config";
+/* Stats: the finished exam simulations of a catalog as a short list. An exam bar carries a tick at the approximate
+   pass line and its verdict comes first, because it is what the learner looks for. The weakest domain of an exam leads on to a round in it. */
+import { EXAM } from "../config";
 import { useApp } from "../context";
 import { isExamPassed } from "../exam";
 import { useStartRound } from "../hooks/use-start-round";
 import { formatShortDate } from "../lib/format";
-import { examDomainRates, roundsSummary, weakestExamDomain } from "../stats-view";
-import type { Catalog, ExamResult, RoundRecord } from "../types";
+import { examDomainRates, weakestExamDomain } from "../stats-view";
+import type { Catalog, ExamResult } from "../types";
 import { StatsMeter } from "./StatsMeter";
-
-function changeText(change: number | null): string {
-  if (change === null || change === 0) return "";
-  const points = Math.abs(change);
-  return `, ${change > 0 ? "up" : "down"} ${points} point${points === 1 ? "" : "s"} on the rounds before`;
-}
-
-export function RoundList({ rounds }: { rounds: RoundRecord[] }) {
-  const [isAllShown, setIsAllShown] = useState(false);
-  if (rounds.length === 0) return <p className="hint">No finished rounds yet.</p>;
-  const summary = roundsSummary(rounds, CONFIG.ROUNDS_FIRST_SHOWN);
-  const canFold = rounds.length > CONFIG.ROUNDS_FIRST_SHOWN;
-  const shown = isAllShown ? rounds : rounds.slice(0, CONFIG.ROUNDS_FIRST_SHOWN);
-  return (
-    <>
-      {summary ? (
-        <p className="stats-history-summary">
-          Average <strong>{summary.average}&nbsp;%</strong> over the last {summary.count} rounds
-          {changeText(summary.change)}
-        </p>
-      ) : null}
-      <ul className="stats-history" id="stats-rounds">
-        {shown.map((entry, index) => (
-          <li key={`${entry.t}-${index}`}>
-            <span className="stats-history-date">{formatShortDate(entry.t)}</span>
-            <StatsMeter percent={entry.percent} label={`${entry.percent} percent correct`} />
-            <span className="stats-history-score">
-              {entry.correct}/{entry.length} · {entry.percent} %
-            </span>
-          </li>
-        ))}
-      </ul>
-      {canFold ? (
-        <button
-          className="link-button"
-          type="button"
-          aria-expanded={isAllShown}
-          aria-controls="stats-rounds"
-          onClick={() => setIsAllShown((value) => !value)}
-        >
-          {isAllShown ? "Show fewer rounds" : `Show all ${rounds.length} rounds`}
-        </button>
-      ) : null}
-    </>
-  );
-}
 
 function examExtras(entry: ExamResult): string[] {
   const extras: string[] = [];

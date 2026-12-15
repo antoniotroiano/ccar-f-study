@@ -57,7 +57,6 @@ describe("statistics page", () => {
   it("says so when nothing was practised yet", () => {
     openStats();
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
-    expect(screen.getByText("No finished rounds yet.")).toBeInTheDocument();
     expect(screen.getByText("No mock exams yet.")).toBeInTheDocument();
     expect(screen.getByText(/Nothing to measure yet/)).toBeInTheDocument();
     // no dashes for rates that do not exist yet
@@ -179,8 +178,7 @@ describe("statistics page", () => {
     expect(screen.queryByRole("img", { name: /Rate over the last/ })).not.toBeInTheDocument();
   });
 
-  it("lists finished rounds and mock exams", () => {
-    saveRounds([{ t: NOW, catalogId: "test", length: 10, correct: 7, percent: 70 }]);
+  it("lists finished mock exams", () => {
     saveExamResults([
       {
         t: NOW,
@@ -195,12 +193,11 @@ describe("statistics page", () => {
       },
     ]);
     openStats();
-    expect(screen.getByText("7/10 · 70 %")).toBeInTheDocument();
     expect(screen.getByText("50/60 · 83 %")).toBeInTheDocument();
     expect(screen.getByText("Above ≈72 %")).toBeInTheDocument();
     expect(screen.getByText(/time ran out · no time limit/)).toBeInTheDocument();
     expect(screen.getByText("75 %", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getAllByText("13 Dec")).toHaveLength(2);
+    expect(screen.getAllByText("13 Dec")).toHaveLength(1);
   });
 
   it("marks an exam below the threshold", () => {
@@ -227,7 +224,6 @@ describe("statistics page", () => {
     expect(screen.getByRole("heading", { name: "More catalogs" })).toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: "Show statistics" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getAllByText("No finished rounds yet.")).toHaveLength(1);
     fireEvent.click(toggle);
     expect(screen.getByRole("button", { name: "Hide statistics" })).toHaveAttribute(
       "aria-expanded",
@@ -235,7 +231,6 @@ describe("statistics page", () => {
     );
     // a catalog nobody has answered in shows one line instead of three empty sections
     expect(screen.getByText("Nothing answered yet.")).toBeInTheDocument();
-    expect(screen.getAllByText("No finished rounds yet.")).toHaveLength(1);
   });
 
   it("lists the sections of a folded catalog once it has answers", () => {
@@ -243,7 +238,6 @@ describe("statistics page", () => {
     renderApp([TEST_CATALOG, EXAM_CATALOG]);
     clickSectionLink("Stats");
     fireEvent.click(screen.getByRole("button", { name: "Show statistics" }));
-    expect(screen.getByText("7/10 · 70 %")).toBeInTheDocument();
     expect(screen.queryByText("Nothing answered yet.")).not.toBeInTheDocument();
   });
 
@@ -405,46 +399,6 @@ describe("leading on from the domains", () => {
   });
 });
 
-describe("recent rounds", () => {
-  function rounds(count: number) {
-    return Array.from({ length: count }, (_, index) => ({
-      t: NOW + index * 1000,
-      catalogId: "test",
-      length: 10,
-      correct: index < count - 5 ? 5 : 8,
-      percent: index < count - 5 ? 50 : 80,
-    }));
-  }
-
-  it("summarises the rounds and says how far they moved", () => {
-    saveRounds(rounds(8));
-    openStats();
-    expect(screen.getByText(/over the last 5 rounds/).parentElement).toHaveTextContent(
-      "Average 80 % over the last 5 rounds, up 30 points on the rounds before",
-    );
-  });
-
-  it("shows the newest five rounds and the rest on request", () => {
-    saveRounds(rounds(8));
-    openStats();
-    const list = () => document.querySelectorAll("#stats-rounds li").length;
-    expect(list()).toBe(5);
-    const toggle = screen.getByRole("button", { name: "Show all 8 rounds" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(toggle);
-    expect(list()).toBe(8);
-    clickButton("Show fewer rounds");
-    expect(list()).toBe(5);
-  });
-
-  it("needs no toggle and no summary for a single round", () => {
-    saveRounds(rounds(1));
-    openStats();
-    expect(screen.queryByText(/Average/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Show all/ })).not.toBeInTheDocument();
-  });
-});
-
 describe("reported questions", () => {
   it("is folded and counts the reports", () => {
     saveFlag("test", "d1-0", "");
@@ -543,7 +497,7 @@ describe("reported questions", () => {
   });
 });
 
-describe("weakest task statements", () => {
+describe("weakest task statement on the map", () => {
   // two task statements of D1 with three questions each; "1.1" is answered wrong, "1.2" right
   const catalog = makeCatalog(
     [
@@ -574,28 +528,118 @@ describe("weakest task statements", () => {
     clickSectionLink("Stats");
   }
 
-  it("says there are too few answers before any task statement has three", () => {
+  it("selects nothing before any task statement has enough answers", () => {
     open();
-    expect(screen.getByText(/Too few answers to rank task statements/)).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Task 1\.1, too few answers/ })).toBeInTheDocument();
   });
 
-  it("lists the weak task statement with its rate and starts a round of it", () => {
+  it("opens the weakest task statement and starts a round of it", () => {
     seed([1, 0, 2], [3, 2, 0]);
     open();
-    const items = screen
-      .getAllByRole("listitem")
-      .filter((item) => item.matches(".stats-weakest-item"));
-    expect(items).toHaveLength(1);
-    expect(within(items[0]!).getByText(/Task 1.1/)).toBeInTheDocument();
-    expect(within(items[0]!).getByText("0 %")).toBeInTheDocument();
-    fireEvent.click(within(items[0]!).getByRole("button", { name: "Practise" }));
+    const detail = screen.getByRole("status");
+    expect(within(detail).getByText(/Task 1\.1/)).toBeInTheDocument();
+    expect(within(detail).getByText(/over 6 answers, below the target/)).toBeInTheDocument();
+    fireEvent.click(within(detail).getByRole("button", { name: "Practise" }));
     expect(document.querySelectorAll(".option").length).toBeGreaterThan(0);
   });
 
-  it("says no task statement is weak when every rated one is above the threshold", () => {
+  it("selects nothing when every rated task statement is above the threshold", () => {
     seed([3, 2, 0], [3, 2, 0]);
     open();
-    expect(screen.getByText(/No task statement is under 70 % right now/)).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("heatmap of the task statements", () => {
+  const catalog = makeCatalog(
+    [
+      ...["a", "b", "c"].map((id) => makeQuestion(`s1-${id}`, { taskStatement: "1.1" })),
+      ...["a", "b", "c"].map((id) => makeQuestion(`s2-${id}`, { taskStatement: "1.2" })),
+    ],
+    { id: "tasks", title: "Tasks catalog" },
+  );
+  const entry = (right: number, wrong: number) => ({
+    box: 1,
+    right,
+    wrong,
+    last: 1,
+    byDevice: { legacy: { right, wrong } },
+  });
+
+  function open() {
+    saveProgress({
+      "tasks::s1-a": entry(0, 3),
+      "tasks::s2-a": entry(3, 0),
+    });
+    renderApp([catalog]);
+    clickSectionLink("Stats");
+  }
+
+  it("shows a cell for each task statement with its rate and mark", () => {
+    open();
+    const weak = screen.getByRole("button", {
+      name: /^Task 1\.1, 0 percent over 3 answers, below/,
+    });
+    expect(weak).toHaveAttribute("data-state", "below");
+    expect(screen.getByRole("button", { name: /^Task 1\.2, 100 percent/ })).toHaveAttribute(
+      "data-state",
+      "ok",
+    );
+  });
+
+  it("opens the task statement under the map and starts a round of it", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: /^Task 1\.1,/ }));
+    const detail = screen.getByRole("status");
+    expect(within(detail).getByText(/Task 1\.1/)).toBeInTheDocument();
+    fireEvent.click(within(detail).getByRole("button", { name: "Practise" }));
+    expect(document.querySelectorAll(".option").length).toBeGreaterThan(0);
+  });
+
+  it("moves between the cells with the arrow keys", () => {
+    open();
+    const first = screen.getByRole("button", { name: /^Task 1\.1,/ });
+    first.focus();
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(screen.getByRole("button", { name: /^Task 1\.2,/ })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement as Element, { key: "ArrowLeft" });
+    expect(first).toHaveFocus();
+  });
+});
+
+describe("question type on the Stats page", () => {
+  const entry = (right: number, wrong: number) => ({
+    box: 1,
+    right,
+    wrong,
+    last: 1,
+    byDevice: { legacy: { right, wrong } },
+  });
+  const mixed = makeCatalog(
+    [
+      makeQuestion("one-a", { correct: [0] }),
+      makeQuestion("one-b", { correct: [1] }),
+      makeQuestion("two-a", { correct: [0, 1] }),
+    ],
+    { id: "mixed", title: "Mixed catalog" },
+  );
+
+  it("shows the rate of Select 1 and Select 2 and the share of Select 2", () => {
+    saveProgress({
+      "mixed::one-a": entry(3, 1),
+      "mixed::two-a": entry(1, 1),
+    });
+    renderApp([mixed]);
+    clickSectionLink("Stats");
+    expect(screen.getByText("75 %")).toBeInTheDocument();
+    expect(screen.getByText("50 %")).toBeInTheDocument();
+    expect(screen.getByText(/Select 2 is 33 % of the catalog \(1 of 3\)/)).toBeInTheDocument();
+  });
+
+  it("is left out when the catalog has only one kind", () => {
+    openStats();
+    expect(screen.queryByText(/Select 2 is/)).not.toBeInTheDocument();
   });
 });
 

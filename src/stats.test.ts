@@ -6,6 +6,7 @@ import {
   domainLight,
   groupStatementsByDomain,
   isNewLearner,
+  questionKindStats,
   rateTrend,
   tallyCounts,
   weakestStatement,
@@ -484,5 +485,44 @@ describe("computeStats trend and exams passed", () => {
     });
     saveExamResults([result(1, 30), result(2, 50)]);
     expect(computeStats(catalog, context(catalog)).ready.examsPassed).toBe(1);
+  });
+});
+
+describe("questionKindStats", () => {
+  const catalog = makeCatalog([
+    makeQuestion("one-a", { correct: [0] }),
+    makeQuestion("one-b", { correct: [1] }),
+    makeQuestion("two-a", { correct: [0, 2] }),
+  ]);
+  const key = "test";
+
+  it("splits the questions by the number of right answers", () => {
+    const kinds = questionKindStats(catalog, {});
+    expect(kinds.map((item) => [item.kind, item.questions])).toEqual([
+      ["single", 2],
+      ["multi", 1],
+    ]);
+  });
+
+  it("has no rate for a kind that was never answered", () => {
+    const [single] = questionKindStats(catalog, {});
+    expect(single?.allTime).toMatchObject({ total: 0, rate: null });
+  });
+
+  it("sums the answers of each kind, a wrong or guessed answer is not correct", () => {
+    const progress = {
+      [`${key}::one-a`]: entry(3, 1),
+      [`${key}::one-b`]: entry(1, 1),
+      [`${key}::two-a`]: entry(0, 2),
+    };
+    const [single, multi] = questionKindStats(catalog, progress);
+    expect(single?.allTime).toMatchObject({ correct: 4, total: 6, rate: 67 });
+    expect(multi?.allTime).toMatchObject({ correct: 0, total: 2, rate: 0 });
+  });
+
+  it("leaves out a kind that has no question", () => {
+    const onlySingle = makeCatalog([makeQuestion("a", { correct: [0] })]);
+    expect(questionKindStats(onlySingle, {}).map((item) => item.kind)).toEqual(["single"]);
+    expect(questionKindStats(makeCatalog([]), {})).toEqual([]);
   });
 });

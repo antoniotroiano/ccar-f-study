@@ -26,8 +26,7 @@ export const CONFIG = {
 
   HISTORY_LIMIT: 1000, // stored answers
   ROUNDS_LIMIT: 200, // stored rounds
-  ROUNDS_SHOWN: 10, // rounds listed in the statistics
-  ROUNDS_FIRST_SHOWN: 5, // ... of which this many are visible before "Show all"
+  ROUNDS_SHOWN: 10, // rounds and exams listed in the statistics
 
   BACKUP_REMINDER_DAYS: 30, // the start page reminds of a backup when the last one is older
   BACKUP_REMINDER_MIN_ANSWERS: 20, // ... but only once this many answers exist

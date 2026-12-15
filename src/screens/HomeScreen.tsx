@@ -1,6 +1,7 @@
 /* Start page: one card per catalog with Practice, or Resume for a paused round */
 import { Fragment, useMemo, useState } from "react";
 import { HomeDomains } from "../components/HomeDomains";
+import { HomeStand } from "../components/HomeStand";
 import { PausedWork } from "../components/PausedWork";
 import { useApp } from "../context";
 import { pausedExamOf } from "../exam-flow";
@@ -259,6 +260,7 @@ export function HomeScreen() {
                   <p className="catalog-description home-description">{catalog.description}</p>
                 ) : null}
               </article>
+              {isMain && stats.coverage.seen > 0 ? <HomeStand stats={stats} /> : null}
             </Fragment>
           );
         })}

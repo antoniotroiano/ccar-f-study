@@ -367,8 +367,11 @@ export function HelpScreen() {
               answers, your rate per domain, how much of a catalog you have seen, your latest rounds
               and exams. A domain is below target when its rate is below {CONFIG.WEAK_THRESHOLD} %
               after at least {CONFIG.MIN_ANSWERS} answers. The weak area is the lowest of these
-              domains, the one to practise first. The ready indicator is only a guide based on this
-              app's questions and no promise for the real exam.
+              domains, the one to practise first. The map of the task statements shows the rate of
+              each one: the stronger the colour, the higher the rate, and a red number with a mark
+              is under the target. Choose a cell to practise it or read its note. Question type
+              compares questions with one right answer and with two. The ready indicator is only a
+              guide based on this app's questions and no promise for the real exam.
             </p>
             <p>
               In {settings} you can enter your exam date. Home then shows how many days are left.
