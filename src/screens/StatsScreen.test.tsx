@@ -598,3 +598,34 @@ describe("weakest task statements", () => {
     expect(screen.getByText(/No task statement is under 70 % right now/)).toBeInTheDocument();
   });
 });
+
+describe("glossary progress on the Stats page", () => {
+  const termEntry = (box: number) => ({
+    box,
+    right: box,
+    wrong: 0,
+    last: 1,
+    byDevice: { legacy: { right: box, wrong: 0 } },
+  });
+
+  it("says that no term was practised yet and offers the glossary", () => {
+    openStats();
+    expect(screen.getByText(/No term practised yet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Practise terms" }));
+    expect(window.location.hash).toBe("#glossary");
+  });
+
+  it("counts seen and safe terms in total and per domain", () => {
+    saveProgress({
+      "glossary::gl-d1-001": termEntry(2),
+      "glossary::gl-d1-002": termEntry(4),
+      "glossary::gl-d2-001": termEntry(5),
+    });
+    openStats();
+    const total = document.querySelector(".stats-glossary-total");
+    expect(total?.textContent).toMatch(/3 of \d+ terms seen · 2 safe/);
+    const rows = document.querySelectorAll(".stats-glossary-rows li");
+    expect(rows).toHaveLength(5);
+    expect(rows[0]?.textContent).toMatch(/2 \/ \d+ seen · 1 safe/);
+  });
+});

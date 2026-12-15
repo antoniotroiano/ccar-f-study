@@ -5,7 +5,7 @@
 import { DOMAINS } from "./config";
 import type { Domain } from "./config";
 import { isImportId, isPlainObject } from "./lib/validation";
-import { loadImportedRaw } from "./storage";
+import { GLOSSARY_CATALOG_ID, loadImportedRaw } from "./storage";
 import type { Catalog, Question, Scenario, SourceEntry } from "./types";
 
 export const IMPORT_LIMITS = {
@@ -302,8 +302,10 @@ export function validateCatalogJson(data: unknown, takenIds: string[] = []): Val
     errors.push(
       "id is missing or has characters other than letters, digits, - and _ (at most 64).",
     );
-  } else if (takenIds.includes(data.id)) {
-    errors.push(`id "${data.id}" is used by a built-in catalog. Choose another id.`);
+  } else if (takenIds.includes(data.id) || data.id === GLOSSARY_CATALOG_ID) {
+    errors.push(
+      `id "${data.id}" is used by a built-in catalog or the glossary. Choose another id.`,
+    );
   }
   const title = readText(data.title, "title", IMPORT_LIMITS.TITLE, true, errors);
   const description = readText(

@@ -44,6 +44,20 @@ const ICON_PATHS = {
     </>
   ),
   play: <path d="M8 5l11 7-11 7z" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </>
+  ),
+  timer: (
+    <>
+      <circle cx="12" cy="13" r="7.5" />
+      <path d="M12 9v4l2.5 2M9.5 3h5" />
+    </>
+  ),
+  glossary: <path d="M5 19l7-14 7 14M8.5 14h7" />,
   more: (
     <>
       <circle cx="5.5" cy="12" r="1.2" fill="currentColor" />

@@ -32,7 +32,7 @@ export function TabBar() {
   return (
     <>
       <nav className="tab-bar" aria-label="Main">
-        {mainItems(state.catalogs).map((item) => (
+        {mainItems().map((item) => (
           <NavLink
             key={item.name}
             className="tab"

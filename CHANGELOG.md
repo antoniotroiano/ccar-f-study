@@ -10,11 +10,29 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 
 **New**
 
+- **Practice menu and overview:** Practice now holds all the ways to practise. On a phone the Practice tab opens an
+  overview page (`#practice`) with a tile for each: Diagnostic first (it carries "Start here" until a diagnostic was
+  done), Questions, Mock exam, Browse, Cards and Glossary (with "N of 61" once a term was seen). From 640 px up the top
+  bar has "Practice" with a small arrow that opens the same list as a menu: a button with `aria-expanded` and a list of
+  links (no `role="menu"`). Enter, Space or the down arrow open it and focus the first link, the arrows, Home and End
+  move, Escape closes it and returns the focus to the arrow, and a click outside, a chosen link and Tab out close it.
+  The page behind Questions is the former Practice page and is now titled "Questions"; Mock exam opens it on its exam
+  view (`#catalog/<id>/exam`), titled "Mock exam"; the switch between Round and Mock exam is gone. More keeps Search, Help and Settings, and the top bar is shorter (Glossary is in the
+  menu at every width). Browse, Cards and Glossary lead back to the overview.
+- **Glossary** (`#glossary`, in the Practice overview and menu, plus a link on the Cards page): 61 key terms of the exam by domain, each with a definition, a line to remember, an example and a link to its
+  study note. Search and domain chips narrow the list. From 1024 px the page has a left column (progress, "Practise terms", the domains to jump to) and every term is a full card on the right. "Practise terms" starts a round of 5 or 10 terms, either term
+  to definition or definition to term (the term is hidden in the text). A term that was not known comes back up to two
+  times in the round. The first answer of a term moves it between boxes 1 and 5 like a question (no due dates), and
+  five dots in the list show the box. The answers stay out of the statistics. The learning state is stored in the
+  existing progress under the name `glossary` (keys `glossary::<term id>`, no new storage key), so backup, merge and
+  "Delete all data" cover it. A backup made by this version also loads in 0.5.0, which lists the terms as questions
+  with progress in the import preview. **Glossary progress** also appears on the Stats page (terms seen and safe, in total and per domain); it stays out of the exam figures. The id `glossary` can no longer be used by an imported catalog. The texts were
+  written by AI from the public docs, not from the Exam Guide, and are not independently reviewed.
 - **Weakest task statements** on the Stats page, between the domains and the recent rounds: up to five task
   statements under 70 % (from 3 answers, rate over all answers), lowest first, each with a bar, the number of answers,
   "Practise" (a round of that task statement) and "Note". Without enough answers the card says so, and when none is
   under 70 % it says that.
-- **Browse page** (`#browse`, in More on phones and in the top bar from 640 px up, plus a link on the Practice page):
+- **Browse page** (`#browse`, in the Practice overview and menu, plus a link on the Questions page):
   every question of the core catalog with the right answers marked and the explanation, grouped by domain and task
   statement. A search field and chips (All, Mistakes, Bookmarked, D1 to D5, each with its count) narrow the list.
   On a phone a row opens in place, from 1024 px the list sits left and the chosen question right. Nothing is

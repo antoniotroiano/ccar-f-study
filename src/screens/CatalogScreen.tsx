@@ -7,7 +7,7 @@ import { TaskList } from "../components/TaskList";
 import { FocusPicker } from "../components/FocusPicker";
 import type { FocusOption } from "../components/FocusPicker";
 import { Choice, DomainStatus, SwitchRow } from "../components/parts";
-import { PracticeTitle, PracticeViewSwitch, SuggestedStep } from "../components/PracticeHead";
+import { PracticeTitle, SuggestedStep } from "../components/PracticeHead";
 import type { PracticeView } from "../components/PracticeHead";
 import { browseCatalogOf } from "../browse";
 import { CONFIG, DOMAIN_NAMES } from "../config";
@@ -36,12 +36,17 @@ function scenariosInCatalog(catalog: Catalog) {
   );
 }
 
-export function CatalogScreen({ catalogId }: { catalogId: string }) {
+export function CatalogScreen({
+  catalogId,
+  view: startView = "round",
+}: {
+  catalogId: string;
+  view?: PracticeView;
+}) {
   const { state, taskStatements, navigate, updateSettings, confirm } = useApp();
   const startRound = useStartRound();
   const resumeRound = useResumeRound();
   const examActions = useExamActions();
-  const [view, setView] = useState<PracticeView>("round");
   const [showsOptions, setShowsOptions] = useState(false);
   const [, setVersion] = useState(0); // raised after a paused round is discarded
   const [now] = useState(() => Date.now()); // the page is drawn again on every visit
@@ -79,7 +84,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const hasPausedRound = pausedRound !== null;
   const runningExam = catalog.noExam ? null : pausedExamOf(catalog);
   const hasExamView = !catalog.noExam && !catalog.fixedRound;
-  const activeView = hasExamView ? view : "round";
+  const activeView = hasExamView ? startView : "round";
   const startsWithDiagnostic = shouldStartWithDiagnostic(
     catalog,
     stats,
@@ -230,7 +235,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   if (isFixedRound) {
     return (
       <section className="screen">
-        <PracticeTitle catalogTitle={catalog.title} />
+        <PracticeTitle view={activeView} catalogTitle={catalog.title} />
         <div className="two-col">
           <div>
             {pausedRound ? (
@@ -282,8 +287,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const roundSummary = describeRound(availableCount, roundSize, isShort, focusCode);
   return (
     <section className="screen">
-      <PracticeTitle catalogTitle={catalog.title} />
-      {hasExamView ? <PracticeViewSwitch view={activeView} onChange={setView} /> : null}
+      <PracticeTitle view={activeView} catalogTitle={catalog.title} />
       <div className="two-col">
         <div className="panel-column">
           {activeView === "exam" ? (

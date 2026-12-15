@@ -10,7 +10,7 @@ import { useApp } from "../context";
 import { EXAM_SCENARIO_COUNT } from "../exam";
 import { copyText } from "../lib/clipboard";
 import { downloadText } from "../lib/download";
-import { practiceRoute } from "../nav";
+import { PRACTICE_ROUTE } from "../nav";
 import type { Route } from "../router";
 import { APP_VERSION } from "../version";
 
@@ -21,8 +21,8 @@ const SHORTCUTS: [string, string][] = [
   ["1 / 2 / 3", "Rate Guessed, Unsure or Sure"],
   ["Enter", "Check the answer or continue (it never rates: use 1, 2 or 3)"],
   ["← / →", "Previous or next question"],
-  ["Space or Enter", "Cards: show the answer"],
-  ["1 or ←, 2 or →", "Cards: Again, Got it"],
+  ["Space or Enter", "Cards and Glossary: show the answer"],
+  ["1 or ←, 2 or →", "Cards: Again, Got it. Glossary: Didn’t know, Knew it"],
   ["/", "Open Search"],
 ];
 
@@ -94,7 +94,7 @@ function jumpTo(id: string) {
 }
 
 export function HelpScreen() {
-  const { state, navigate, showToast } = useApp();
+  const { navigate, showToast } = useApp();
   const [prompt] = useState(catalogPromptText);
 
   async function copyPrompt() {
@@ -112,9 +112,10 @@ export function HelpScreen() {
       {label}
     </button>
   );
-  const practice = page("Practice", practiceRoute(state.catalogs));
+  const practice = page("Practice", PRACTICE_ROUTE);
   const notes = page("Notes", { name: "learn", taskId: null });
   const cards = page("Cards", { name: "cards" });
+  const glossary = page("Glossary", { name: "glossary" });
   const search = page("Search", { name: "search" });
   const settings = page("Settings", { name: "settings" });
   const stats = page("Stats", { name: "stats" });
@@ -182,10 +183,10 @@ export function HelpScreen() {
               saved in this browser and goes into the backup.
             </li>
             <li>
-              <strong>Browse</strong> (More on a phone, the top bar from 640 px up, and a link on
-              the Practice page) lists every question with its right answer and explanation, by
-              domain and task statement. Filter by Mistakes, Bookmarked or a domain, or search the
-              text. Nothing you do there is counted, apart from the star.
+              <strong>Browse</strong> (Practice tab on a phone, Practice menu from 640 px up, and a
+              link on the Questions page) lists every question with its right answer and
+              explanation, by domain and task statement. Filter by Mistakes, Bookmarked or a domain,
+              or search the text. Nothing you do there is counted, apart from the star.
             </li>
             <li>
               <strong>Scenario</strong> (Practice page, Focus, By scenario) starts a round with only
@@ -241,18 +242,50 @@ export function HelpScreen() {
           </>,
         ],
         [
+          "Practice menu",
+          <>
+            <p>
+              {practice} leads to an overview of the ways to practise: Diagnostic, Questions and
+              Mock exam under Test yourself, Browse, Cards and Glossary under Learn. On a phone the
+              overview is the Practice tab. From 640 px up, the small arrow next to Practice in the
+              top bar opens the same list as a menu. Open it with Enter, Space or the down arrow,
+              move with the arrows, Home and End, and close it with Escape. Questions is the page
+              with the round setup and the focus; Mock exam opens the same page on its exam setup.
+            </p>
+          </>,
+        ],
+        [
           "Cards",
           <>
             <p>
-              The {cards} link (behind More on a phone, in the top bar on wider screens) opens cards
-              for plain facts, such as lists and names. Choose All or a domain, tap Start, read the
-              question, tap Show answer, then Again or Got it. Again brings the card back later in
-              the same session. At the end you see how many cards needed another look. The keys are
-              in the Keyboard section.
+              The {cards} entry (in the Practice tab on a phone, in the Practice menu on wider
+              screens) opens cards for plain facts, such as lists and names. Choose All or a domain,
+              tap Start, read the question, tap Show answer, then Again or Got it. Again brings the
+              card back later in the same session. At the end you see how many cards needed another
+              look. The keys are in the Keyboard section.
             </p>
             <p className="hint">
               Nothing is saved: closing the screen starts over. The cards were written by AI from
               the official docs and are not independently reviewed.
+            </p>
+          </>,
+        ],
+        [
+          "Glossary",
+          <>
+            <p>
+              The {glossary} entry (in the Practice tab on a phone, in the Practice menu on wider
+              screens) lists the key terms of the exam by domain. Search, filter by domain and tap a
+              term to read its definition, a line to remember and an example. Practise terms starts
+              a round of 5 or 10 terms: see the term and recall its definition, or read the
+              definition and name the hidden term. Then tap Knew it or Didn’t know. A term you did
+              not know comes back up to two times in the round.
+            </p>
+            <p className="hint">
+              The first answer of each term moves it between boxes 1 and 5, like a question. The
+              five dots in the list show the box. The answers stay out of the statistics and have no
+              due dates. The terms were written by AI from the official docs and are not
+              independently reviewed.
             </p>
           </>,
         ],
@@ -300,12 +333,12 @@ export function HelpScreen() {
           "Mock exam",
           <>
             <p>
-              The exam sits behind <strong>Mock exam</strong> on the Practice page. Under Options
-              choose one of three modes. <strong>Timed · {EXAM.MINUTES} min</strong> is like the
-              real exam. <strong>No time limit</strong> has no clock and no feedback until you
-              submit. <strong>Review each answer</strong> has no clock either, and after each answer
-              you check it and see the explanation. Only timed exams count for the ready indicator.
-              A timed exam shows a pace hint, and the result shows where the time went.
+              The exam is the <strong>Mock exam</strong> entry of Practice. Under Options choose one
+              of three modes. <strong>Timed · {EXAM.MINUTES} min</strong> is like the real exam.{" "}
+              <strong>No time limit</strong> has no clock and no feedback until you submit.{" "}
+              <strong>Review each answer</strong> has no clock either, and after each answer you
+              check it and see the explanation. Only timed exams count for the ready indicator. A
+              timed exam shows a pace hint, and the result shows where the time went.
             </p>
             <p>
               Catalogs with enough questions offer an exam: {EXAM.QUESTIONS} questions in{" "}
@@ -355,8 +388,8 @@ export function HelpScreen() {
               You can add the app to your home screen so it opens like a normal app, in full screen
               and with its own icon. After the first visit it also opens without a connection. This
               works when the app is opened from a web address (https), not from a file. On a phone a
-              bar at the bottom takes you to Home, Practice, Notes and Stats; More opens Cards,
-              Search, Help and Settings. The bar is hidden during a round and an exam.
+              bar at the bottom takes you to Home, Practice, Notes and Stats; More opens Search,
+              Help and Settings. The bar is hidden during a round and an exam.
             </p>
             <ul>
               <li>

@@ -12,7 +12,7 @@ import {
   type Deck,
   type FlashcardFilter,
 } from "../flashcards";
-import { practiceRoute } from "../nav";
+import { PRACTICE_ROUTE, practiceRoute } from "../nav";
 
 const LEAVE_QUESTION = "Leave this deck? Your place in it is lost.";
 
@@ -47,15 +47,23 @@ export function FlashcardsScreen() {
   return (
     <section className="screen">
       <BackLink
-        label={deck ? "Domains" : "Home"}
-        onClick={deck ? leaveDeck : () => navigate({ name: "home" })}
+        label={deck ? "Domains" : "Practice"}
+        onClick={deck ? leaveDeck : () => navigate(PRACTICE_ROUTE)}
       />
       <h1 className="page-title">
         Fact <strong>cards</strong>
       </h1>
       <p className="hint cards-note">
         AI-written from the official docs, not independently reviewed. Check doubts at the source.
-        Nothing is saved.
+        Nothing is saved. For terms with a learning state, see the{" "}
+        <button
+          className="link-button"
+          type="button"
+          onClick={() => navigate({ name: "glossary" })}
+        >
+          Glossary
+        </button>
+        .
       </p>
       {deck && filter ? (
         <CardsDeck

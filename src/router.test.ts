@@ -22,6 +22,7 @@ describe("routeToHash", () => {
     expect(routeToHash({ name: "diagnostic" })).toBe("#diagnostic");
     expect(routeToHash({ name: "cards" })).toBe("#cards");
     expect(routeToHash({ name: "browse" })).toBe("#browse");
+    expect(routeToHash({ name: "glossary" })).toBe("#glossary");
   });
 
   it("adds the task statement to the study notes address", () => {
@@ -57,12 +58,34 @@ describe("routeFromHash", () => {
   it("reads the flashcards and round-trips them", () => {
     expect(routeFromHash("#cards", IDS)).toEqual({ name: "cards" });
     expect(routeFromHash("#browse", IDS)).toEqual({ name: "browse" });
+    expect(routeFromHash("#glossary", IDS)).toEqual({ name: "glossary" });
     expect(routeFromHash(routeToHash({ name: "cards" }), IDS)).toEqual({ name: "cards" });
   });
 
   it("round-trips a catalog id with special characters", () => {
     const route: Route = { name: "catalog", catalogId: "my catalog/x" };
     expect(routeFromHash(routeToHash(route), IDS)).toEqual(route);
+  });
+
+  it("reads the Practice overview and the mock exam view of a catalog", () => {
+    expect(routeFromHash("#practice", IDS)).toEqual({ name: "practice" });
+    expect(routeToHash({ name: "practice" })).toBe("#practice");
+    const exam: Route = { name: "catalog", catalogId: "core-ccar-f", view: "exam" };
+    expect(routeToHash(exam)).toBe("#catalog/core-ccar-f/exam");
+    expect(routeFromHash("#catalog/core-ccar-f/exam", IDS)).toEqual(exam);
+    expect(routeFromHash("#catalog/core-ccar-f", IDS)).toEqual({
+      name: "catalog",
+      catalogId: "core-ccar-f",
+    });
+  });
+
+  it("round-trips the exam view of a catalog id with special characters", () => {
+    const route: Route = { name: "catalog", catalogId: "my catalog/x", view: "exam" };
+    expect(routeFromHash(routeToHash(route), IDS)).toEqual(route);
+  });
+
+  it("leads home for the exam view of a catalog that does not exist", () => {
+    expect(routeFromHash("#catalog/missing/exam", IDS)).toEqual({ name: "home" });
   });
 
   it("leads home for an empty, unknown or broken address", () => {
@@ -137,15 +160,23 @@ describe("tabOfRoute", () => {
     expect(tabOfRoute({ name: "stats" })).toBe("stats");
   });
 
-  it("maps browse, cards, search, help and settings to More", () => {
+  it("maps search, help and settings to More", () => {
+    for (const route of [{ name: "search" }, { name: "help" }, { name: "settings" }] as Route[]) {
+      expect(tabOfRoute(route)).toBe("more");
+    }
+  });
+
+  it("keeps the overview and every way to practise on the Practice tab", () => {
     for (const route of [
+      { name: "practice" },
+      { name: "catalog", catalogId: "core-ccar-f" },
+      { name: "catalog", catalogId: "core-ccar-f", view: "exam" },
+      { name: "diagnostic" },
       { name: "browse" },
       { name: "cards" },
-      { name: "search" },
-      { name: "help" },
-      { name: "settings" },
+      { name: "glossary" },
     ] as Route[]) {
-      expect(tabOfRoute(route)).toBe("more");
+      expect(tabOfRoute(route)).toBe("practice");
     }
   });
 
@@ -161,7 +192,8 @@ describe("navOfRoute", () => {
     expect(navOfRoute({ name: "help" })).toBe("help");
     expect(navOfRoute({ name: "settings" })).toBe("settings");
     expect(navOfRoute({ name: "search" })).toBe("search");
-    expect(navOfRoute({ name: "browse" })).toBe("browse");
+    expect(navOfRoute({ name: "practice" })).toBe("practice");
+    expect(navOfRoute({ name: "glossary" })).toBe("practice");
     expect(navOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
   });
 
@@ -184,6 +216,7 @@ describe("showsTabBar", () => {
       { name: "learn", taskId: null },
       { name: "cards" },
       { name: "browse" },
+      { name: "glossary" },
       { name: "stats" },
       { name: "search" },
       { name: "help" },

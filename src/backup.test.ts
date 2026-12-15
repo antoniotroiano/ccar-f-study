@@ -181,11 +181,49 @@ describe("export and restore roundtrip", () => {
     expect(summarizeBackup(parsed(JSON.stringify(buildBackup(NOW, "0.3.0"))))).toEqual({
       answers: 2,
       questions: 1,
+      terms: 0,
       rounds: 1,
       exams: 1,
       reports: 1,
       catalogs: 1,
     });
+  });
+});
+
+describe("glossary progress in a backup", () => {
+  const TERM_KEY = "glossary::gl-d1-001";
+
+  it("counts glossary terms apart from questions in the summary", () => {
+    const backup = emptyBackup({
+      progress: {
+        "core::q1": progress(2, 1, {}),
+        [TERM_KEY]: progress(3, 1, {}),
+        "glossary::gl-d2-001": progress(1, 1, {}),
+      },
+    });
+    expect(summarizeBackup(backup)).toMatchObject({ questions: 1, terms: 2 });
+  });
+
+  it("restores glossary progress into an empty browser", () => {
+    saveProgress({ [TERM_KEY]: progress(4, 7, { devicea1: { right: 3, wrong: 1 } }) });
+    const text = JSON.stringify(buildBackup(NOW, "0.6.0"));
+    const expected = loadProgress();
+    localStorage.clear();
+
+    mergeBackup(parsed(text), [], []);
+
+    expect(loadProgress()).toEqual(expected);
+  });
+
+  it("keeps the box of the newer answer when two devices learned the same term", () => {
+    saveProgress({ [TERM_KEY]: progress(2, 100, { devicea1: { right: 1, wrong: 0 } }) });
+    const incoming = emptyBackup({
+      progress: { [TERM_KEY]: progress(5, 200, { deviceb1: { right: 4, wrong: 0 } }) },
+    });
+
+    mergeBackup(incoming, [], []);
+
+    expect(loadProgress()[TERM_KEY]?.box).toBe(5);
   });
 });
 
@@ -337,6 +375,7 @@ describe("older backups without byDevice", () => {
     expect(summarizeBackup(backup)).toEqual({
       answers: 0,
       questions: 0,
+      terms: 0,
       rounds: 0,
       exams: 0,
       reports: 0,

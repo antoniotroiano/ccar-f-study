@@ -5,6 +5,7 @@ import {
   KEY_IMPORTED,
   KEY_ROUNDS,
   clearAllData,
+  isGlossaryKey,
   storageSummary,
   KEY_HISTORY,
   KEY_PROGRESS,
@@ -463,6 +464,16 @@ describe("resetCatalogProgress", () => {
     expect(loadHistory().map((entry) => entry.catalogId)).toEqual(["other"]);
   });
 
+  it("leaves the glossary progress alone", () => {
+    saveProgress({
+      "core::q1": cleanProgressEntry({ box: 2 }),
+      "glossary::gl-d1-001": cleanProgressEntry({ box: 3 }),
+    });
+    const core = catalog("core", ["q1"]);
+    resetCatalogProgress(core, [core]);
+    expect(Object.keys(loadProgress())).toEqual(["glossary::gl-d1-001"]);
+  });
+
   it("removes the stars with the progress", () => {
     const progress = { "core::q1": cleanProgressEntry({ bookmark: { on: true, t: 3 } }) };
     saveProgress(progress);
@@ -592,6 +603,14 @@ describe("storage overview", () => {
   });
 });
 
+describe("isGlossaryKey", () => {
+  it("tells glossary keys from question keys", () => {
+    expect(isGlossaryKey("glossary::gl-d1-001")).toBe(true);
+    expect(isGlossaryKey("core::q1")).toBe(false);
+    expect(isGlossaryKey("glossary-extra::q1")).toBe(false);
+  });
+});
+
 describe("clearAllData", () => {
   it("removes every ccarf key but keeps the device id and foreign keys", () => {
     localStorage.setItem(KEY_PROGRESS, "{}");
@@ -603,6 +622,12 @@ describe("clearAllData", () => {
     expect(localStorage.getItem(KEY_FLAGS)).toBeNull();
     expect(localStorage.getItem(KEY_DEVICE)).toBe("abcdefgh12345678");
     expect(localStorage.getItem("other.app")).toBe("keep");
+  });
+
+  it("removes the glossary progress with the rest of the progress", () => {
+    saveProgress({ "glossary::gl-d1-001": cleanProgressEntry({ box: 3 }) });
+    expect(clearAllData()).toBe(true);
+    expect(loadProgress()).toEqual({});
   });
 
   it("is harmless to run twice", () => {

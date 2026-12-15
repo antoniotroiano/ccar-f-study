@@ -6,7 +6,7 @@ import {
   TEST_CATALOG,
   clickBackLink,
   clickButton,
-  clickSectionLink,
+  openQuestionsPage,
   correctOption,
   renderApp,
 } from "../test-render";
@@ -82,7 +82,7 @@ describe("diagnostic page", () => {
     expect(
       screen.queryByRole("button", { name: "Start with a Diagnostic" }),
     ).not.toBeInTheDocument();
-    clickSectionLink("Practice");
+    openQuestionsPage();
     expect(screen.getByRole("button", { name: "Diagnostic" })).toBeInTheDocument();
   });
 
@@ -168,7 +168,7 @@ describe("diagnostic page", () => {
     clickButton("Start with a Diagnostic");
     clickButton(/Start diagnostic/);
     clickButton(/Pause/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     clickButton("Diagnostic");
     expect(screen.getByText("Paused diagnostic")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start diagnostic (20 questions)" })).toHaveClass(
@@ -184,7 +184,7 @@ describe("diagnostic page", () => {
     clickButton("5");
     clickButton("Start round");
     clickButton(/Pause/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     clickButton("Diagnostic");
     expect(screen.queryByText("Paused diagnostic")).not.toBeInTheDocument();
   });

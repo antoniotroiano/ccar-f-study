@@ -2,7 +2,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { KEY_PROGRESS, loadProgress, saveProgress, setBookmark } from "../storage";
-import { TEST_CATALOG, clickButton, renderApp } from "../test-render";
+import { TEST_CATALOG, clickButton, openPracticeTile, renderApp } from "../test-render";
 
 // jsdom is 1024 px wide, so a test says which layout it wants
 const realMatchMedia = window.matchMedia;
@@ -26,10 +26,7 @@ afterEach(() => {
 
 function openBrowse() {
   renderApp();
-  clickButton("More");
-  fireEvent.click(
-    within(screen.getByRole("dialog", { name: "More" })).getByRole("link", { name: "Browse" }),
-  );
+  openPracticeTile(/^Browse/);
 }
 
 const rowButtons = () => document.querySelectorAll<HTMLButtonElement>(".browse-row");

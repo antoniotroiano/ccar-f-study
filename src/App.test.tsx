@@ -152,7 +152,7 @@ describe("catalog page", () => {
   it("shows the round setup and the domains", () => {
     renderApp();
     clickButton("Practice");
-    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
     expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
     expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
     openFocus();
@@ -281,7 +281,7 @@ describe("catalog page", () => {
     expect(questionDialog()).toHaveTextContent("replaces your paused round");
     await answerQuestion(false);
     expect(noQuestionDialog()).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
     expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
   });
 
@@ -622,12 +622,25 @@ describe("page head", () => {
     expect(backLink()).toBeNull();
   });
 
-  it.each(["#cards", "#search", "#help", "#settings", "#diagnostic"])(
+  it.each(["#search", "#help", "#settings", "#diagnostic"])(
     "leads back to Home from %s, which is no tab",
     (hash) => {
       window.location.hash = hash;
       renderApp();
       expect(backLink()).toBeInTheDocument();
+    },
+  );
+});
+
+describe("page head of the ways to practise", () => {
+  it.each(["#cards", "#browse", "#glossary"])(
+    "leads back to the Practice overview from %s",
+    (hash) => {
+      window.location.hash = hash;
+      renderApp();
+      fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Practice" }));
+      expect(window.location.hash).toBe("#practice");
+      expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
     },
   );
 });
@@ -660,11 +673,14 @@ describe("tab bar", () => {
     );
   });
 
-  it("opens the page of the main catalog from the Practice tab", () => {
+  it("opens the Practice overview from the Practice tab and the main catalog from its Questions tile", () => {
     renderApp();
     fireEvent.click(within(tabBar()).getByRole("link", { name: "Practice" }));
-    expect(window.location.hash).toBe("#catalog/test");
+    expect(window.location.hash).toBe("#practice");
     expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: /^Questions/ }));
+    expect(window.location.hash).toBe("#catalog/test");
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
     expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
   });
 
@@ -694,13 +710,13 @@ describe("More sheet", () => {
       within(sheet())
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Browse", "Cards", "Search", "Help", "Settings"]);
+    ).toEqual(["Search", "Help", "Settings"]);
   });
 
   it("moves the focus into the sheet and back to the tab on Escape", () => {
     renderApp();
     openMore();
-    expect(within(sheet()).getByRole("link", { name: "Browse" })).toHaveFocus();
+    expect(within(sheet()).getByRole("link", { name: "Search" })).toHaveFocus();
     fireEvent.keyDown(sheet(), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(within(tabBar()).getByRole("button", { name: "More" })).toHaveFocus();
@@ -843,7 +859,7 @@ describe("top bar places", () => {
   it("stays on the question when the learner declines to leave", async () => {
     renderApp();
     openQuestionScreen();
-    fireEvent.click(within(sections()).getByRole("link", { name: "Cards" }));
+    fireEvent.click(within(sections()).getByRole("link", { name: "Stats" }));
     await answerQuestion(false);
     expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
   });

@@ -2,36 +2,25 @@
    round or exam is shown by PausedWork, the same block as on Home. */
 import { stepHint, stepLabel } from "../home-focus";
 import type { NextStep } from "../home-focus";
-import { Choice } from "./parts";
 
 export type PracticeView = "round" | "exam";
 
-// The title is the word of the tab, so the tab and the page say the same; the catalog is named under it
-export function PracticeTitle({ catalogTitle }: { catalogTitle: string }) {
+// The title names the entry of the Practice menu the learner chose (Questions or Mock exam: one page, two views);
+// the catalog is named under it
+export function PracticeTitle({
+  view,
+  catalogTitle,
+}: {
+  view: PracticeView;
+  catalogTitle: string;
+}) {
   return (
     <>
       <h1 className="page-title">
-        <strong>Practice</strong>
+        <strong>{view === "exam" ? "Mock exam" : "Questions"}</strong>
       </h1>
       <p className="practice-catalog">{catalogTitle}</p>
     </>
-  );
-}
-
-export function PracticeViewSwitch({
-  view,
-  onChange,
-}: {
-  view: PracticeView;
-  onChange: (view: PracticeView) => void;
-}) {
-  return (
-    <div className="practice-switch">
-      <div className="choice-group even" role="group" aria-label="Practice type">
-        <Choice label="Round" isSelected={view === "round"} onSelect={() => onChange("round")} />
-        <Choice label="Mock exam" isSelected={view === "exam"} onSelect={() => onChange("exam")} />
-      </div>
-    </div>
   );
 }
 

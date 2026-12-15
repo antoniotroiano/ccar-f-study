@@ -30,9 +30,15 @@ export function renderApp(catalogs: Catalog[] = [TEST_CATALOG]) {
   return render(<App catalogs={catalogs} taskStatements={TEST_TASK_STATEMENTS} />);
 }
 
-// The Practice page shows the round first; the exam setup sits behind "Mock exam"
-export const openMockExam = () =>
-  fireEvent.click(screen.getByRole("button", { name: "Mock exam" }));
+// The exam setup is the "Mock exam" entry of the Practice menu
+export const openMockExam = () => {
+  fireEvent.click(screen.getByRole("button", { name: "Practice menu" }));
+  fireEvent.click(
+    within(screen.getByRole("navigation", { name: "Practice" })).getByRole("link", {
+      name: /^Mock exam/,
+    }),
+  );
+};
 
 // Mode, scenario exam and a new exam sit behind "Options" of the exam setup
 export const openExamOptions = () =>
@@ -54,6 +60,18 @@ export const clickSectionLink = (name: RegExp | string) =>
   fireEvent.click(
     within(screen.getByRole("navigation", { name: "Sections" })).getByRole("link", { name }),
   );
+
+// The Questions page (round setup) of the main catalog: Practice leads to the overview, its Questions tile to the page
+export function openQuestionsPage() {
+  clickSectionLink("Practice");
+  fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: /^Questions/ }));
+}
+
+// A way to practise from the Practice overview (a tile)
+export function openPracticeTile(name: RegExp | string) {
+  clickSectionLink("Practice");
+  fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name }));
+}
 
 export const clickButton = (name: RegExp | string) =>
   fireEvent.click(screen.getByRole("button", { name }));

@@ -14,6 +14,8 @@ import { CatalogScreen } from "./screens/CatalogScreen";
 import { BrowseScreen } from "./screens/BrowseScreen";
 import { DiagnosticScreen } from "./screens/DiagnosticScreen";
 import { FlashcardsScreen } from "./screens/FlashcardsScreen";
+import { PracticeScreen } from "./screens/PracticeScreen";
+import { GlossaryScreen } from "./screens/GlossaryScreen";
 import { ExamResultScreen } from "./screens/ExamResultScreen";
 import { ExamScreen } from "./screens/ExamScreen";
 import { HelpScreen } from "./screens/HelpScreen";
@@ -37,7 +39,15 @@ function Screen() {
     case "home":
       return <HomeScreen />;
     case "catalog":
-      return <CatalogScreen catalogId={route.catalogId} />;
+      return (
+        <CatalogScreen
+          catalogId={route.catalogId}
+          view={route.view}
+          key={`${route.catalogId}|${route.view ?? ""}`}
+        />
+      );
+    case "practice":
+      return <PracticeScreen />;
     case "run":
       if (state.exam) return <ExamScreen />;
       return state.view === "overview" ? <OverviewScreen /> : <QuestionScreen />;
@@ -59,6 +69,8 @@ function Screen() {
       return <FlashcardsScreen />;
     case "browse":
       return <BrowseScreen />;
+    case "glossary":
+      return <GlossaryScreen />;
   }
 }
 
@@ -70,7 +82,7 @@ function useScreenChange(mainRef: React.RefObject<HTMLElement | null>): void {
   const taskId = state.route.name === "learn" ? state.route.taskId : null;
   const screenKey = [
     state.route.name,
-    state.route.name === "catalog" ? state.route.catalogId : "",
+    state.route.name === "catalog" ? `${state.route.catalogId}${state.route.view ?? ""}` : "",
     state.route.name === "learn" ? (state.route.taskId ?? "") : "",
     state.view,
     state.round?.currentIndex ?? state.exam?.currentIndex ?? "",

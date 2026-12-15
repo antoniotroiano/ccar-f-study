@@ -28,6 +28,7 @@ import {
   restoreKeys,
   saveDiagnostics,
   saveExamResults,
+  isGlossaryKey,
   saveFlags,
   saveHistory,
   saveImportedCatalog,
@@ -75,6 +76,7 @@ export interface ParsedBackup {
 export interface BackupSummary {
   answers: number;
   questions: number;
+  terms: number; // glossary terms with progress
   rounds: number;
   exams: number;
   reports: number;
@@ -303,9 +305,11 @@ export function parseBackup(text: string): ParseResult {
 }
 
 export function summarizeBackup(backup: ParsedBackup): BackupSummary {
+  const progressKeys = Object.keys(backup.progress);
   return {
     answers: backup.history.length,
-    questions: Object.keys(backup.progress).length,
+    questions: progressKeys.filter((key) => !isGlossaryKey(key)).length,
+    terms: progressKeys.filter(isGlossaryKey).length,
     rounds: backup.rounds.length,
     exams: backup.examResults.length,
     reports: Object.keys(backup.flags).length,

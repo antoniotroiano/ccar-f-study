@@ -2,7 +2,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadProgress } from "../storage";
-import { TEST_CATALOG, clickButton, clickSectionLink, renderApp } from "../test-render";
+import { TEST_CATALOG, clickButton, openQuestionsPage, renderApp } from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -24,7 +24,7 @@ describe("starred questions", () => {
     expect(starred).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: /Pause and save progress/ }));
-    clickSectionLink("Practice");
+    openQuestionsPage();
     expect(screen.queryByRole("button", { name: /Practice starred/ })).not.toBeNull();
   });
 

@@ -4,7 +4,7 @@ import {
   answerQuestion,
   clickBackLink,
   clickButton,
-  clickSectionLink,
+  openPracticeTile,
   noQuestionDialog,
   questionDialog,
   renderApp,
@@ -117,10 +117,10 @@ describe("flashcards screen: start", () => {
   it("opens from the start page and leads back without a question", () => {
     window.history.replaceState(null, "", "/");
     renderApp();
-    clickSectionLink("Cards");
+    openPracticeTile(/^Cards/);
     expect(screen.getByRole("heading", { name: "Fact cards" })).toBeInTheDocument();
-    clickBackLink("Home");
-    expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
+    clickBackLink("Practice");
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
     expect(noQuestionDialog()).not.toBeInTheDocument();
   });
 });

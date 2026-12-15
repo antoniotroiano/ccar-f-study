@@ -208,7 +208,7 @@ export function checkBackupText(fileName: string, text: string): BackupCheck {
       ? exportedAt.toLocaleString()
       : "unknown date";
   const question =
-    `Backup from ${when}:\n${counts.answers} answers, ${counts.questions} questions with progress, ` +
+    `Backup from ${when}:\n${counts.answers} answers, ${counts.questions} questions and ${counts.terms} glossary terms with progress, ` +
     `${counts.rounds} rounds, ${counts.exams} exams, ${counts.reports} reports, ${counts.catalogs} imported catalogs.\n\n` +
     "Merge it into this browser? For a question that exists in both, the box of the newer answer is kept and the answers counted on each device are added up. Nothing is deleted: " +
     "reports and progress you removed here come back if they are in the file, and an imported catalog you already have is not replaced.";

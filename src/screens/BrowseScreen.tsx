@@ -17,7 +17,7 @@ import {
   type BrowseFilter,
 } from "../browse";
 import { useMediaQuery } from "../hooks/use-media-query";
-import { practiceRoute } from "../nav";
+import { PRACTICE_ROUTE } from "../nav";
 import { loadProgress } from "../storage";
 
 const WIDE_QUERY = "(min-width: 1024px)";
@@ -60,9 +60,7 @@ export function BrowseScreen() {
     setQuery("");
   }
 
-  const back = (
-    <BackLink label="Practice" onClick={() => navigate(practiceRoute(state.catalogs))} />
-  );
+  const back = <BackLink label="Practice" onClick={() => navigate(PRACTICE_ROUTE)} />;
   if (!catalog) {
     return (
       <section className="screen browse-screen">

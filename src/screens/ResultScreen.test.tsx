@@ -133,7 +133,7 @@ describe("round result", () => {
     finishRound(true);
     clickButton("Back to Practice");
     expect(window.location.hash).toMatch(/^#catalog\//);
-    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
   });
 
   it("leads on to Stats, where the round now counts", () => {

@@ -5,6 +5,7 @@ import { ExamList, RoundList } from "../components/StatsHistory";
 import { ReportedQuestions } from "../components/ReportedQuestions";
 import { StatsDeck } from "../components/StatsDeck";
 import { StatsDomains } from "../components/StatsDomains";
+import { StatsGlossary } from "../components/StatsGlossary";
 import { StatsWeakest } from "../components/StatsWeakest";
 import { StatsPanel } from "../components/StatsPanel";
 import { CONFIG } from "../config";
@@ -61,6 +62,14 @@ function StatsDetails({
             Weakest <strong>task statements</strong>
           </Heading>
           <StatsWeakest catalog={catalog} statements={stats.statements} />
+        </section>
+      ) : null}
+      {level === 3 && !catalog.fixedRound ? (
+        <section className="stats-section">
+          <Heading>
+            <strong>Glossary</strong> progress
+          </Heading>
+          <StatsGlossary />
         </section>
       ) : null}
       <div className="stats-history-pair">

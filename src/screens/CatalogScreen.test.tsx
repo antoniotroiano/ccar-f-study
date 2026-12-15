@@ -7,7 +7,7 @@ import {
   EXAM_CATALOG,
   TEST_CATALOG,
   clickButton,
-  clickSectionLink,
+  openQuestionsPage,
   openFocus,
   openMockExam,
   answerQuestion,
@@ -72,42 +72,51 @@ function pauseARound() {
 }
 
 describe("Practice page head", () => {
-  it("shows the round setup first and the exam setup behind Mock exam", () => {
+  it("shows the round setup on Questions and the exam setup on Mock exam, with no switch between them", () => {
     renderApp([EXAM_CATALOG]);
     clickButton("Practice");
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Mock exam" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Practice type" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mock exam" })).not.toBeInTheDocument();
 
     openMockExam();
-    expect(screen.getByRole("heading", { name: "Mock exam" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Mock exam" })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Questions per round" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Mock exam" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(screen.queryByRole("group", { name: "Practice type" })).not.toBeInTheDocument();
+  });
 
-    clickButton("Round");
+  it("opens the round view again from the Questions entry of the menu", () => {
+    renderApp([EXAM_CATALOG]);
+    clickButton("Practice");
+    openMockExam();
+    fireEvent.click(screen.getByRole("button", { name: "Practice menu" }));
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Practice" })).getByRole("link", {
+        name: /^Questions/,
+      }),
+    );
     expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
   });
 
-  it("has no switch for a catalog without an exam", () => {
+  it("opens the exam view from its address", () => {
+    window.location.hash = "#catalog/exam/exam";
+    renderApp([EXAM_CATALOG]);
+    expect(screen.getByRole("heading", { level: 1, name: "Mock exam" })).toBeInTheDocument();
+  });
+
+  it("shows the round setup for a catalog without an exam even at the exam address", () => {
+    window.location.hash = "#catalog/no-exam/exam";
     renderApp([makeFullCatalog(4, { id: "no-exam", noExam: true })]);
-    clickButton("Practice");
-    expect(screen.queryByRole("group", { name: "Practice type" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Questions" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
   });
 
-  it("has no switch for a fixed-round catalog", () => {
-    renderApp([makeFullCatalog(4, { id: "fixed", fixedRound: true })]);
-    clickButton("Practice");
-    expect(screen.queryByRole("group", { name: "Practice type" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start round" })).toBeInTheDocument();
-  });
-
-  it("takes its title from the tab, names the catalog under it and has no back link to Home", () => {
+  it("is titled Questions, names the catalog under it and has no back link to Home", () => {
     renderApp();
     clickButton("Practice");
-    const title = screen.getByRole("heading", { level: 1, name: "Practice" });
-    expect(within(title).getByText("Practice").tagName).toBe("STRONG");
+    const title = screen.getByRole("heading", { level: 1, name: "Questions" });
+    expect(within(title).getByText("Questions").tagName).toBe("STRONG");
     expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
     expect(main().queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
   });
@@ -335,7 +344,7 @@ describe("running exam on the round view", () => {
     openMockExam();
     clickButton("Start exam");
     clickButton(/Pause the exam/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     expect(screen.getByText("Paused exam")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resume exam" }));
     expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
@@ -347,7 +356,7 @@ describe("running exam on the round view", () => {
     openMockExam();
     clickButton("Start exam");
     clickButton(/Pause the exam/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     clickButton("Discard exam");
     await answerQuestion(false);
     expect(screen.getByText("Paused exam")).toBeInTheDocument();

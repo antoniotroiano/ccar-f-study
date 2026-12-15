@@ -121,6 +121,12 @@ describe("validateCatalogJson: errors", () => {
     expect(errors[0]).toMatch(/id is missing or has characters/);
   });
 
+  it("rejects the id of the glossary, which stores its progress under that name", () => {
+    const { catalog, errors } = validateCatalogJson(rawCatalog({ id: "glossary" }));
+    expect(catalog).toBeNull();
+    expect(errors[0]).toMatch(/glossary/);
+  });
+
   it("rejects an id that a built-in catalog uses", () => {
     const { catalog, errors } = validateCatalogJson(rawCatalog({ id: "core" }), ["core"]);
     expect(catalog).toBeNull();

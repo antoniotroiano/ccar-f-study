@@ -1,4 +1,5 @@
 /* Bar at the top of every screen: the title (leads home) and, from 640 px up, the places and the theme switch.
+   Practice is a menu (PracticeMenu) with the ways to practise; the other places are plain links.
    On a phone the places live in the tab bar and behind its "More" tab.
    On Home and Stats the bar has the dark ground of the header (class site-bar-home) and takes its light colours.
    On Home the title is the header's own, so the bar hides it from 640 px up (class site-bar-home-title).
@@ -9,6 +10,7 @@ import { mainItems, MORE_ITEMS } from "../nav";
 import { HOME_ROUTE, isRunRoute, navOfRoute } from "../router";
 import { Icon } from "./Icon";
 import { NavLink } from "./NavLink";
+import { PracticeMenu } from "./PracticeMenu";
 
 export function TopBar() {
   const { state, toggleTheme } = useApp();
@@ -17,11 +19,9 @@ export function TopBar() {
   const currentNav = navOfRoute(state.route);
   // Home and Stats open with the dark deck, so the bar takes its light colours there
   const onDeck = currentNav === "home" || currentNav === "stats";
-  // Home is the title, so the links start with the study places
-  const links = [
-    ...mainItems(state.catalogs).filter((item) => item.name !== "home"),
-    ...MORE_ITEMS,
-  ];
+  // Home is the title, so the links start with the study places; Practice is a menu of its own
+  const [, ...afterPractice] = mainItems().filter((item) => item.name !== "home");
+  const links = [...afterPractice, ...MORE_ITEMS];
 
   return (
     <header
@@ -33,6 +33,7 @@ export function TopBar() {
         </NavLink>
         <span className="site-actions">
           <nav className="site-nav" aria-label="Sections">
+            <PracticeMenu isCurrent={currentNav === "practice"} />
             {links.map((item) => (
               <NavLink
                 key={item.name}

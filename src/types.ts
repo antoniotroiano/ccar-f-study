@@ -47,6 +47,17 @@ export interface Flashcard {
   taskId?: string; // task statement, for example "1.3"
 }
 
+export interface GlossaryTerm {
+  id: string; // stable, for example "gl-d2-004"; part of the key in the progress, never change it
+  domain: Domain;
+  taskId: string; // task statement the term belongs to, for the link to its study note
+  term: string; // for example "stop_reason" or "CLAUDE.md"
+  definition: string;
+  remember: string; // one sentence to keep in mind
+  example?: string;
+  source: string; // file name in the docs cache the text was written from
+}
+
 export interface Catalog {
   id: string;
   title: string;

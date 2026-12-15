@@ -6,7 +6,7 @@ import {
   EXAM_CATALOG,
   clickButton,
   clickLink,
-  clickSectionLink,
+  openQuestionsPage,
   correctOption,
   openExamOptions,
   openMockExam,
@@ -120,7 +120,7 @@ describe("exam setup, short form", () => {
   it("makes Resume exam the only main button of a running exam and hides the rest in the options", () => {
     startExam();
     clickButton(/Pause the exam/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     openMockExam();
     expect(screen.getByRole("button", { name: "Resume exam" })).not.toHaveClass("secondary");
     expect(screen.queryByRole("button", { name: "Start a new exam" })).not.toBeInTheDocument();
@@ -361,7 +361,7 @@ describe("pausing and resuming", () => {
     startExam();
     clickButton(/Pause the exam/);
     // a paused round next to the exam: start one on the catalog page and leave it
-    clickSectionLink("Practice");
+    openQuestionsPage();
     clickButton("5");
     clickButton("Start round");
     clickLink("CCAR-F Study");
@@ -422,7 +422,7 @@ describe("pausing and resuming", () => {
   it("asks before a new exam replaces the running one", async () => {
     startExam();
     clickButton(/Pause the exam/);
-    clickSectionLink("Practice");
+    openQuestionsPage();
     openMockExam();
     openExamOptions();
     clickButton("Start a new exam");

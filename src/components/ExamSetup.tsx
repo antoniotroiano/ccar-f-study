@@ -94,7 +94,7 @@ export function ExamSetup({ catalog }: { catalog: Catalog }) {
 
   return (
     <>
-      <h2>Mock exam</h2>
+      <h2 className="sr-only">Exam setup</h2>
       {summary}
       <div className="button-row practice-start">{mainAction}</div>
       {hasOptions ? (

@@ -120,6 +120,13 @@ export function dataId(catalog: Pick<Catalog, "id" | "progressId">): string {
   return catalog.progressId || catalog.id;
 }
 
+// Pseudo catalog under which the glossary stores its terms in the progress. An imported catalog may not use it.
+export const GLOSSARY_CATALOG_ID = "glossary";
+
+export function isGlossaryKey(key: string): boolean {
+  return key.startsWith(`${GLOSSARY_CATALOG_ID}::`);
+}
+
 export function progressKey(catalogId: string, questionId: string): string {
   return `${catalogId}::${questionId}`;
 }
