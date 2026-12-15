@@ -105,6 +105,7 @@ export function describeRound(
 const MODE_LABELS: Record<RoundMode, string> = {
   mixed: "",
   mistakes: "Mistakes",
+  starred: "Starred",
   weak: "Below target",
   diagnostic: "Diagnostic",
 };
@@ -119,7 +120,9 @@ export function describePausedRound(focus: string, mode: RoundMode, scenarioIds:
   else if (focus !== "all") place = focus;
   const modeLabel = MODE_LABELS[mode];
   if (modeLabel && place)
-    return mode === "mistakes" ? `${modeLabel} in ${place}` : `${modeLabel} · ${place}`;
+    return mode === "mistakes" || mode === "starred"
+      ? `${modeLabel} in ${place}`
+      : `${modeLabel} · ${place}`;
   return modeLabel || place;
 }
 

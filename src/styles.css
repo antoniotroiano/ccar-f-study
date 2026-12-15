@@ -2370,6 +2370,57 @@ p {
   border-radius: var(--radius);
   background: var(--surface);
 }
+.stem {
+  position: relative;
+}
+.stem.has-action > .stem-row,
+.stem.has-action > .scenario summary {
+  padding-right: 48px;
+}
+.bookmark-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bookmark-button .icon {
+  width: 22px;
+  height: 22px;
+}
+.bookmark-button[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+/* In the question card the star sits in the corner and shows no word, the shape and the state say it. */
+.stem > .bookmark-button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 0;
+  justify-content: center;
+}
+.stem > .bookmark-button .bookmark-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
 .stem-row {
   display: flex;
   align-items: center;

@@ -13,6 +13,7 @@ import {
   cleanDiagnostic,
   countAnswer,
   dataId,
+  isBookmarked,
   loadDiagnostics,
   loadHistory,
   loadProgress,
@@ -206,6 +207,39 @@ export function selectMistakeQuestions(
   taskStatements: TaskStatements,
 ): Question[] {
   return shuffle(mistakePool(catalog, domainFilter, progress, taskStatements)).slice(0, length);
+}
+
+// Starred questions of the catalog, within the focus. Unlike the mistakes pool, any box counts.
+function starredPool(
+  catalog: Catalog,
+  domainFilter: string,
+  progress: ProgressMap,
+  taskStatements: TaskStatements,
+): Question[] {
+  return catalog.questions.filter(
+    (question) =>
+      matchesFilter(question, domainFilter, taskStatements) &&
+      isBookmarked(progress, dataId(catalog), question.id),
+  );
+}
+
+export function countStarred(
+  catalog: Catalog,
+  domainFilter: string,
+  progress: ProgressMap,
+  taskStatements: TaskStatements,
+): number {
+  return starredPool(catalog, domainFilter, progress, taskStatements).length;
+}
+
+export function selectStarredQuestions(
+  catalog: Catalog,
+  domainFilter: string,
+  length: number,
+  progress: ProgressMap,
+  taskStatements: TaskStatements,
+): Question[] {
+  return shuffle(starredPool(catalog, domainFilter, progress, taskStatements)).slice(0, length);
 }
 
 export function availableQuestionCount(

@@ -6,11 +6,13 @@ import {
   applyCompletion,
   boxDistribution,
   countMistakes,
+  countStarred,
   recordFinishedRound,
   saveDiagnosticResult,
   selectDiagnosticQuestions,
   selectMistakeQuestions,
   selectRoundQuestions,
+  selectStarredQuestions,
   selectWeakQuestions,
 } from "./learning";
 import {
@@ -27,7 +29,16 @@ import {
   submitAnswer,
 } from "./quiz";
 import type { TaskStatements } from "./focus";
-import { clearRun, dataId, loadProgress, loadRun, repeatWrongEnabled, saveRun } from "./storage";
+import {
+  clearRun,
+  dataId,
+  loadProgress,
+  loadRun,
+  repeatWrongEnabled,
+  saveProgress,
+  saveRun,
+  setBookmark,
+} from "./storage";
 import type { Catalog, Question, Round, RoundMode, RoundResults, Settings } from "./types";
 
 export interface FlowContext {
@@ -41,6 +52,7 @@ export type StartResult = { round: Round } | { message: string };
 const EMPTY_SELECTION_MESSAGES: Record<RoundMode, string> = {
   mixed: "No questions available for this selection.",
   mistakes: "No mistakes left to practise. Well done!",
+  starred: "No starred questions yet. Tap the star on a question to add one.",
   weak: "No domain is below target right now. Well done!",
   diagnostic: "No questions available for this selection.",
 };
@@ -57,6 +69,14 @@ function pickQuestions(
   switch (mode) {
     case "mistakes":
       return selectMistakeQuestions(
+        catalog,
+        domainFilter,
+        length,
+        progress,
+        context.taskStatements,
+      );
+    case "starred":
+      return selectStarredQuestions(
         catalog,
         domainFilter,
         length,
@@ -130,6 +150,26 @@ export function mistakeCountFor(
   taskStatements: TaskStatements,
 ): number {
   return countMistakes(catalog, domainFilter, loadProgress(), taskStatements);
+}
+
+export function starredCountFor(
+  catalog: Catalog,
+  domainFilter: string,
+  taskStatements: TaskStatements,
+): number {
+  return countStarred(catalog, domainFilter, loadProgress(), taskStatements);
+}
+
+// Stars or un-stars one question. Returns false when the browser refused to store it.
+export function toggleBookmark(
+  catalog: Catalog,
+  questionId: string,
+  isOn: boolean,
+  now: number = Date.now(),
+): boolean {
+  const progress = loadProgress();
+  setBookmark(progress, dataId(catalog), questionId, isOn, now);
+  return saveProgress(progress);
 }
 
 /* Answering. A wrong answer is rated automatically and recorded now; with the repeat switch on, the question

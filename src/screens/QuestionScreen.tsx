@@ -4,6 +4,7 @@
    `RunModes.test.tsx` fails when the modes start to look different. */
 import { useEffect, useState } from "react";
 import { AnswerExplanation } from "../components/AnswerExplanation";
+import { BookmarkButton } from "../components/BookmarkButton";
 import { Icon } from "../components/Icon";
 import { KeyboardHint } from "../components/KeyboardHint";
 import { OptionButton } from "../components/OptionButton";
@@ -392,6 +393,13 @@ export function QuestionScreen() {
             <QuestionStem
               catalog={round.catalog}
               question={question}
+              action={
+                <BookmarkButton
+                  key={question.id}
+                  catalog={round.catalog}
+                  questionId={question.id}
+                />
+              }
               chips={
                 <>
                   <span className="chip" data-domain={question.domain}>

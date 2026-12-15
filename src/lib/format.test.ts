@@ -158,6 +158,8 @@ describe("describePausedRound", () => {
     expect(describePausedRound("all", "weak", [])).toBe("Below target");
     expect(describePausedRound("D2", "weak", [])).toBe("Below target · D2");
     expect(describePausedRound("all", "mistakes", [])).toBe("Mistakes");
+    expect(describePausedRound("D1", "starred", [])).toBe("Starred in D1");
+    expect(describePausedRound("all", "starred", [])).toBe("Starred");
   });
 });
 

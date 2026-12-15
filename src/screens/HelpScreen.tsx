@@ -175,6 +175,13 @@ export function HelpScreen() {
               right and rate it Sure.
             </li>
             <li>
+              <strong>Star</strong>: the star in the corner of a question (in a round, and in the
+              review of a result) marks it for later. <strong>Practice starred</strong> (Practice
+              page, shown once a question is starred) starts a round with only those questions, for
+              the chosen focus. A star stays until you remove it, also after a right answer. It is
+              saved in this browser and goes into the backup.
+            </li>
+            <li>
               <strong>Scenario</strong> (Practice page, Focus, By scenario) starts a round with only
               the questions of one of the six scenarios of the Exam Guide. The real exam picks 4 of
               the 6 at random, so practise all of them. Domain and scenario are one choice: picking

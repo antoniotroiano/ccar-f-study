@@ -3,6 +3,7 @@ import { useApp } from "../context";
 import { taskStatementOf } from "../focus";
 import { reviewStatus, type ReviewStatus } from "../result-actions";
 import type { Catalog, RoundQuestion } from "../types";
+import { BookmarkButton } from "./BookmarkButton";
 import { AnswerExplanation } from "./AnswerExplanation";
 import { NoteLink } from "./NoteLink";
 
@@ -55,7 +56,10 @@ export function ReviewItem({ catalog, question, selected }: ReviewItemProps) {
           selected={selected}
           showOptionText
         />
-        <NoteLink taskId={taskId} />
+        <div className="review-actions">
+          <BookmarkButton catalog={catalog} questionId={question.id} />
+          <NoteLink taskId={taskId} />
+        </div>
       </div>
     </details>
   );

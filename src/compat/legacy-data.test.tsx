@@ -68,6 +68,10 @@ describe("localStorage written by the old app", () => {
     });
   });
 
+  it("reads old progress as not starred", () => {
+    Object.values(loadProgress()).forEach((entry) => expect(entry.bookmark).toBeUndefined());
+  });
+
   it("reads history, finished rounds, exam results, diagnostic, practice, reports and backup info", () => {
     expect(loadHistory().length).toBeGreaterThan(0);
     expect(loadRounds()).toHaveLength(1);

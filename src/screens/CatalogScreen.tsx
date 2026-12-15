@@ -20,7 +20,7 @@ import { availableQuestionCount } from "../learning";
 import { useExamActions } from "../hooks/use-exam-actions";
 import { useResumeRound } from "../hooks/use-resume-round";
 import { useStartRound } from "../hooks/use-start-round";
-import { mistakeCountFor, pausedRoundOf } from "../round-flow";
+import { mistakeCountFor, pausedRoundOf, starredCountFor } from "../round-flow";
 import { noteDomainOf } from "../search";
 import { canDiagnose, computeStats } from "../stats";
 import { clearRun, loadDiagnostics, repeatWrongEnabled } from "../storage";
@@ -73,6 +73,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const roundSize = Math.min(roundLength, availableCount);
   const isShort = availableCount < settings.length;
   const mistakeCount = mistakeCountFor(catalog, roundFilter, taskStatements);
+  const starredCount = starredCountFor(catalog, roundFilter, taskStatements);
   const pausedRound = pausedRoundOf(catalog);
   const hasPausedRound = pausedRound !== null;
   const runningExam = catalog.noExam ? null : pausedExamOf(catalog);
@@ -186,6 +187,25 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
       </>
     );
 
+  // Same as the mistakes: the button only appears when there is something to practise
+  const starred =
+    starredCount === 0 ? (
+      <p className="hint">No starred questions yet. Tap the star on a question to add one.</p>
+    ) : (
+      <>
+        <div className="button-row">
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => start(roundFilter, roundLength, "starred")}
+          >
+            Practice starred{focusCode ? ` in ${focusCode}` : ""} ({starredCount})
+          </button>
+        </div>
+        <p className="hint">Questions you marked with the star.</p>
+      </>
+    );
+
   const helpLink = (
     <p className="hint">
       <button className="link-button" type="button" onClick={() => navigate({ name: "help" })}>
@@ -227,6 +247,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
             </div>
             <SectionHeading>Focused practice</SectionHeading>
             {mistakes}
+            {starred}
             {switches}
             {helpLink}
           </div>
@@ -310,6 +331,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                   </button>
                 </div>
                 {mistakes}
+                {starred}
                 {switches}
                 {helpLink}
               </div>

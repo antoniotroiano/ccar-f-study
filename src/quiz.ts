@@ -12,7 +12,7 @@ import type {
   SavedRound,
 } from "./types";
 
-const ROUND_MODES: readonly RoundMode[] = ["mixed", "mistakes", "weak", "diagnostic"];
+const ROUND_MODES: readonly RoundMode[] = ["mixed", "mistakes", "starred", "weak", "diagnostic"];
 
 /* Shuffling. The random source can be replaced so tests are repeatable. */
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
@@ -57,7 +57,7 @@ export function shuffledOrder(question: Question): number[] {
 }
 
 // sourceQuestions: the catalog questions chosen for this round (see selectRoundQuestions)
-// mode: "mixed" (the normal choice of questions), "mistakes" (only questions from box 1), "weak" (only weak domains)
+// mode: "mixed" (the normal choice of questions), "mistakes" (only questions from box 1), "starred" (only bookmarked questions), "weak" (only weak domains)
 // or "diagnostic" (a few questions per domain by exam weight, followed by a recommendation)
 export function createRound(
   catalog: Catalog,

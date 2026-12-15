@@ -39,6 +39,7 @@ import {
 } from "./storage";
 import type {
   BackupFile,
+  Bookmark,
   Catalog,
   DeviceCount,
   DiagnosticEntry,
@@ -335,6 +336,13 @@ function countNew<T>(local: T[], finalList: T[], keyOf: (record: T) => string): 
   return finalList.filter((record) => !known.has(keyOf(record))).length;
 }
 
+// The star has its own time: the later change wins, the local one on a tie. It does not follow the last answer.
+function mergeBookmark(local: ProgressEntry, incoming: ProgressEntry): Bookmark | undefined {
+  if (!incoming.bookmark) return local.bookmark;
+  if (!local.bookmark) return incoming.bookmark;
+  return incoming.bookmark.t > local.bookmark.t ? incoming.bookmark : local.bookmark;
+}
+
 // Box and last answer come from the newer entry. The counters take the larger value per device and add them up.
 export function mergeProgressEntries(local: ProgressEntry, incoming: ProgressEntry): ProgressEntry {
   const newer = incoming.last > local.last ? incoming : local;
@@ -349,7 +357,16 @@ export function mergeProgressEntries(local: ProgressEntry, incoming: ProgressEnt
     }
   }
   const sum = sumDevices(byDevice);
-  return { box: newer.box, last: newer.last, right: sum.right, wrong: sum.wrong, byDevice };
+  const merged: ProgressEntry = {
+    box: newer.box,
+    last: newer.last,
+    right: sum.right,
+    wrong: sum.wrong,
+    byDevice,
+  };
+  const bookmark = mergeBookmark(local, incoming);
+  if (bookmark) merged.bookmark = bookmark;
+  return merged;
 }
 
 const historyKey = (entry: HistoryEntry) => `${entry.t}|${entry.catalogId}|${entry.questionId}`;
@@ -394,7 +411,8 @@ export function mergeBackup(
       merged.last !== local.last ||
       merged.right !== local.right ||
       merged.wrong !== local.wrong ||
-      merged.box !== local.box;
+      merged.box !== local.box ||
+      merged.bookmark?.on !== local.bookmark?.on;
     if (isChanged) result.questionsUpdated++;
     progress[key] = merged;
   }

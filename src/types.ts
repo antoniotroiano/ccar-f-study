@@ -2,7 +2,7 @@
    so changing a field here means changing saved data (needs a new key version or a migration). */
 import type { Domain, ExamMode, FontSize, MotionSetting, NewQuestionShare, Rating } from "./config";
 
-export type RoundMode = "mixed" | "mistakes" | "weak" | "diagnostic";
+export type RoundMode = "mixed" | "mistakes" | "starred" | "weak" | "diagnostic";
 
 /* Catalogs */
 export interface SourceEntry {
@@ -186,12 +186,19 @@ export interface DeviceCount {
   wrong: number;
 }
 
+// The star on a question. It keeps its own time, so a merge of two backups can tell which device changed it last.
+export interface Bookmark {
+  on: boolean;
+  t: number;
+}
+
 export interface ProgressEntry {
   box: number; // 0 = never answered, 1 to MAX_BOX
   right: number; // sum over all devices
   wrong: number; // sum over all devices
   last: number; // time of the last answer
   byDevice: Record<string, DeviceCount>; // counters per device id, "legacy" for data from before devices
+  bookmark?: Bookmark; // missing = never starred. A starred question that was never answered has box 0 and last 0.
 }
 
 export type ProgressMap = Record<string, ProgressEntry>; // key: dataId::questionId

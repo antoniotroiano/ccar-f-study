@@ -6,6 +6,18 @@ While the version starts with `0.`, the app is in its early phase: `minor` for n
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
 
+## 0.6.0 (2026-12-15)
+
+**New**
+
+- **Bookmarks:** a star in the corner of a question in a round and in the review of a result (round and exam) marks
+  it for later. The Practice page offers "Practice starred (N)" once a question is starred, for the chosen focus. A
+  paused round of this kind is named "Starred" in the paused-work card. The star is stored in the existing progress
+  entry of the question (new optional field `bookmark`, no new storage key). Old data has no field and counts as not
+  starred. When two backups are merged, the later change of the star wins (a removed star does not come back from an
+  older backup). A backup made by this version loads in 0.5.0, but 0.5.0 drops the stars. "Delete all data" and the
+  reset of a catalog remove the stars with the progress.
+
 ## 0.5.0 (2026-12-14)
 
 **New**

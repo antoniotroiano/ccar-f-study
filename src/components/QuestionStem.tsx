@@ -8,6 +8,7 @@ interface QuestionStemProps {
   catalog: Catalog;
   question: RoundQuestion;
   chips?: ReactNode;
+  action?: ReactNode; // a button in the top right corner, for example the star
   isFoldable?: boolean; // false in the exam: it should read like the real one, with the whole question
 }
 
@@ -48,9 +49,16 @@ function QuestionText({ text, isFoldable }: { text: string; isFoldable: boolean 
   );
 }
 
-export function QuestionStem({ catalog, question, chips, isFoldable = true }: QuestionStemProps) {
+export function QuestionStem({
+  catalog,
+  question,
+  chips,
+  action,
+  isFoldable = true,
+}: QuestionStemProps) {
   return (
-    <div className="stem">
+    <div className={`stem${action ? " has-action" : ""}`}>
+      {action}
       <ScenarioBox catalog={catalog} question={question} chips={chips} />
       <QuestionText
         key={`${question.id}-${question.repeatNumber}`}

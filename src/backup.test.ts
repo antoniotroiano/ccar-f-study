@@ -240,6 +240,78 @@ describe("mergeProgressEntries", () => {
   });
 });
 
+describe("bookmarks in a merge", () => {
+  const stars = (on: boolean, t: number) => ({ bookmark: { on, t } });
+
+  it("takes the star that changed later, independent of the last answer", () => {
+    const local = {
+      ...progress(4, 900, { devicea1: { right: 1, wrong: 0 } }),
+      ...stars(true, 100),
+    };
+    const incoming = {
+      ...progress(1, 200, { devicea1: { right: 1, wrong: 0 } }),
+      ...stars(false, 300),
+    };
+    const merged = mergeProgressEntries(local, incoming);
+    expect(merged.bookmark).toEqual({ on: false, t: 300 });
+    expect(merged).toMatchObject({ box: 4, last: 900 });
+  });
+
+  it("keeps the local star when it is newer or the times are equal", () => {
+    const local = { ...progress(0, 0, {}), ...stars(true, 300) };
+    expect(
+      mergeProgressEntries(local, { ...progress(0, 0, {}), ...stars(false, 100) }).bookmark?.on,
+    ).toBe(true);
+    expect(
+      mergeProgressEntries(local, { ...progress(0, 0, {}), ...stars(false, 300) }).bookmark?.on,
+    ).toBe(true);
+  });
+
+  it("takes the star from the side that has one", () => {
+    const starred = { ...progress(0, 0, {}), ...stars(true, 50) };
+    expect(mergeProgressEntries(progress(2, 10, {}), starred).bookmark).toEqual({
+      on: true,
+      t: 50,
+    });
+    expect(mergeProgressEntries(starred, progress(2, 10, {})).bookmark).toEqual({
+      on: true,
+      t: 50,
+    });
+    expect(mergeProgressEntries(progress(0, 0, {}), progress(0, 0, {}))).not.toHaveProperty(
+      "bookmark",
+    );
+  });
+
+  it("brings a star of a never answered question in and counts it as updated", () => {
+    const incoming = { "core::q1": { ...progress(0, 0, {}), ...stars(true, 70) } };
+    const result = mergeBackup(parsed(backupText({ progress: incoming })), [], []);
+    expect(loadProgress()["core::q1"]?.bookmark).toEqual({ on: true, t: 70 });
+    expect(result.questionsUpdated).toBe(1);
+  });
+
+  it("does not bring a removed star back from an older backup", () => {
+    writeJson(KEY_PROGRESS, { "core::q1": { ...progress(0, 0, {}), ...stars(false, 200) } });
+    mergeBackup(
+      parsed(
+        backupText({ progress: { "core::q1": { ...progress(0, 0, {}), ...stars(true, 100) } } }),
+      ),
+      [],
+      [],
+    );
+    expect(loadProgress()["core::q1"]?.bookmark).toEqual({ on: false, t: 200 });
+  });
+
+  it("survives export and parse, and an old backup without the field still loads", () => {
+    writeJson(KEY_PROGRESS, { "core::q1": { ...progress(2, 5, {}), ...stars(true, 9) } });
+    const again = parsed(JSON.stringify(buildBackup(NOW, "0.6.0")));
+    expect(again.progress["core::q1"]?.bookmark).toEqual({ on: true, t: 9 });
+    const old = parsed(
+      backupText({ progress: { "core::q2": { box: 1, right: 0, wrong: 1, last: 4 } } }),
+    );
+    expect(old.progress["core::q2"]).not.toHaveProperty("bookmark");
+  });
+});
+
 describe("older backups without byDevice", () => {
   const OLD_PROGRESS = { "core::q1": { box: 2, right: 3, wrong: 1, last: 500 } };
 

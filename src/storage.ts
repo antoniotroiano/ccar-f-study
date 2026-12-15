@@ -12,6 +12,7 @@ import {
 import { isValidDateString } from "./lib/dates";
 import { isImportId, isPlainObject } from "./lib/validation";
 import type {
+  Bookmark,
   BackupInfo,
   Catalog,
   DeviceCount,
@@ -217,13 +218,44 @@ export function cleanProgressEntry(raw: unknown): ProgressEntry {
     byDevice[LEGACY_DEVICE] = { right: toCount(entry.right), wrong: toCount(entry.wrong) };
   }
   const sum = sumDevices(byDevice);
-  return {
+  const cleaned: ProgressEntry = {
     box: Math.min(toCount(entry.box), CONFIG.MAX_BOX),
     right: sum.right,
     wrong: sum.wrong,
     last: toCount(entry.last),
     byDevice,
   };
+  const bookmark = cleanBookmark(entry.bookmark);
+  if (bookmark) cleaned.bookmark = bookmark;
+  return cleaned;
+}
+
+// A damaged bookmark counts as never starred.
+function cleanBookmark(raw: unknown): Bookmark | null {
+  if (!isPlainObject(raw) || typeof raw.on !== "boolean") return null;
+  return { on: raw.on, t: toCount(raw.t) };
+}
+
+export function isBookmarked(
+  progress: ProgressMap,
+  catalogId: string,
+  questionId: string,
+): boolean {
+  return progressEntry(progress, catalogId, questionId).bookmark?.on === true;
+}
+
+// Stars or un-stars a question in the given map (the caller saves). An un-star keeps the entry with on: false and
+// its time, so that a later merge does not bring the star back from an older backup.
+export function setBookmark(
+  progress: ProgressMap,
+  catalogId: string,
+  questionId: string,
+  on: boolean,
+  now: number = Date.now(),
+): void {
+  const entry = progressEntry(progress, catalogId, questionId);
+  entry.bookmark = { on, t: now };
+  progress[progressKey(catalogId, questionId)] = entry;
 }
 
 /* Answer history */

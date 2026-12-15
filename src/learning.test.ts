@@ -4,6 +4,7 @@ import {
   availableQuestionCount,
   boxDistribution,
   countMistakes,
+  countStarred,
   canPractiseDiagnosticRow,
   diagnosticAdvice,
   diagnosticRows,
@@ -15,6 +16,7 @@ import {
   selectDiagnosticQuestions,
   selectMistakeQuestions,
   selectRoundQuestions,
+  selectStarredQuestions,
   selectWeakQuestions,
 } from "./learning";
 import { buildQuestion, calculateResults, createRound, rateAnswer, submitAnswer } from "./quiz";
@@ -27,6 +29,7 @@ import {
   loadRounds,
   progressEntry,
   saveHistory,
+  setBookmark,
   saveProgress,
 } from "./storage";
 import {
@@ -464,5 +467,55 @@ describe("boxDistribution", () => {
   it("counts questions per box and skips unanswered ones", () => {
     saveProgress({ "core::a": inBox(1), "core::b": inBox(1), "core::c": inBox(5) });
     expect(boxDistribution("core", ["a", "b", "c", "d"])).toEqual({ 1: 2, 2: 0, 3: 0, 4: 0, 5: 1 });
+  });
+});
+
+describe("starred questions", () => {
+  const catalog = makeFullCatalog();
+  const [first, second] = catalog.questions;
+  const third = catalog.questions[22]; // first question of D2
+
+  function starred(...questions: (typeof first)[]): ProgressMap {
+    const progress: ProgressMap = {};
+    for (const question of questions) {
+      setBookmark(progress, catalog.id, question!.id, true, 10);
+    }
+    return progress;
+  }
+
+  it("counts only starred questions, in any box", () => {
+    const progress = starred(first!, second!);
+    progress[`${catalog.id}::${first!.id}`] = {
+      ...progress[`${catalog.id}::${first!.id}`]!,
+      box: 5,
+    };
+    expect(countStarred(catalog, "all", progress, TEST_TASK_STATEMENTS)).toBe(2);
+  });
+
+  it("does not count a question whose star was removed", () => {
+    const progress = starred(first!, third!);
+    setBookmark(progress, catalog.id, first!.id, false, 20);
+    expect(countStarred(catalog, "all", progress, TEST_TASK_STATEMENTS)).toBe(1);
+  });
+
+  it("is empty without stars", () => {
+    expect(countStarred(catalog, "all", {}, TEST_TASK_STATEMENTS)).toBe(0);
+    expect(selectStarredQuestions(catalog, "all", 10, {}, TEST_TASK_STATEMENTS)).toEqual([]);
+  });
+
+  it("cuts to the round length and takes only starred questions", () => {
+    const progress = starred(first!, second!, third!);
+    const picked = selectStarredQuestions(catalog, "all", 2, progress, TEST_TASK_STATEMENTS);
+    expect(picked).toHaveLength(2);
+    expect(new Set(picked.map((question) => question.id)).size).toBe(2);
+    const all = selectStarredQuestions(catalog, "all", 10, progress, TEST_TASK_STATEMENTS);
+    expect(all).toHaveLength(3);
+  });
+
+  it("respects the focus", () => {
+    const progress = starred(first!, second!, third!);
+    const inDomain = selectStarredQuestions(catalog, "D2", 10, progress, TEST_TASK_STATEMENTS);
+    expect(inDomain.map((question) => question.id)).toEqual([third!.id]);
+    expect(countStarred(catalog, "D1", progress, TEST_TASK_STATEMENTS)).toBe(2);
   });
 });

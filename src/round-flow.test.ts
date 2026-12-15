@@ -10,9 +10,19 @@ import {
   rateQuestion,
   saveRound,
   startNewRound,
+  starredCountFor,
+  toggleBookmark,
   type FlowContext,
 } from "./round-flow";
-import { loadHistory, loadProgress, loadRounds, loadRun, KEY_RUNS, progressKey } from "./storage";
+import {
+  KEY_RUNS,
+  isBookmarked,
+  loadHistory,
+  loadProgress,
+  loadRounds,
+  loadRun,
+  progressKey,
+} from "./storage";
 import { makeCatalog, makeFullCatalog, makeQuestion, TEST_TASK_STATEMENTS } from "./test-helpers";
 import type { Round, Settings } from "./types";
 
@@ -92,6 +102,12 @@ describe("startNewRound", () => {
   it("says so when no mistakes are left", () => {
     expect(startNewRound(catalog, "all", 5, "mistakes", context)).toEqual({
       message: "No mistakes left to practise. Well done!",
+    });
+  });
+
+  it("says so when no question is starred", () => {
+    expect(startNewRound(catalog, "all", 5, "starred", context)).toEqual({
+      message: "No starred questions yet. Tap the star on a question to add one.",
     });
   });
 
@@ -314,5 +330,48 @@ describe("mistakeCountFor", () => {
     const round = newRound({}, 3);
     answerQuestion(round, 0, [wrongPosition(round)]);
     expect(mistakeCountFor(catalog, "all", TEST_TASK_STATEMENTS)).toBe(1);
+  });
+});
+
+describe("bookmarks", () => {
+  const [first, second] = catalog.questions;
+
+  it("starts a round of the starred questions only and keeps it as a paused starred round", () => {
+    toggleBookmark(catalog, first!.id, true);
+    toggleBookmark(catalog, second!.id, true);
+    const result = startNewRound(catalog, "all", 5, "starred", context);
+    if ("message" in result) throw new Error(result.message);
+    expect(result.round.questions.map((question) => question.id).sort()).toEqual(
+      [first!.id, second!.id].sort(),
+    );
+    expect(pausedRoundOf(catalog)?.mode).toBe("starred");
+  });
+
+  it("counts the starred questions of a focus", () => {
+    toggleBookmark(catalog, first!.id, true);
+    expect(starredCountFor(catalog, "all", TEST_TASK_STATEMENTS)).toBe(1);
+    expect(starredCountFor(catalog, first!.domain, TEST_TASK_STATEMENTS)).toBe(1);
+    expect(starredCountFor(catalog, "D5", TEST_TASK_STATEMENTS)).toBe(0);
+  });
+
+  it("stars and un-stars a question and stores the change", () => {
+    expect(toggleBookmark(catalog, first!.id, true)).toBe(true);
+    expect(isBookmarked(loadProgress(), catalog.id, first!.id)).toBe(true);
+    expect(toggleBookmark(catalog, first!.id, false)).toBe(true);
+    expect(isBookmarked(loadProgress(), catalog.id, first!.id)).toBe(false);
+  });
+
+  it("keeps the star through a paused round and later answers", () => {
+    toggleBookmark(catalog, first!.id, true);
+    const round = newRound({}, 3);
+    answerQuestion(round, 0, [wrongPosition(round)]);
+    expect(isBookmarked(loadProgress(), catalog.id, first!.id)).toBe(true);
+  });
+
+  it("reports false when the star could not be stored", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    expect(toggleBookmark(catalog, first!.id, true)).toBe(false);
   });
 });

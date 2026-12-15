@@ -12,6 +12,8 @@ import {
   LEGACY_DEVICE,
   cleanDiagnostic,
   cleanProgressEntry,
+  isBookmarked,
+  setBookmark,
   isTouchDevice,
   clearRun,
   countAnswer,
@@ -397,6 +399,47 @@ describe("settings", () => {
   });
 });
 
+describe("bookmarks", () => {
+  it("is not starred for old data and for a damaged field", () => {
+    expect(cleanProgressEntry({ box: 2 })).not.toHaveProperty("bookmark");
+    expect(cleanProgressEntry({ bookmark: "yes" })).not.toHaveProperty("bookmark");
+    expect(cleanProgressEntry({ bookmark: { on: 1, t: 5 } })).not.toHaveProperty("bookmark");
+    expect(cleanProgressEntry({ bookmark: { on: true, t: -3 } }).bookmark).toEqual({
+      on: true,
+      t: 0,
+    });
+  });
+
+  it("keeps a valid star through cleaning", () => {
+    expect(cleanProgressEntry({ bookmark: { on: true, t: 42 } }).bookmark).toEqual({
+      on: true,
+      t: 42,
+    });
+  });
+
+  it("stars, un-stars and stars again, and keeps the counters", () => {
+    const progress = { "core::q1": cleanProgressEntry({ box: 3, right: 2, last: 9 }) };
+    setBookmark(progress, "core", "q1", true, 100);
+    expect(isBookmarked(progress, "core", "q1")).toBe(true);
+    setBookmark(progress, "core", "q1", false, 200);
+    expect(isBookmarked(progress, "core", "q1")).toBe(false);
+    expect(progress["core::q1"]?.bookmark).toEqual({ on: false, t: 200 });
+    setBookmark(progress, "core", "q1", true, 300);
+    expect(progress["core::q1"]).toMatchObject({
+      box: 3,
+      right: 2,
+      last: 9,
+      bookmark: { on: true, t: 300 },
+    });
+  });
+
+  it("makes an entry for a question never answered, with box 0 and last 0", () => {
+    const progress = {};
+    setBookmark(progress, "core", "q9", true, 5);
+    expect(progress).toMatchObject({ "core::q9": { box: 0, right: 0, wrong: 0, last: 0 } });
+  });
+});
+
 describe("resetCatalogProgress", () => {
   function seed() {
     saveProgress({
@@ -418,6 +461,14 @@ describe("resetCatalogProgress", () => {
     resetCatalogProgress(core, [core, domain, catalog("other", ["q1"])]);
     expect(Object.keys(loadProgress())).toEqual(["other::q1"]);
     expect(loadHistory().map((entry) => entry.catalogId)).toEqual(["other"]);
+  });
+
+  it("removes the stars with the progress", () => {
+    const progress = { "core::q1": cleanProgressEntry({ bookmark: { on: true, t: 3 } }) };
+    saveProgress(progress);
+    const core = catalog("core", ["q1"]);
+    resetCatalogProgress(core, [core]);
+    expect(loadProgress()).toEqual({});
   });
 
   it("resets only its own questions for a derived catalog", () => {
