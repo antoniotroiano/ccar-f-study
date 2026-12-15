@@ -13,7 +13,9 @@ export function HomeDomains({ domains }: { domains: DomainStats[] }) {
           <li className={`home-domain home-domain-${domain.toLowerCase()}`} key={domain}>
             <span className="home-domain-code">{domain}</span>
             <span className="home-domain-name">{DOMAIN_NAMES[domain]}</span>
-            <span className="home-domain-percent">{coverage.percent} %</span>
+            <span className="home-domain-percent">
+              {coverage.percent} % <small>seen</small>
+            </span>
             <span
               className="home-domain-track"
               role="img"

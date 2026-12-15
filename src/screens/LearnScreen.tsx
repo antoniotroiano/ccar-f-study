@@ -239,7 +239,7 @@ function Topic({
             disabled={questionCount === 0}
             onClick={onPractice}
           >
-            Practice {topic.id}
+            Practice task {topic.id}
             {questionCount > 0 ? ` (${questionCount} questions)` : ""}
           </button>
         </div>

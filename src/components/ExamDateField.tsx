@@ -50,8 +50,8 @@ export function ExamDateField() {
       </div>
       <p className="hint">
         {examDate
-          ? `Your exam is on ${formatExamDay(examDate)}. The start page counts the days.`
-          : "Planning an exam day? Set a date and the start page counts the days."}
+          ? `Your exam is on ${formatExamDay(examDate)}. Home counts the days.`
+          : "Planning an exam day? Set a date and Home counts the days."}
       </p>
       {dateError ? (
         <p className="notice" role="status">

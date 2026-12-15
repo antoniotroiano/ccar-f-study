@@ -171,7 +171,7 @@ describe("pause and resume", () => {
 
   it("says the exam is saved when there is no clock", () => {
     const exam = newExam("untimed");
-    expect(pauseAndSave(exam, START).message).toBe("Exam saved. Resume it from the start page.");
+    expect(pauseAndSave(exam, START).message).toBe("Exam saved. Resume it from Home.");
   });
 
   it("discards an exam that no longer matches the catalog", () => {

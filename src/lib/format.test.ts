@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tallyCounts } from "../stats";
 import {
+  belowTargetText,
   describePausedRound,
   describeRound,
   examCountdown,
@@ -230,5 +231,15 @@ describe("formatAge", () => {
   it("treats a time ahead of the clock as today and an invalid time as empty", () => {
     expect(formatAge(daysBefore(-2), now)).toBe("today");
     expect(formatAge(Number.NaN, now)).toBe("");
+  });
+});
+
+describe("belowTargetText", () => {
+  it("uses the singular for one domain", () => {
+    expect(belowTargetText(1)).toBe("1 domain below target");
+  });
+
+  it("uses the plural for several domains", () => {
+    expect(belowTargetText(5)).toBe("5 domains below target");
   });
 });

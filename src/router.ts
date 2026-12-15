@@ -116,5 +116,5 @@ export function showsTabBar(route: Route): boolean {
 
 // The question before a running round or exam is left. It is saved and paused.
 export function leaveRunQuestion(isExam: boolean): string {
-  return `Leave the ${isExam ? "exam" : "round"}? It is saved and paused. Resume it from the start page.`;
+  return `Leave the ${isExam ? "exam" : "round"}? It is saved and paused. Resume it from Home.`;
 }

@@ -4,7 +4,7 @@
 export const CATALOG_TEMPLATE = {
   id: "my-catalog",
   title: "My questions",
-  description: "One or two sentences that appear on the start page.",
+  description: "One or two sentences that appear on Home.",
   createdAt: "2026-10-20",
   sourcesCheckedAt: "2026-10-20",
   basedOn: "Name of the material the questions are based on",

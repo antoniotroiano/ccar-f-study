@@ -29,6 +29,11 @@ export function formatTableRate(tally: Tally): string {
   return `${tally.rate} %`;
 }
 
+// Home names how many domains are under the target; the words match "Below target" on Practice and Stats
+export function belowTargetText(count: number): string {
+  return `${count} ${count === 1 ? "domain" : "domains"} below target`;
+}
+
 // 3725 seconds -> "1:02:05", 125 seconds -> "2:05"
 export function formatDuration(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));

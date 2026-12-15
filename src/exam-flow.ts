@@ -126,7 +126,7 @@ export function pauseAndSave(
     ? "Could not save: this browser blocks local storage."
     : isTimed
       ? "Exam paused. The timer is stopped until you resume."
-      : "Exam saved. Resume it from the start page.";
+      : "Exam saved. Resume it from Home.";
   return { isSaved, message };
 }
 

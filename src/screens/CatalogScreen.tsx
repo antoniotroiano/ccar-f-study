@@ -201,7 +201,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   if (isFixedRound) {
     return (
       <section className="screen">
-        <PracticeTitle title={catalog.title} />
+        <PracticeTitle catalogTitle={catalog.title} />
         <div className="two-col">
           <div>
             {pausedRound ? (
@@ -246,7 +246,7 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
   const roundSummary = describeRound(availableCount, roundSize, isShort, focusCode);
   return (
     <section className="screen">
-      <PracticeTitle title={catalog.title} />
+      <PracticeTitle catalogTitle={catalog.title} />
       {hasExamView ? <PracticeViewSwitch view={activeView} onChange={setView} /> : null}
       <div className="two-col">
         <div className="panel-column">
@@ -325,12 +325,12 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
                           type="button"
                           onClick={() => start("all", settings.length, "weak")}
                         >
-                          Practice weak domains (
+                          Practice domains below target (
                           {stats.weakDomains.map((item) => item.domain).join(", ")})
                         </button>
                       </div>
                       <p className="hint">
-                        Only domains below {CONFIG.WEAK_THRESHOLD} % over your last answers.
+                        Every domain below {CONFIG.WEAK_THRESHOLD} % over your last answers.
                       </p>
                     </>
                   ) : null}

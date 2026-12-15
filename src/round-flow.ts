@@ -41,7 +41,7 @@ export type StartResult = { round: Round } | { message: string };
 const EMPTY_SELECTION_MESSAGES: Record<RoundMode, string> = {
   mixed: "No questions available for this selection.",
   mistakes: "No mistakes left to practise. Well done!",
-  weak: "No weak areas right now. Well done!",
+  weak: "No domain is below target right now. Well done!",
   diagnostic: "No questions available for this selection.",
 };
 

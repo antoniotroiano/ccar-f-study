@@ -14,7 +14,7 @@ import {
   roundDomainCounts,
   scrollToReview,
   weakAreasVerdict,
-  boxLine,
+  learningLine,
   confidenceLine,
   lowestDomainSentence,
 } from "../result-actions";
@@ -53,7 +53,7 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
     [round.catalog, taskStatements],
   );
   const weakVerdict = weakAreasVerdict(stats);
-  const boxText = boxLine(boxes);
+  const boxText = learningLine(boxes);
   const confidenceText = confidenceLine(results.ratingCounts);
   // the diagnostic names its own start domains, so the head and the cards say the same thing
   const diagnosticStart = isDiagnostic ? diagnosticAdvice(results.perDomain).start : [];
@@ -122,9 +122,9 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
         <button
           className={`button${isDiagnostic && !firstStart ? "" : " link"}`}
           type="button"
-          onClick={() => navigate({ name: "home" })}
+          onClick={() => navigate({ name: "catalog", catalogId: round.catalog.id })}
         >
-          Back to catalogs
+          Back to Practice
         </button>
         {results.wrongQuestions.length === 0 ? null : (
           <button className="button link" type="button" onClick={scrollToReview}>
@@ -189,7 +189,7 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
           {confidenceText ? <p className="hint">{confidenceText}</p> : null}
           {isDiagnostic ? null : (
             <>
-              <h2>Weak areas</h2>
+              <h2>Below target</h2>
               {weakVerdict.kind === "weak" ? (
                 <ul className="weak-list">
                   {weakVerdict.domains.map((item) => (
@@ -200,11 +200,11 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
                   ))}
                 </ul>
               ) : weakVerdict.kind === "clear" ? (
-                <p className="hint">No weak areas right now.</p>
+                <p className="hint">No domain is below target right now.</p>
               ) : (
                 <p className="hint">
-                  Too few answers to name a weak area yet. A domain is rated after{" "}
-                  {CONFIG.MIN_ANSWERS} recent answers.
+                  Too few answers to rate a domain yet. A domain is rated after {CONFIG.MIN_ANSWERS}{" "}
+                  recent answers.
                 </p>
               )}
             </>
@@ -223,7 +223,7 @@ export function ResultScreen() {
       <h1 className="page-title">No result to show</h1>
       <div className="button-row">
         <button className="button" type="button" onClick={() => navigate({ name: "home" })}>
-          Back to the start page
+          Back to Home
         </button>
       </div>
     </section>

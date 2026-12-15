@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Domain } from "./config";
 import {
-  boxLine,
+  learningLine,
   canPractise,
   confidenceLine,
   examHeadline,
@@ -144,16 +144,24 @@ describe("reviewChips", () => {
   });
 });
 
-describe("boxLine", () => {
-  it("lists the boxes with questions, lowest first, and skips empty ones", () => {
-    expect(boxLine({ 3: 0, 2: 2, 1: 8, 4: 0, 5: 0 })).toBe(
-      "After this round: 8 in box 1 · 2 in box 2.",
+describe("learningLine", () => {
+  it("names what the boxes mean instead of the boxes, in learning order", () => {
+    expect(learningLine({ 5: 1, 3: 1, 2: 2, 1: 8, 4: 1 })).toBe(
+      "After this round: 8 to repeat · 3 in progress · 2 learned.",
     );
   });
 
+  it("leaves out groups without a question", () => {
+    expect(learningLine({ 1: 0, 2: 3, 3: 0, 4: 0, 5: 0 })).toBe("After this round: 3 in progress.");
+  });
+
+  it("never uses the word box", () => {
+    expect(learningLine({ 1: 1, 2: 1, 4: 1 })).not.toMatch(/box/i);
+  });
+
   it("is null when no box has a question", () => {
-    expect(boxLine({ 1: 0, 2: 0 })).toBeNull();
-    expect(boxLine({})).toBeNull();
+    expect(learningLine({ 1: 0, 2: 0 })).toBeNull();
+    expect(learningLine({})).toBeNull();
   });
 });
 

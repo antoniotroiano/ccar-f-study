@@ -49,7 +49,7 @@ function domainRow(domain: Domain): HTMLElement {
 describe("statistics page", () => {
   it("opens from the navigation and shows the title", () => {
     openStats();
-    expect(screen.getByRole("heading", { name: "Your progress" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your stats" })).toBeInTheDocument();
     expect(window.location.hash).toBe("#stats");
   });
 
@@ -57,7 +57,7 @@ describe("statistics page", () => {
     openStats();
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
     expect(screen.getByText("No finished rounds yet.")).toBeInTheDocument();
-    expect(screen.getByText("No exam simulations yet.")).toBeInTheDocument();
+    expect(screen.getByText("No mock exams yet.")).toBeInTheDocument();
     expect(screen.getByText(/Nothing to measure yet/)).toBeInTheDocument();
     // no dashes for rates that do not exist yet
     expect(screen.queryByText("All time")).not.toBeInTheDocument();
@@ -73,8 +73,8 @@ describe("statistics page", () => {
       "0 / 3 readiness criteria met",
     );
     expect(screen.getByText(/domains at 70 % over the last 100 answers/)).toBeInTheDocument();
-    expect(screen.getByText(/of the questions answered once \(goal 80 %\)/)).toBeInTheDocument();
-    expect(screen.getByText(/timed exam simulations at 72 % or more/)).toBeInTheDocument();
+    expect(screen.getByText(/of the questions seen \(goal 80 %\)/)).toBeInTheDocument();
+    expect(screen.getByText(/timed mock exams at 72 % or more/)).toBeInTheDocument();
   });
 
   it("shows the rate per domain and marks a weak area once", () => {
@@ -138,7 +138,7 @@ describe("statistics page", () => {
       ),
     );
     openStats();
-    clickButton("Study notes D1");
+    clickButton("Notes D1");
     expect(window.location.hash).toBe("#learn/1.1");
   });
 
@@ -178,7 +178,7 @@ describe("statistics page", () => {
     expect(screen.queryByRole("img", { name: /Rate over the last/ })).not.toBeInTheDocument();
   });
 
-  it("lists finished rounds and exam simulations", () => {
+  it("lists finished rounds and mock exams", () => {
     saveRounds([{ t: NOW, catalogId: "test", length: 10, correct: 7, percent: 70 }]);
     saveExamResults([
       {
@@ -488,7 +488,7 @@ describe("reported questions", () => {
     clickSectionLink("Stats");
     clickButton("Show reported questions");
     expect(screen.getByText(/^D1 · Task 1\.2 · /)).toBeInTheDocument();
-    clickButton("Study notes 1.2");
+    clickButton("Notes for task 1.2");
     expect(window.location.hash).toBe("#learn/1.2");
   });
 

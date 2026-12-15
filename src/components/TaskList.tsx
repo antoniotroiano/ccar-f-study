@@ -77,8 +77,8 @@ export function TaskList({ statements, hasNote, onPractice, onNote }: TaskListPr
     <details className="task-details panel">
       <summary>By task statement ({statements.length})</summary>
       <p className="hint">
-        Your rate over all answers, shown from {TASK_MIN_ANSWERS} answers. Learned: box{" "}
-        {CONFIG.SAFE_BOX} or higher.
+        Your rate over all answers, shown from {TASK_MIN_ANSWERS} answers. Learned: answered right
+        and rated Sure about {CONFIG.SAFE_BOX - 1} times in a row since the last mistake.
       </p>
       {groups.map((group) => (
         // The domain with the most weak task statements opens by itself, so it is not missed

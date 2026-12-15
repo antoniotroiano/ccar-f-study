@@ -4,6 +4,7 @@ import { CONFIG } from "../config";
 import type { Domain } from "../config";
 import { formatRate } from "../lib/format";
 import type { DomainStats } from "../stats";
+import { weakestOf } from "../stats-view";
 import { Icon } from "./Icon";
 
 // With a domain the fill takes its colour, as on Home; the code next to the bar carries the meaning
@@ -31,6 +32,11 @@ export function WeakBadge() {
       Weak area
     </span>
   );
+}
+
+// A domain under the target that is not the weakest: plain text, so the page keeps one red label
+export function BelowTargetBadge() {
+  return <span className="badge-below">Below target</span>;
 }
 
 export function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
@@ -111,12 +117,13 @@ export function DomainStatus({ domains }: { domains: DomainStats[] }) {
       </>
     );
   }
+  const weakest = weakestOf(domains);
   return (
     <>
       <h2>Your domains</h2>
       <p className="hint">
-        Rate of your last {CONFIG.LAST_ANSWERS_WINDOW} answers per domain. Weak area: below{" "}
-        {CONFIG.WEAK_THRESHOLD} % with at least {CONFIG.MIN_ANSWERS} answers.
+        Rate of your last {CONFIG.LAST_ANSWERS_WINDOW} answers per domain. Weak area: the lowest
+        rate below {CONFIG.WEAK_THRESHOLD} %, with at least {CONFIG.MIN_ANSWERS} answers.
       </p>
       <ul className="domain-list domain-list-wide">
         {domains.map((item) => (
@@ -129,8 +136,13 @@ export function DomainStatus({ domains }: { domains: DomainStats[] }) {
             ) : (
               <div className="bar" />
             )}
-            <span className="domain-score">{formatRate(item.recent, true)}</span>
-            <span className="domain-flag">{item.isWeak ? <WeakBadge /> : null}</span>
+            <span className="domain-score">
+              {formatRate(item.recent, true)}
+              {item.recent.total >= CONFIG.MIN_ANSWERS ? <small> correct</small> : null}
+            </span>
+            <span className="domain-flag">
+              {item.domain === weakest ? <WeakBadge /> : item.isWeak ? <BelowTargetBadge /> : null}
+            </span>
           </li>
         ))}
       </ul>

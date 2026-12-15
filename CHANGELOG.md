@@ -189,6 +189,19 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   the saved result.", a link to Practice when everything was right and a reason and a link when no catalog can be
   diagnosed. With a saved result, Home and Practice say "See your diagnostic" instead of "Start with a Diagnostic". The
   result page no longer repeats where to start under its head and links to the Diagnostic page.
+- **One set of words across the app:**
+  - "Weak area" now means the lowest domain under the target everywhere, as on Stats. The other domains under the
+    target say "Below target", so Practice shows one red label instead of five. Home says "2 domains below target",
+    and the focused round is called "Practice domains below target".
+  - A domain percentage always names its unit: "68 % seen" on Home, "32 % correct" on Practice, "27 % of the exam" on
+    Notes and Cards. The domain tabs of Notes and Cards no longer show the exam weight.
+  - "Seen" means answered at least once on every page (Home, Notes, Stats readiness). A Notes domain counts task
+    statements as "complete" when all their questions were seen.
+  - "Mock exam" replaces "exam simulation", "Home" replaces "start page", "Notes" replaces "Study notes", and actions
+    on a task statement say "task 1.1".
+  - The Practice page is titled "Practice" with the catalog name under it, the Stats page "Your stats".
+  - The result pages lead "Back to Practice" (the page of the round's catalog) instead of "Back to catalogs" to Home.
+  - The round result says "8 to repeat · 2 in progress · 1 learned" instead of naming boxes.
 
 **Fixed**
 

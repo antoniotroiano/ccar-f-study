@@ -66,7 +66,7 @@ export function CardsStart({ lastFilter, onStart }: CardsStartProps) {
             aria-pressed={domain === choice}
             onClick={() => setChoice(domain)}
           >
-            {domain} <small>{EXAM.DOMAIN_WEIGHTS[domain]} %</small>
+            {domain}
           </button>
         ))}
       </div>
@@ -91,7 +91,11 @@ export function CardsStart({ lastFilter, onStart }: CardsStartProps) {
         </h2>
         <p className="notes-figure">
           {isAll ? null : <span className="notes-count">{counts[choice]}</span>}
-          <span className="notes-of">{isAll ? "cards from every domain, shuffled" : "cards"}</span>
+          <span className="notes-of">
+            {isAll
+              ? "cards from every domain, shuffled"
+              : `cards · ${EXAM.DOMAIN_WEIGHTS[choice]} % of the exam`}
+          </span>
         </p>
       </div>
       <button

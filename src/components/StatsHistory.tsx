@@ -100,7 +100,7 @@ function ExamDomains({ entry, catalog }: { entry: ExamResult; catalog: Catalog }
 }
 
 export function ExamList({ exams, catalog }: { exams: ExamResult[]; catalog: Catalog }) {
-  if (exams.length === 0) return <p className="hint">No exam simulations yet.</p>;
+  if (exams.length === 0) return <p className="hint">No mock exams yet.</p>;
   return (
     <ul className="stats-history">
       {exams.map((entry, index) => {

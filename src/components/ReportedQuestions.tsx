@@ -83,7 +83,7 @@ export function ReportedQuestions() {
                         type="button"
                         onClick={() => navigate({ name: "learn", taskId })}
                       >
-                        Study notes {taskId}
+                        Notes for task {taskId}
                       </button>
                     ) : null}
                     <button className="link-button" type="button" onClick={() => void remove(item)}>

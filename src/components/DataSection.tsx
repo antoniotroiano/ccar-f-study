@@ -96,8 +96,8 @@ export function DataSection({ onReport, onExported, exportedFile, reportBox }: D
         isOn={state.settings.backupReminder}
         onToggle={() => updateSettings({ backupReminder: !state.settings.backupReminder })}
       >
-        Shows a line on the start page when your last backup is more than{" "}
-        {CONFIG.BACKUP_REMINDER_DAYS} days old.
+        Shows a line on Home when your last backup is more than {CONFIG.BACKUP_REMINDER_DAYS} days
+        old.
       </SwitchRow>
       <ReportedQuestionsRow />
       <StorageOverview />

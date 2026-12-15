@@ -31,12 +31,12 @@ export function readyCriteria(stats: CatalogStats): Criterion[] {
     },
     {
       figure: pct(coverage.percent),
-      text: `of the questions answered once (goal ${pct(CONFIG.READY_COVERAGE)})`,
+      text: `of the questions seen (goal ${pct(CONFIG.READY_COVERAGE)})`,
       isMet: ready.coverageOk,
     },
     {
       figure: `${ready.examsPassed} of ${EXAM.READY_EXAM_COUNT}`,
-      text: `timed exam simulations at ${pct(EXAM.PASS_PERCENT)} or more`,
+      text: `timed mock exams at ${pct(EXAM.PASS_PERCENT)} or more`,
       isMet: ready.examsOk,
     },
   ];

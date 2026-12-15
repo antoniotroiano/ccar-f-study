@@ -1,6 +1,6 @@
 /* Top of the Notes page (DESIGN.md, "editorial" head): small bar, a tab line to switch the domain, then the domain
    numeral with its progress. No card and no border: the colour says which domain it is, the text says it too. */
-import { DOMAINS, DOMAIN_NAMES, EXAM, type Domain } from "../config";
+import { DOMAINS, DOMAIN_NAMES, type Domain } from "../config";
 import type { NotesProgress } from "../notes-status";
 import { BackLink } from "./parts";
 
@@ -15,7 +15,7 @@ interface NotesHeadProps {
 function questionsLine(progress: NotesProgress): string {
   if (progress.questions === 0) return "No questions yet";
   if (progress.seenQuestions === 0) return `${progress.questions} questions to practise`;
-  return `${progress.seenQuestions} of ${progress.questions} questions practised`;
+  return `${progress.seenQuestions} of ${progress.questions} questions seen`;
 }
 
 export function NotesHead({ domain, progress, weight, onSelectDomain, onBack }: NotesHeadProps) {
@@ -35,7 +35,7 @@ export function NotesHead({ domain, progress, weight, onSelectDomain, onBack }: 
             aria-pressed={item === domain}
             onClick={() => onSelectDomain(item)}
           >
-            {item} <small>{EXAM.DOMAIN_WEIGHTS[item]} %</small>
+            {item}
           </button>
         ))}
       </div>
@@ -48,7 +48,7 @@ export function NotesHead({ domain, progress, weight, onSelectDomain, onBack }: 
         </h2>
         <p className="notes-figure">
           <span className="notes-count">{progress.covered}</span>
-          <span className="notes-of">/ {progress.topics} practised</span>
+          <span className="notes-of">/ {progress.topics} complete</span>
           <span className="notes-seen">{questionsLine(progress)}</span>
         </p>
         <div className="notes-bar-fill" aria-hidden="true">
@@ -62,7 +62,7 @@ export function NotesHead({ domain, progress, weight, onSelectDomain, onBack }: 
             <b>{progress.questions}</b> questions
           </span>
           <span>
-            Exam weight <b>{weight} %</b>
+            <b>{weight} %</b> of the exam
           </span>
         </p>
       </div>

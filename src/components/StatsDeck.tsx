@@ -9,7 +9,7 @@ export function StatsDeck({ stats }: { stats: CatalogStats }) {
   return (
     <div className="home-deck stats-deck">
       <h1 className="home-title stats-title">
-        Your <strong>progress</strong>
+        Your <strong>stats</strong>
       </h1>
       <div className="stats-deck-body">
         <p className="stats-criteria-count">

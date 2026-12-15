@@ -65,7 +65,7 @@ export function ExamResultScreen() {
         <h1 className="page-title">No result to show</h1>
         <div className="button-row">
           <button className="button" type="button" onClick={() => navigate({ name: "home" })}>
-            Back to the start page
+            Back to Home
           </button>
         </div>
       </section>
@@ -122,9 +122,9 @@ export function ExamResultScreen() {
         <button
           className={`button${mistakeCount === 0 ? "" : " link"}`}
           type="button"
-          onClick={() => navigate({ name: "home" })}
+          onClick={() => navigate({ name: "catalog", catalogId: exam.catalog.id })}
         >
-          Back to catalogs
+          Back to Practice
         </button>
         {score.wrongQuestions.length === 0 ? null : (
           <button className="button link" type="button" onClick={scrollToReview}>

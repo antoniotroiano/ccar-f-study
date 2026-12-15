@@ -313,9 +313,10 @@ describe("submitting", () => {
     expect(screen.getByText(/No time limit: this result is not comparable/)).toBeInTheDocument();
   });
 
-  it("goes back to the start page and forgets the exam", async () => {
+  it("goes back to Practice and forgets the exam", async () => {
     await submitAfterOneAnswer(true);
-    clickButton("Back to catalogs");
+    clickButton("Back to Practice");
+    expect(window.location.hash).toMatch(/^#catalog\//);
     expect(screen.queryByRole("button", { name: "Resume exam" })).not.toBeInTheDocument();
   });
 });
@@ -382,7 +383,7 @@ describe("pausing and resuming", () => {
   it("says the exam is saved when there is no clock", () => {
     startExam("No time limit");
     clickButton(/Pause the exam/);
-    expect(screen.getByText("Exam saved. Resume it from the start page.")).toBeInTheDocument();
+    expect(screen.getByText("Exam saved. Resume it from Home.")).toBeInTheDocument();
   });
 
   it("asks before the title leads home and says it is an exam", async () => {

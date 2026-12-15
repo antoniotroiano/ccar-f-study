@@ -69,7 +69,7 @@ export function StatsPanel({ catalog, stats }: { catalog: Catalog; stats: Catalo
                 type="button"
                 onClick={() => navigate({ name: "learn", taskId: firstTopicOf(summary.domain) })}
               >
-                Study notes {summary.domain}
+                Notes {summary.domain}
               </button>
             </div>
           </>

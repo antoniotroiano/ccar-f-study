@@ -75,6 +75,12 @@ describe("flashcards screen: start", () => {
     expect(screen.getByRole("button", { name: "Start 2 cards" })).toBeInTheDocument();
   });
 
+  it("names the exam weight of the chosen domain as its share of the exam", () => {
+    renderApp();
+    clickButton(/^D1/);
+    expect(screen.getByText("cards · 27 % of the exam")).toBeInTheDocument();
+  });
+
   it("lists the task statements of the domain with their cards", () => {
     renderApp();
     clickButton(/^D1/);

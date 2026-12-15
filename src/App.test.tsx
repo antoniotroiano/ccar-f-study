@@ -54,11 +54,11 @@ describe("start page", () => {
   it("lists a catalog with its question count and no practice yet", () => {
     renderApp();
     expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
-    expect(screen.getByText(/20 questions · 0 practiced/)).toBeInTheDocument();
+    expect(screen.getByText(/20 questions · 0 seen/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
   });
 
-  it("shows how many questions were practiced", () => {
+  it("shows how many questions were seen", () => {
     saveProgress({
       "test::d1-0": {
         box: 2,
@@ -69,7 +69,7 @@ describe("start page", () => {
       },
     });
     renderApp();
-    expect(screen.getByText(/20 questions · 1 practiced/)).toBeInTheDocument();
+    expect(screen.getByText(/20 questions · 1 seen/)).toBeInTheDocument();
   });
 
   it("lists only source catalogs, not those made from another one", () => {
@@ -137,7 +137,8 @@ describe("catalog page", () => {
   it("shows the round setup and the domains", () => {
     renderApp();
     clickButton("Practice");
-    expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
     expect(screen.getByRole("group", { name: "Questions per round" })).toBeInTheDocument();
     openFocus();
     expect(screen.getByRole("group", { name: "Domain filter" })).toBeInTheDocument();
@@ -195,7 +196,9 @@ describe("catalog page", () => {
     renderApp();
     clickButton("Practice");
     expect(screen.queryByRole("button", { name: /Practice my mistakes/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Practice weak domains/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Practice domains below target/ }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText(/No mistakes yet\./)).toBeInTheDocument();
   });
 
@@ -263,7 +266,8 @@ describe("catalog page", () => {
     expect(questionDialog()).toHaveTextContent("replaces your paused round");
     await answerQuestion(false);
     expect(noQuestionDialog()).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
   });
 
   it("leaves resetting the progress to Settings", () => {
@@ -423,7 +427,7 @@ describe("question screen", () => {
     expect(document.querySelector(".result-facts")).toHaveTextContent("5 wrong");
     expect(loadHistory()).toHaveLength(5);
     expect(window.location.hash).toBe("#end");
-    clickButton("Back to catalogs");
+    clickButton("Back to Practice");
     expect(screen.queryByRole("button", { name: "Resume round" })).not.toBeInTheDocument();
   });
 
@@ -625,7 +629,8 @@ describe("tab bar", () => {
     renderApp();
     fireEvent.click(within(tabBar()).getByRole("link", { name: "Practice" }));
     expect(window.location.hash).toBe("#catalog/test");
-    expect(screen.getByRole("heading", { name: "Test catalog" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
+    expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
   });
 
   it("is not there while a round runs", () => {

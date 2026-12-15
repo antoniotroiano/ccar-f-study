@@ -116,13 +116,22 @@ export function scrollToReview() {
   document.getElementById("review")?.scrollIntoView?.({ block: "start" });
 }
 
-/* "After this round: 8 in box 1 · 2 in box 2." Boxes without a question are left out. Null when there is nothing. */
-export function boxLine(boxes: Record<number, number>): string | null {
-  const parts = Object.entries(boxes)
-    .map(([box, count]) => ({ box: Number(box), count }))
-    .filter((item) => item.count > 0)
-    .sort((first, second) => first.box - second.box)
-    .map((item) => `${item.count} in box ${item.box}`);
+/* "After this round: 8 to repeat · 2 in progress · 1 learned." The page names what the boxes mean instead of the
+   boxes, which the learner never sees: box 1 comes back first, CONFIG.SAFE_BOX and up count as learned.
+   Groups without a question are left out. Null when there is nothing. */
+export function learningLine(boxes: Record<number, number>): string | null {
+  const counts = { repeat: 0, progress: 0, learned: 0 };
+  for (const [box, count] of Object.entries(boxes)) {
+    const level = Number(box);
+    if (level <= 1) counts.repeat += count;
+    else if (level >= CONFIG.SAFE_BOX) counts.learned += count;
+    else counts.progress += count;
+  }
+  const parts = [
+    counts.repeat > 0 ? `${counts.repeat} to repeat` : null,
+    counts.progress > 0 ? `${counts.progress} in progress` : null,
+    counts.learned > 0 ? `${counts.learned} learned` : null,
+  ].filter((part): part is string => part !== null);
   return parts.length === 0 ? null : `After this round: ${parts.join(" · ")}.`;
 }
 

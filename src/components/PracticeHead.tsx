@@ -10,19 +10,15 @@ import { RunningExam } from "./RunningExam";
 
 export type PracticeView = "round" | "exam";
 
-// The last word of the title is set bold, like "CCAR-F Study" on Home
-export function PracticeTitle({ title }: { title: string }) {
-  const split = title.lastIndexOf(" ");
+// The title is the word of the tab, so the tab and the page say the same; the catalog is named under it
+export function PracticeTitle({ catalogTitle }: { catalogTitle: string }) {
   return (
-    <h1 className="page-title">
-      {split < 0 ? (
-        title
-      ) : (
-        <>
-          {title.slice(0, split)} <strong>{title.slice(split + 1)}</strong>
-        </>
-      )}
-    </h1>
+    <>
+      <h1 className="page-title">
+        <strong>Practice</strong>
+      </h1>
+      <p className="practice-catalog">{catalogTitle}</p>
+    </>
   );
 }
 

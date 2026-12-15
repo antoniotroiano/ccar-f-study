@@ -95,9 +95,9 @@ describe("startNewRound", () => {
     });
   });
 
-  it("says so when there are no weak areas", () => {
+  it("says so when no domain is below target", () => {
     expect(startNewRound(catalog, "all", 5, "weak", context)).toEqual({
-      message: "No weak areas right now. Well done!",
+      message: "No domain is below target right now. Well done!",
     });
   });
 

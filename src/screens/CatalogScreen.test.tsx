@@ -102,11 +102,12 @@ describe("Practice page head", () => {
     expect(screen.getByRole("button", { name: "Start round" })).toBeInTheDocument();
   });
 
-  it("sets the last word of the title bold and has no back link to Home", () => {
+  it("takes its title from the tab, names the catalog under it and has no back link to Home", () => {
     renderApp();
     clickButton("Practice");
-    const title = screen.getByRole("heading", { level: 1, name: "Test catalog" });
-    expect(within(title).getByText("catalog").tagName).toBe("STRONG");
+    const title = screen.getByRole("heading", { level: 1, name: "Practice" });
+    expect(within(title).getByText("Practice").tagName).toBe("STRONG");
+    expect(screen.getByText("Test catalog")).toHaveClass("practice-catalog");
     expect(main().queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
   });
 
@@ -228,7 +229,9 @@ describe("focus of a round", () => {
     expect(focused).not.toBeNull();
     const panel = within(focused as HTMLElement);
     expect(panel.getByText("Ignores the focus above.")).toBeInTheDocument();
-    expect(panel.getByRole("button", { name: "Practice weak domains (D2)" })).toBeInTheDocument();
+    expect(
+      panel.getByRole("button", { name: "Practice domains below target (D2)" }),
+    ).toBeInTheDocument();
     expect(panel.getByRole("button", { name: "Diagnostic" })).toBeInTheDocument();
     expect(panel.queryByRole("button", { name: /mistakes/ })).not.toBeInTheDocument();
   });
@@ -439,7 +442,7 @@ describe("weak domain", () => {
     answersWrongIn("D2");
     renderApp();
     clickButton("Practice");
-    clickButton("Practice weak domains (D2)");
+    clickButton("Practice domains below target (D2)");
     expect(screen.getByRole("heading", { name: /Question 1 of \d+/ })).toBeInTheDocument();
     expect(screen.getByText("D2")).toBeInTheDocument();
   });
@@ -452,8 +455,27 @@ describe("weak domain", () => {
     const suggested = screen.queryByRole("button", { name: /^Start a D2 round$/ });
     expect(suggested).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /^Practice weak domains/ }),
+      screen.queryByRole("button", { name: /^Practice domains below target/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("marks only the weakest domain as weak area and the others below target", () => {
+    const answers = (domain: "D2" | "D3", correctCount: number): HistoryEntry[] => {
+      const question = TEST_CATALOG.questions.find((item) => item.domain === domain);
+      return Array.from({ length: 10 }, (_, index) => ({
+        t: index + 1,
+        catalogId: TEST_CATALOG.id,
+        questionId: question?.id ?? "",
+        domain,
+        correct: index < correctCount,
+        mode: "learn",
+      }));
+    };
+    saveHistory([...answers("D2", 3), ...answers("D3", 0)]);
+    renderApp();
+    clickButton("Practice");
+    expect(screen.getAllByText("Weak area")).toHaveLength(1);
+    expect(screen.getByText("Below target")).toBeInTheDocument();
   });
 
   it("marks the weak domain without a second button to start it", () => {

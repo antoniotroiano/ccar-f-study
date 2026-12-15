@@ -18,7 +18,7 @@ import {
   stepLabel,
 } from "../home-focus";
 import type { NextStep } from "../home-focus";
-import { examCountdown } from "../lib/format";
+import { belowTargetText, examCountdown } from "../lib/format";
 import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
 import { countCompleted, percent } from "../quiz";
@@ -60,7 +60,7 @@ function HomeFigures({ stats }: { stats: CatalogStats }) {
         </dd>
       </div>
       <div>
-        <dt>Ready criteria</dt>
+        <dt>Readiness criteria</dt>
         <dd>
           <span className="home-figure">{readyCriteriaMet(stats)}</span>
           <span className="home-figure-of"> / {READY_CRITERIA_TOTAL}</span>
@@ -187,9 +187,9 @@ export function HomeScreen() {
                       ) : null}
                     </h2>
                     <p className="catalog-meta">
-                      {catalog.questions.length} questions · {stats.coverage.seen} practiced
+                      {catalog.questions.length} questions · {stats.coverage.seen} seen
                       {stats.weakDomains.length > 0
-                        ? ` · ${stats.weakDomains.length} weak area(s)`
+                        ? ` · ${belowTargetText(stats.weakDomains.length)}`
                         : ""}
                     </p>
                   </div>

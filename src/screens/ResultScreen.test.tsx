@@ -32,7 +32,7 @@ describe("round result", () => {
     expect(screen.getByRole("img", { name: "Score 100 percent" })).toBeInTheDocument();
     expect(document.querySelector(".result-figure")).toHaveTextContent("5 / 5 correct");
     expect(document.querySelector(".result-facts")).toHaveTextContent("0 wrong");
-    expect(screen.getByText("After this round: 5 in box 2.")).toBeInTheDocument();
+    expect(screen.getByText("After this round: 5 in progress.")).toBeInTheDocument();
     expect(screen.getByText("How sure you were: 5 sure.")).toBeInTheDocument();
     expect(screen.getByText("No wrong answers. Well done!")).toBeInTheDocument();
   });
@@ -41,8 +41,8 @@ describe("round result", () => {
     renderApp();
     startRound();
     finishRound(true);
-    expect(screen.queryByText("No weak areas right now.")).not.toBeInTheDocument();
-    expect(screen.getByText(/Too few answers to name a weak area yet/)).toBeInTheDocument();
+    expect(screen.queryByText("No domain is below target right now.")).not.toBeInTheDocument();
+    expect(screen.getByText(/Too few answers to rate a domain yet/)).toBeInTheDocument();
   });
 
   it("counts a guessed answer separately", () => {
@@ -113,13 +113,13 @@ describe("round result", () => {
     expect(screen.queryByRole("button", { name: /^Practice D\d/ })).not.toBeInTheDocument();
   });
 
-  it("leads back to the start page", () => {
+  it("leads back to the Practice page of the round's catalog", () => {
     renderApp();
     startRound();
     finishRound(true);
-    clickButton("Back to catalogs");
-    expect(window.location.hash).toBe("#home");
-    expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
+    clickButton("Back to Practice");
+    expect(window.location.hash).toMatch(/^#catalog\//);
+    expect(screen.getByRole("heading", { level: 1, name: "Practice" })).toBeInTheDocument();
   });
 
   it("offers the study note only for a task statement that has one", () => {

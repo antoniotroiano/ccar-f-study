@@ -442,6 +442,12 @@ p {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+/* The unit word keeps "68 %" from being read as a rate or an exam weight */
+.home-domain-percent small,
+.domain-score small {
+  font-size: inherit;
+  font-weight: 400;
+}
 .home-domain-track {
   grid-column: 2 / 4;
   height: 8px;
@@ -1343,6 +1349,12 @@ p {
   font-weight: 700;
 }
 
+.practice-catalog {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
 /* Practice: switch between round and mock exam, and the next step above the round setup */
 .practice-switch {
   margin: 16px 0;
@@ -1598,6 +1610,14 @@ p {
 .badge-weak .icon {
   width: 1em;
   height: 1em;
+}
+
+/* Below target but not the weakest: no colour, the one red label stays with the weakest domain */
+.badge-below {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .domain-list-wide .domain-row {

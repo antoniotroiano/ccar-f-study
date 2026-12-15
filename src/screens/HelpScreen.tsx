@@ -28,8 +28,8 @@ const SHORTCUTS: [string, string][] = [
 
 const FIELDS: [string, string, ReactNode][] = [
   ["id", "yes", "Letters, digits, - and _. It never changes. Progress is stored under it."],
-  ["title", "yes", "Name on the start page."],
-  ["description, basedOn", "no", "Short texts for the start page."],
+  ["title", "yes", "Name on Home."],
+  ["description, basedOn", "no", "Short texts for Home."],
   [
     "createdAt, sourcesCheckedAt",
     "no",
@@ -187,10 +187,10 @@ export function HelpScreen() {
               lot.
             </li>
             <li>
-              <strong>Practice weak domains</strong> (Practice page, catalogs with more than one
-              domain) starts a round with questions only from the domains marked weak: below{" "}
+              <strong>Practice domains below target</strong> (Practice page, catalogs with more than
+              one domain) starts a round with questions only from the domains below{" "}
               {CONFIG.WEAK_THRESHOLD} % over your last answers, with at least {CONFIG.MIN_ANSWERS}{" "}
-              answers. The button is grey while no domain is weak.
+              answers. The button appears only while a domain is below target.
             </li>
           </ul>,
         ],
@@ -246,10 +246,10 @@ export function HelpScreen() {
         [
           "Diagnostic",
           <p>
-            The {diagnostic} (start page and Practice page) is a round of{" "}
-            {CONFIG.DIAGNOSTIC_QUESTIONS} questions across the domains. The result names the domains
-            to practise first, with a Practice button for each. It is a rough guide, not a
-            measurement. The last result is saved on the Diagnostic page.
+            The {diagnostic} (Home and Practice page) is a round of {CONFIG.DIAGNOSTIC_QUESTIONS}{" "}
+            questions across the domains. The result names the domains to practise first, with a
+            Practice button for each. It is a rough guide, not a measurement. The last result is
+            saved on the Diagnostic page.
           </p>,
         ],
         [
@@ -314,18 +314,18 @@ export function HelpScreen() {
           </>,
         ],
         [
-          "Stats, weak areas and exam date",
+          "Stats, weak area and exam date",
           <>
             <p>
               {stats} shows your rate for the last {CONFIG.LAST_ANSWERS_WINDOW} answers and for all
               answers, your rate per domain, how much of a catalog you have seen, your latest rounds
-              and exams. A domain is a weak area when its rate is below {CONFIG.WEAK_THRESHOLD} %
-              after at least {CONFIG.MIN_ANSWERS} answers. The ready indicator is only a guide based
-              on this app's questions and no promise for the real exam.
+              and exams. A domain is below target when its rate is below {CONFIG.WEAK_THRESHOLD} %
+              after at least {CONFIG.MIN_ANSWERS} answers. The weak area is the lowest of these
+              domains, the one to practise first. The ready indicator is only a guide based on this
+              app's questions and no promise for the real exam.
             </p>
             <p>
-              In {settings} you can enter your exam date. The start page then shows how many days
-              are left.
+              In {settings} you can enter your exam date. Home then shows how many days are left.
             </p>
           </>,
         ],
@@ -525,12 +525,12 @@ export function HelpScreen() {
           <strong>Sure</strong>. Wrong and guessed questions come back.
         </li>
         <li>
-          Not sure where to begin? Take the {diagnostic}: it is the main button on the start page
-          until you have answered your first question.
+          Not sure where to begin? Take the {diagnostic}: it is the main button on Home until you
+          have answered your first question.
         </li>
         <li>
-          Use <strong>Practice my mistakes</strong> and the {notes} to close the gaps, and try an{" "}
-          <strong>exam simulation</strong> before the real one.
+          Use <strong>Practice my mistakes</strong> and the {notes} to close the gaps, and try a{" "}
+          <strong>mock exam</strong> before the real one.
         </li>
         <li>
           Export a <strong>backup</strong> now and then (in {settings}).
