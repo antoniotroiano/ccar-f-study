@@ -2,17 +2,12 @@
    status per domain and task statement, reset */
 import { useEffect, useMemo, useState } from "react";
 import { ExamSetup } from "../components/ExamSetup";
+import { PausedWork } from "../components/PausedWork";
 import { TaskList } from "../components/TaskList";
 import { FocusPicker } from "../components/FocusPicker";
 import type { FocusOption } from "../components/FocusPicker";
 import { Choice, DomainStatus, SwitchRow } from "../components/parts";
-import {
-  PausedRound,
-  PracticeTitle,
-  PracticeViewSwitch,
-  RunningExamNote,
-  SuggestedStep,
-} from "../components/PracticeHead";
+import { PracticeTitle, PracticeViewSwitch, SuggestedStep } from "../components/PracticeHead";
 import type { PracticeView } from "../components/PracticeHead";
 import { CONFIG, DOMAIN_NAMES } from "../config";
 import { useApp } from "../context";
@@ -94,8 +89,9 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
     !hasPausedRound &&
     runningExam === null &&
     suggestion.kind !== "practice";
-  // One filled button per panel: a paused round or a suggestion comes first, Start round is the second action
-  const startClass = hasPausedRound || showsSuggestion ? "button secondary" : "button";
+  // One filled button per panel: a paused round or exam or a suggestion comes first, Start round is the second action
+  const startClass =
+    hasPausedRound || runningExam !== null || showsSuggestion ? "button secondary" : "button";
   const isRepeatOn = repeatWrongEnabled(settings, catalog);
   const domainOptions: FocusOption[] = domainsInCatalog.map((domain) => ({
     value: domain,
@@ -205,11 +201,17 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
         <div className="two-col">
           <div>
             {pausedRound ? (
-              <PausedRound
-                round={pausedRound}
-                onResume={() => resumeRound(catalog)}
-                onDiscard={discardRound}
-              />
+              <div className="practice-suggestion">
+                <PausedWork
+                  round={pausedRound}
+                  exam={null}
+                  now={now}
+                  onResumeRound={() => resumeRound(catalog)}
+                  onDiscardRound={discardRound}
+                  onResumeExam={() => examActions.resume(catalog)}
+                  onDiscardExam={discardExam}
+                />
+              </div>
             ) : null}
             <p className="round-summary">
               This catalog has {catalog.questions.length} questions. Every round uses all of them.
@@ -258,20 +260,18 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
             <>
               <div className="panel">
                 <h2 className="sr-only">Round</h2>
-                {pausedRound ? (
-                  <PausedRound
-                    round={pausedRound}
-                    onResume={() => resumeRound(catalog)}
-                    onDiscard={discardRound}
-                  />
-                ) : null}
-                {runningExam ? (
-                  <RunningExamNote
-                    exam={runningExam}
-                    now={now}
-                    onResume={() => examActions.resume(catalog)}
-                    onDiscard={discardExam}
-                  />
+                {pausedRound || runningExam ? (
+                  <div className="practice-suggestion">
+                    <PausedWork
+                      round={pausedRound}
+                      exam={runningExam}
+                      now={now}
+                      onResumeRound={() => resumeRound(catalog)}
+                      onDiscardRound={discardRound}
+                      onResumeExam={() => examActions.resume(catalog)}
+                      onDiscardExam={discardExam}
+                    />
+                  </div>
                 ) : null}
                 {showsSuggestion ? <SuggestedStep step={suggestion} onRun={runSuggestion} /> : null}
                 {hasPausedRound || runningExam ? <h3>New round</h3> : null}

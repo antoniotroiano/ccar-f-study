@@ -6,6 +6,7 @@ import {
   EXAM_CATALOG,
   clickButton,
   clickLink,
+  clickSectionLink,
   correctOption,
   openExamOptions,
   openMockExam,
@@ -119,7 +120,7 @@ describe("exam setup, short form", () => {
   it("makes Resume exam the only main button of a running exam and hides the rest in the options", () => {
     startExam();
     clickButton(/Pause the exam/);
-    clickButton("Practice");
+    clickSectionLink("Practice");
     openMockExam();
     expect(screen.getByRole("button", { name: "Resume exam" })).not.toHaveClass("secondary");
     expect(screen.queryByRole("button", { name: "Start a new exam" })).not.toBeInTheDocument();
@@ -351,7 +352,7 @@ describe("pausing and resuming", () => {
     expect(
       screen.getByText("Exam paused. The timer is stopped until you resume."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Exam paused")).toBeInTheDocument();
+    expect(screen.getByText("Paused exam")).toBeInTheDocument();
     clickButton("Resume exam");
     expect(screen.getByRole("heading", { name: "Question 2 of 60" })).toBeInTheDocument();
   });
@@ -360,14 +361,15 @@ describe("pausing and resuming", () => {
     startExam();
     clickButton(/Pause the exam/);
     // a paused round next to the exam: start one on the catalog page and leave it
-    clickButton("Practice");
+    clickSectionLink("Practice");
     clickButton("5");
     clickButton("Start round");
     clickLink("CCAR-F Study");
     await answerQuestion(true);
     const isPrimary = (name: string) =>
-      !screen.getByRole("button", { name }).classList.contains("secondary") &&
-      !screen.getByRole("button", { name }).classList.contains("ghost");
+      !["secondary", "ghost", "link"].some((variant) =>
+        screen.getByRole("button", { name }).classList.contains(variant),
+      );
     expect(isPrimary("Resume exam")).toBe(true);
     expect(isPrimary("Resume round")).toBe(false);
   });
@@ -377,7 +379,7 @@ describe("pausing and resuming", () => {
     const exam = startNewExam(EXAM_CATALOG, false, "timed", now - 30 * MINUTE);
     pauseAndSave(exam, now - 10 * MINUTE);
     renderApp([EXAM_CATALOG]);
-    expect(screen.getByText("1:40:00 left")).toBeInTheDocument();
+    expect(screen.getByText(/1:40:00 left/)).toBeInTheDocument();
   });
 
   it("says the exam is saved when there is no clock", () => {
@@ -420,7 +422,7 @@ describe("pausing and resuming", () => {
   it("asks before a new exam replaces the running one", async () => {
     startExam();
     clickButton(/Pause the exam/);
-    clickButton("Practice");
+    clickSectionLink("Practice");
     openMockExam();
     openExamOptions();
     clickButton("Start a new exam");

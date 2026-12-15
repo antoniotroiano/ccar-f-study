@@ -503,7 +503,9 @@ export function HelpScreen() {
   return (
     <section className="screen help">
       <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-      <h1 className="page-title">Help</h1>
+      <h1 className="page-title">
+        <strong>Help</strong>
+      </h1>
       <h2>What this app does</h2>
       <p>
         This app helps you prepare for the Claude Certified Architect – Foundations exam. You

@@ -328,7 +328,6 @@ export function LearnScreen({ taskId }: { taskId: string | null }) {
         progress={progress}
         weight={EXAM.DOMAIN_WEIGHTS[domain]}
         onSelectDomain={selectDomain}
-        onBack={() => navigate({ name: "home" })}
       />
       <details className="notes-foot">
         <summary>About these notes</summary>

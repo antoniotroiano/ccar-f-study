@@ -105,7 +105,7 @@ export function describeRound(
 const MODE_LABELS: Record<RoundMode, string> = {
   mixed: "",
   mistakes: "Mistakes",
-  weak: "Weak domains",
+  weak: "Below target",
   diagnostic: "Diagnostic",
 };
 

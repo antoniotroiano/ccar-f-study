@@ -1,5 +1,5 @@
-/* Head of a result page (round, diagnostic, exam), built like the head of the Notes page: a bar, then the score as a
-   big numeral with its sentence, a thin bar (with the pass line for an exam) and the actions. No card, no rim, no
+/* Head of a result page (round, diagnostic, exam): the back link and page title every secondary page has, then the
+   score as a big numeral with its sentence, a thin bar (with the pass line for an exam) and the actions. No card, no rim, no
    glow. The colour of a domain is not used here: the score is not a domain. */
 import type { ReactNode } from "react";
 import { BackLink } from "./parts";
@@ -32,10 +32,10 @@ export function ResultHero({
   const label = `Score ${percent} percent${passMark === undefined ? "" : `, pass line ${passMark} percent`}`;
   return (
     <header className="result-head">
-      <div className="result-bar">
-        <BackLink label="Home" onClick={onBack} />
-        <h1>Result</h1>
-      </div>
+      <BackLink label="Home" onClick={onBack} />
+      <h1 className="page-title">
+        <strong>Result</strong>
+      </h1>
       <div className="result-hero">
         <div className="result-numeral" role="img" aria-label={label}>
           <span aria-hidden="true">

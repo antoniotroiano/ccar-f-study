@@ -155,8 +155,8 @@ describe("describePausedRound", () => {
 
   it("puts the mode in front and says mistakes happen in a place", () => {
     expect(describePausedRound("D1", "mistakes", [])).toBe("Mistakes in D1");
-    expect(describePausedRound("all", "weak", [])).toBe("Weak domains");
-    expect(describePausedRound("D2", "weak", [])).toBe("Weak domains · D2");
+    expect(describePausedRound("all", "weak", [])).toBe("Below target");
+    expect(describePausedRound("D2", "weak", [])).toBe("Below target · D2");
     expect(describePausedRound("all", "mistakes", [])).toBe("Mistakes");
   });
 });

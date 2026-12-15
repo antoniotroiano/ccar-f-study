@@ -15,6 +15,7 @@ import {
   scrollToReview,
   weakAreasVerdict,
   learningLine,
+  lowestDomain,
   confidenceLine,
   lowestDomainSentence,
 } from "../result-actions";
@@ -57,7 +58,8 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
   const confidenceText = confidenceLine(results.ratingCounts);
   // the diagnostic names its own start domains, so the head and the cards say the same thing
   const diagnosticStart = isDiagnostic ? diagnosticAdvice(results.perDomain).start : [];
-  const firstStart = diagnosticStart[0]?.domain;
+  // The sentence and the filled button name the same next step: the diagnostic's first domain, else the lowest one
+  const firstStart = isDiagnostic ? diagnosticStart[0]?.domain : lowestDomain(domainRows)?.domain;
   const heroSentence = isDiagnostic
     ? diagnosticSentence(diagnosticStart.map((item) => item.domain))
     : (lowestDomainSentence(domainRows, true) ??
@@ -101,7 +103,7 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
         ) : null}
         {isDiagnostic || mistakeCount === 0 ? null : (
           <button
-            className="button"
+            className={`button${firstStart ? " link" : ""}`}
             type="button"
             onClick={() => startRound(round.catalog, "all", state.settings.length, "mistakes")}
           >
@@ -110,7 +112,7 @@ function ResultBody({ finished }: { finished: FinishedRound }) {
         )}
         {isDiagnostic ? null : (
           <button
-            className={`button${mistakeCount === 0 ? "" : " link"}`}
+            className={`button${mistakeCount === 0 && !firstStart ? "" : " link"}`}
             type="button"
             onClick={() =>
               startRound(round.catalog, round.domainFilter, round.requestedLength, round.mode)

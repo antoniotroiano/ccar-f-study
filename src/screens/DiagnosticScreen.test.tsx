@@ -2,7 +2,14 @@ import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeCatalog, makeFullCatalog, makeQuestion } from "../test-helpers";
 import { saveDiagnostics, saveProgress } from "../storage";
-import { TEST_CATALOG, clickButton, correctOption, renderApp, clickBackLink } from "../test-render";
+import {
+  TEST_CATALOG,
+  clickBackLink,
+  clickButton,
+  clickSectionLink,
+  correctOption,
+  renderApp,
+} from "../test-render";
 
 beforeEach(() => {
   localStorage.clear();
@@ -75,6 +82,7 @@ describe("diagnostic page", () => {
     expect(
       screen.queryByRole("button", { name: "Start with a Diagnostic" }),
     ).not.toBeInTheDocument();
+    clickSectionLink("Practice");
     expect(screen.getByRole("button", { name: "Diagnostic" })).toBeInTheDocument();
   });
 
@@ -160,6 +168,7 @@ describe("diagnostic page", () => {
     clickButton("Start with a Diagnostic");
     clickButton(/Start diagnostic/);
     clickButton(/Pause/);
+    clickSectionLink("Practice");
     clickButton("Diagnostic");
     expect(screen.getByText("Paused diagnostic")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start diagnostic (20 questions)" })).toHaveClass(
@@ -175,6 +184,7 @@ describe("diagnostic page", () => {
     clickButton("5");
     clickButton("Start round");
     clickButton(/Pause/);
+    clickSectionLink("Practice");
     clickButton("Diagnostic");
     expect(screen.queryByText("Paused diagnostic")).not.toBeInTheDocument();
   });

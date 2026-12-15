@@ -6,6 +6,7 @@ import {
   confidenceLine,
   examHeadline,
   isPaceWorthShowing,
+  lowestDomain,
   lowestDomainSentence,
   passGapSentence,
   weakAreasVerdict,
@@ -284,5 +285,17 @@ describe("lowestDomainSentence", () => {
   it("is null for no rows and for a perfect lowest domain", () => {
     expect(lowestDomainSentence([], true)).toBeNull();
     expect(lowestDomainSentence(domainResults({ D1: { correct: 3, total: 3 } }), true)).toBeNull();
+  });
+});
+
+describe("lowestDomain", () => {
+  it("is the domain the sentence names, so the main button can start it", () => {
+    const rows = domainResults({ D3: { correct: 4, total: 13 }, D1: { correct: 9, total: 12 } });
+    expect(lowestDomain(rows)?.domain).toBe("D3");
+  });
+
+  it("is null when the sentence names no domain", () => {
+    expect(lowestDomain(domainResults({ D1: { correct: 0, total: 3 } }))).toBeNull();
+    expect(lowestDomain([])).toBeNull();
   });
 });

@@ -1,8 +1,7 @@
 /* Start page: one card per catalog with Practice, or Resume for a paused round */
 import { Fragment, useMemo, useState } from "react";
 import { HomeDomains } from "../components/HomeDomains";
-import { Bar } from "../components/parts";
-import { RunningExam } from "../components/RunningExam";
+import { PausedWork } from "../components/PausedWork";
 import { useApp } from "../context";
 import { pausedExamOf } from "../exam-flow";
 import { useCatalogActions } from "../hooks/use-catalog-actions";
@@ -21,7 +20,6 @@ import type { NextStep } from "../home-focus";
 import { belowTargetText, examCountdown } from "../lib/format";
 import { backupReminderText } from "../more-flow";
 import { daysToExam } from "../lib/dates";
-import { countCompleted, percent } from "../quiz";
 import { pausedRoundOf } from "../round-flow";
 import { canDiagnose, computeStats, type CatalogStats } from "../stats";
 import { clearRun, loadBackupInfo, loadDiagnostics, loadHistory } from "../storage";
@@ -171,6 +169,8 @@ export function HomeScreen() {
           const startsWithDiagnostic =
             canStartWithDiagnostic && diagnosable?.catalog.id === catalog.id;
           const step = nextStep(stats, startsWithDiagnostic, diagnostics[catalog.id] !== undefined);
+          // While a round or an exam waits, the paused block is the only action of the catalog
+          const isPaused = paused !== null || exam !== null;
           return (
             <Fragment key={catalog.id}>
               {index === 1 ? <h2 className="home-more-title">More catalogs</h2> : null}
@@ -195,72 +195,25 @@ export function HomeScreen() {
                   </div>
                   {isMain ? <HomeFigures stats={stats} /> : null}
                   <div className="catalog-body">
-                    {isMain && !paused && !exam ? (
-                      <p className="home-hint">{stepHint(step)}</p>
-                    ) : null}
-                    {paused ? (
-                      <div className="paused-run">
-                        <div className="paused-label">
-                          <span>Paused round</span>
-                          <span>
-                            {countCompleted(paused)} of {paused.questions.length} done
-                          </span>
-                        </div>
-                        <Bar percent={percent(countCompleted(paused), paused.questions.length)} />
-                      </div>
-                    ) : null}
-                    {paused ? (
+                    {isMain && !isPaused ? <p className="home-hint">{stepHint(step)}</p> : null}
+                    <PausedWork
+                      round={paused}
+                      exam={exam}
+                      now={now}
+                      onResumeRound={() => resume(catalog)}
+                      onDiscardRound={() => discard(catalog)}
+                      onResumeExam={() => examActions.resume(catalog)}
+                      onDiscardExam={async () => {
+                        if (await examActions.discard(catalog)) {
+                          setVersion((value) => value + 1);
+                          navigate({ name: "home" }, "Exam discarded.");
+                        }
+                      }}
+                      onNewRound={() => navigate({ name: "catalog", catalogId: catalog.id })}
+                    />
+                    {!isPaused || catalog.imported ? (
                       <div className="button-row">
-                        <button
-                          className={`button${exam ? " secondary" : ""}`}
-                          type="button"
-                          onClick={() => resume(catalog)}
-                        >
-                          Resume round
-                        </button>
-                        <button
-                          className="button secondary"
-                          type="button"
-                          onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
-                        >
-                          New round
-                        </button>
-                        <button
-                          className="button ghost"
-                          type="button"
-                          onClick={() => discard(catalog)}
-                        >
-                          Discard
-                        </button>
-                      </div>
-                    ) : null}
-                    {exam ? <RunningExam exam={exam} now={now} /> : null}
-                    {exam ? (
-                      <div className="button-row">
-                        <button
-                          className="button"
-                          type="button"
-                          onClick={() => examActions.resume(catalog)}
-                        >
-                          Resume exam
-                        </button>
-                        <button
-                          className="button ghost"
-                          type="button"
-                          onClick={async () => {
-                            if (await examActions.discard(catalog)) {
-                              setVersion((value) => value + 1);
-                              navigate({ name: "home" }, "Exam discarded.");
-                            }
-                          }}
-                        >
-                          Discard exam
-                        </button>
-                      </div>
-                    ) : null}
-                    {!paused || catalog.imported ? (
-                      <div className="button-row">
-                        {isMain && !paused && !exam ? (
+                        {isMain && !isPaused ? (
                           <button
                             className="button"
                             type="button"
@@ -269,16 +222,16 @@ export function HomeScreen() {
                             {stepLabel(step)}
                           </button>
                         ) : null}
-                        {paused ? null : (
+                        {isPaused ? null : (
                           <button
-                            className={`button${isMain && !exam && step.kind !== "practice" ? " ghost" : exam || (isMain && startsWithDiagnostic) ? " secondary" : ""}`}
+                            className={`button${isMain && step.kind !== "practice" ? " ghost" : isMain && startsWithDiagnostic ? " secondary" : ""}`}
                             type="button"
                             onClick={() => navigate({ name: "catalog", catalogId: catalog.id })}
                           >
                             Practice
                           </button>
                         )}
-                        {isMain && hasDiagnostic && !startsWithDiagnostic && !paused ? (
+                        {isMain && hasDiagnostic && !startsWithDiagnostic && !isPaused ? (
                           <button
                             className="button secondary"
                             type="button"
@@ -296,17 +249,6 @@ export function HomeScreen() {
                             Remove
                           </button>
                         ) : null}
-                      </div>
-                    ) : null}
-                    {isMain && hasDiagnostic && !startsWithDiagnostic && paused ? (
-                      <div className="button-row">
-                        <button
-                          className="button secondary"
-                          type="button"
-                          onClick={() => navigate({ name: "diagnostic" })}
-                        >
-                          Diagnostic
-                        </button>
                       </div>
                     ) : null}
                     {isMain ? null : <p className="catalog-description">{catalog.description}</p>}

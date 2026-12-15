@@ -88,6 +88,20 @@ describe("round result", () => {
     expect(screen.getByRole("heading", { name: "Question 1 of 5" })).toBeInTheDocument();
   });
 
+  it("makes the domain its sentence names the one filled button", () => {
+    renderApp();
+    startRound();
+    finishRound(false);
+    const sentence = screen.getByText(/^Start with (D\d):/).textContent ?? "";
+    const domain = sentence.match(/^Start with (D\d)/)?.[1];
+    const head = document.querySelector(".result-head") as HTMLElement;
+    const filled = [...head.querySelectorAll(".button")].filter(
+      (button) => !button.classList.contains("link"),
+    );
+    expect(filled.map((button) => button.textContent)).toEqual([`Practice ${domain}`]);
+    expect(screen.getByRole("button", { name: "Practice my mistakes (5)" })).toHaveClass("link");
+  });
+
   it("offers no mistakes button after a round without wrong answers", () => {
     renderApp();
     startRound();

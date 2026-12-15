@@ -11,6 +11,7 @@ import {
   domainResults,
   examHeadline,
   isPaceWorthShowing,
+  lowestDomain,
   lowestDomainSentence,
   mistakesToPractise,
   passGapSentence,
@@ -73,6 +74,8 @@ export function ExamResultScreen() {
   }
   const { exam, score } = finished;
   const domainRows = domainResults(score.perDomain);
+  // Below the pass line the sentence says "Start with Dn", so the filled button starts that domain
+  const startDomain = score.isAbovePass ? undefined : lowestDomain(domainRows)?.domain;
   // the exam is already saved, so its wrong answers sit in box 1
   const mistakeCount = mistakesToPractise(exam.catalog, loadProgress(), taskStatements);
 
@@ -110,9 +113,18 @@ export function ExamResultScreen() {
         hint="Orientation only. The real exam passes at 720 of 1000 points on a scaled score, which is not the same as 72 % correct."
         onBack={() => navigate({ name: "home" })}
       >
-        {mistakeCount === 0 ? null : (
+        {startDomain ? (
           <button
             className="button"
+            type="button"
+            onClick={() => startRound(exam.catalog, startDomain, state.settings.length, "mixed")}
+          >
+            Practice {startDomain}
+          </button>
+        ) : null}
+        {mistakeCount === 0 ? null : (
+          <button
+            className={`button${startDomain ? " link" : ""}`}
             type="button"
             onClick={() => startRound(exam.catalog, "all", state.settings.length, "mistakes")}
           >
@@ -120,7 +132,7 @@ export function ExamResultScreen() {
           </button>
         )}
         <button
-          className={`button${mistakeCount === 0 ? "" : " link"}`}
+          className={`button${mistakeCount === 0 && !startDomain ? "" : " link"}`}
           type="button"
           onClick={() => navigate({ name: "catalog", catalogId: exam.catalog.id })}
         >

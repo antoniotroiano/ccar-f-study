@@ -186,10 +186,18 @@ export function passGapSentence(correct: number, total: number, isAbovePass: boo
 }
 
 /* The lowest domain of the result as one sentence, or null when fewer than two domains were asked or it was perfect. */
-export function lowestDomainSentence(rows: DomainResult[], isStartHint: boolean): string | null {
+/* The domain the result sentence names as the lowest, or null. The page makes it its main button, so the sentence
+   and the button never point to different next steps. */
+export function lowestDomain(rows: DomainResult[]): DomainResult | null {
   const lowest = rows[0];
   // one domain alone is not "the lowest" of anything
   if (rows.length < 2 || !lowest || !canPractise(lowest)) return null;
+  return lowest;
+}
+
+export function lowestDomainSentence(rows: DomainResult[], isStartHint: boolean): string | null {
+  const lowest = lowestDomain(rows);
+  if (!lowest) return null;
   const counts = `${lowest.correct} of ${lowest.total} correct`;
   return isStartHint
     ? `Start with ${lowest.domain}: ${counts}, your lowest domain.`

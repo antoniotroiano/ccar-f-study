@@ -96,7 +96,7 @@ describe("start page", () => {
     expect(screen.getByText(wholeText(/^\d+ days to your exam$/))).toBeInTheDocument();
   });
 
-  it("shows a paused round with Resume, New round and Discard", () => {
+  it("shows a paused round with Resume, New round and Discard round", () => {
     renderApp();
     openQuestionScreen();
     clickButton(/Pause/);
@@ -104,7 +104,20 @@ describe("start page", () => {
     expect(screen.getByText(/0 of 5 done/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New round" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Discard" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Discard round" })).toBeInTheDocument();
+  });
+
+  it("makes the paused round the only action of the catalog, with one filled button", () => {
+    renderApp();
+    openQuestionScreen();
+    clickButton(/Pause/);
+    const main = screen.getByRole("main");
+    expect(within(main).queryByRole("button", { name: "Practice" })).not.toBeInTheDocument();
+    expect(within(main).queryByRole("button", { name: "Diagnostic" })).not.toBeInTheDocument();
+    const filled = [...main.querySelectorAll(".paused-work .button")].filter(
+      (button) => !button.classList.contains("link"),
+    );
+    expect(filled.map((button) => button.textContent)).toEqual(["Resume round"]);
   });
 
   it("discards a paused round only after the learner confirms", async () => {
@@ -112,11 +125,11 @@ describe("start page", () => {
     openQuestionScreen();
     clickButton(/Pause/);
 
-    clickButton("Discard");
+    clickButton("Discard round");
     await answerQuestion(false);
     expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
 
-    clickButton("Discard");
+    clickButton("Discard round");
     await answerQuestion(true);
     expect(screen.queryByRole("button", { name: "Resume round" })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(KEY_RUNS) ?? "{}")).toEqual({});
@@ -595,6 +608,26 @@ describe("top bar", () => {
       within(screen.getByRole("main")).getByRole("heading", { name: "CCAR-F Study" }),
     ).toBeInTheDocument();
   });
+});
+
+describe("page head", () => {
+  const backLink = () => within(screen.getByRole("main")).queryByRole("button", { name: "Home" });
+
+  it.each(["#stats", "#learn"])("has no back link on the tab page %s", (hash) => {
+    window.location.hash = hash;
+    renderApp();
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(backLink()).toBeNull();
+  });
+
+  it.each(["#cards", "#search", "#help", "#settings", "#diagnostic"])(
+    "leads back to Home from %s, which is no tab",
+    (hash) => {
+      window.location.hash = hash;
+      renderApp();
+      expect(backLink()).toBeInTheDocument();
+    },
+  );
 });
 
 describe("tab bar", () => {

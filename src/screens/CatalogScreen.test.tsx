@@ -7,6 +7,7 @@ import {
   EXAM_CATALOG,
   TEST_CATALOG,
   clickButton,
+  clickSectionLink,
   openFocus,
   openMockExam,
   answerQuestion,
@@ -296,10 +297,10 @@ describe("paused round", () => {
 
   it("discards the paused round only after the learner confirms", async () => {
     pauseARound();
-    clickButton("Discard");
+    clickButton("Discard round");
     await answerQuestion(false);
     expect(screen.getByRole("button", { name: "Resume round" })).toBeInTheDocument();
-    clickButton("Discard");
+    clickButton("Discard round");
     await answerQuestion(true);
     expect(screen.queryByRole("button", { name: "Resume round" })).not.toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem(KEY_RUNS) ?? "{}")).toEqual({});
@@ -334,8 +335,8 @@ describe("running exam on the round view", () => {
     openMockExam();
     clickButton("Start exam");
     clickButton(/Pause the exam/);
-    clickButton("Practice");
-    expect(screen.getByText("Exam paused")).toBeInTheDocument();
+    clickSectionLink("Practice");
+    expect(screen.getByText("Paused exam")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resume exam" }));
     expect(screen.getByRole("heading", { name: "Question 1 of 60" })).toBeInTheDocument();
   });
@@ -346,10 +347,10 @@ describe("running exam on the round view", () => {
     openMockExam();
     clickButton("Start exam");
     clickButton(/Pause the exam/);
-    clickButton("Practice");
+    clickSectionLink("Practice");
     clickButton("Discard exam");
     await answerQuestion(false);
-    expect(screen.getByText("Exam paused")).toBeInTheDocument();
+    expect(screen.getByText("Paused exam")).toBeInTheDocument();
     clickButton("Discard exam");
     await answerQuestion(true);
     expect(screen.queryByText("Exam paused")).not.toBeInTheDocument();

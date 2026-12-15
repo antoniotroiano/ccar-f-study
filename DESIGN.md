@@ -305,8 +305,8 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
 
 ### Hierarchy
 
-- **Display** (300 und 700 gemischt, 2,25 rem, 1,1): nur kurze Seitentitel auf Übersichtsseiten (Home, Stats, Learn).
-  Ein bis zwei Wörter im Titel fett, der Rest dünn ("Your **progress**", "Study **notes**").
+- **Display** (300 und 700 gemischt, 2,25 rem, 1,1): nur kurze Seitentitel. Ein Wort im Titel fett, der Rest dünn
+  ("Your **settings**", "Fact **cards**"); ein Titel aus einem Wort ist ganz fett ("**Practice**", "**Help**").
 - **Headline** (600, 1,5 rem, 1,2): Abschnittstitel.
 - **Title** (600, 1,125 rem, 1,3): Kartentitel, Button-Text.
 - **Question** (500, 1,0625 rem, 1,5): Fragetext und Antwortoptionen. Nie dünn.
@@ -331,9 +331,13 @@ Display-Größe.
 
 ## Layout
 
-- Eine Spalte, maximal 640 px breit (bestehend `--column`), zentriert. Ausnahme Home ab 960 px: Header und Panel bis
-  1120 px, das Panel zweispaltig (Aktion links, Domänenliste rechts). Alle anderen Seiten behalten die Spalte, höchstens
-  auf Übersichtsseiten zwei Karten nebeneinander.
+- Eine Spalte, maximal 640 px breit (`--column`), zentriert. Ab 960 px wächst `--column` auf 1120 px, damit Home,
+  Practice, Notes, Stats und die Frage zweispaltig stehen können. Seiten zum Durchlesen (Settings, Diagnostic) bleiben
+  bei `--column-read` (720 px), linksbündig an derselben Kante wie alle anderen Seiten, damit der Titel nie springt.
+- **Seitenkopf (15.12.2026):** Home und Stats haben den Aurora-Header. Jede andere Seite hat denselben Kopf: Back-Link
+  "‹ Home" nur auf Seiten, die kein Tab sind (Cards, Search, Help, Settings, Diagnostic, Ergebnis), darunter der
+  Display-Titel. Tab-Seiten (Practice, Notes) haben keinen Back-Link; dorthin führen Tab-Leiste und Kopfleiste. Der Titel
+  enthält das Wort der Navigation ("Practice", "Notes", "Your **stats**", "Fact **cards**").
 - Abstandsraster 4 px: 4, 8, 12, 16, 24, 32, 48. Innerhalb einer Karte 12 bis 16 px, zwischen Karten 12 px, zwischen
   Abschnitten 32 bis 48 px. Über einer Überschrift mehr Abstand als darunter.
 - Seitenrand mindestens 16 px, ergänzt um `env(safe-area-inset-left/right)`.
@@ -444,14 +448,14 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 ## Entscheidungen beim Umbau
 
 - **Notes: Kopf "Editorial" statt Karte (15.12.2026).** Der Kopf der Notes-Seite hat keine Karte, keinen Rand und keinen
-  Farbschein. Er besteht aus Kopfzeile ("‹ Home", "Notes"), einer Reiterlinie D1 bis D5 (3-px-Unterstrich in der
+  Farbschein. Er besteht aus dem Seitentitel "**Notes**" (ohne Back-Link, Notes ist ein Tab), einer Reiterlinie D1 bis D5 (3-px-Unterstrich in der
   Domänenfarbe unter dem gewählten Reiter) und dem Hero: großes "D" dünn mit fetter Ziffer in der Domänenfarbe, Name,
-  "n / m practised", 4-px-Balken, Eckdaten. Die Farbe sagt nur "gehört zu D3", jede Information steht auch als Text. Der
-  bunte Verlaufsrand um eine Karte wirkte kindlich und ist hier verworfen. "Practised" heißt: alle Fragen eines Task
+  "n / m complete", 4-px-Balken, Eckdaten. Die Farbe sagt nur "gehört zu D3", jede Information steht auch als Text. Der
+  bunte Verlaufsrand um eine Karte wirkte kindlich und ist hier verworfen. "Complete" heißt: alle Fragen eines Task
   Statements wurden mindestens einmal beantwortet (die Notizen selbst werden nicht als gelesen erfasst, siehe Critique
-  F1); es wird nichts gespeichert (`src/notes-status.ts`). Die Tabs zeigen das Prüfungsgewicht, die zuletzt gezeigte
-  Domäne steht in den Settings (`notesDomain`). Die Aufgabenzeilen
-  zeigen Status und Balken ("New", "3 of 6 practised", "All practised"), das offene Thema steht ab 960 px in zwei Spalten
+  F1); es wird nichts gespeichert (`src/notes-status.ts`). Das Prüfungsgewicht steht in den Eckdaten ("27 % of the
+  exam"), nicht in den Tabs; die zuletzt gezeigte Domäne steht in den Settings (`notesDomain`). Die Aufgabenzeilen
+  zeigen Status und Balken ("New", "3 of 6 seen", "All seen"), das offene Thema steht ab 960 px in zwei Spalten
   (Key points links, Exam traps rechts), Deep dive, Build it und Try a question sind drei getrennte Falze, lange Falze
   laufen ab 960 px in zwei Textspalten. Die Blöcke von "Which one when?" trennt eine Linie mit viel Luft davor, keine Karte.
 
@@ -461,14 +465,19 @@ Tipp neben die Karte brechen ab, Tab bleibt im Dialog. Der Hintergrund ist um di
 - **"Close" ist weder richtig noch falsch:** In der Statistik ein halb gefüllter grauer Punkt statt eines orangen.
 - **Ein Pfeil für alles Aufklappbare:** ein kleiner Chevron (nach unten, offen nach oben) in Nebentextfarbe, kein Plus,
   kein Dreieck.
-- **Stats-Zeilen:** Rot gibt es auf Stats nur einmal, für die schwächste Domäne ("Weak area"). Weitere Domänen unter dem
+- **Pause (15.12.2026):** Pausierte Runde und Prüfung stehen auf Home und Practice im selben Block (`PausedWork`): je
+  eine Zeile mit Balken, genau ein gefüllter Button (die Prüfung, wenn beides wartet), der Rest als Links. Auf Home ist
+  der Block dann die einzige Aktion des Katalogs.
+- **Domänenliste:** Eine Zeile pro Domäne (Home, Practice, Stats, Ergebnis, Diagnostic) beginnt mit dem Code in der
+  Domänenfarbe als Text (800). Die umrandete Pille ist dem Domänen-Tag an einer Frage, Karte oder Review vorbehalten.
+- **Stats-Zeilen:** Rot gibt es auf Stats nur einmal, für die schwächste Domäne ("Weak area"). Das gilt auch für Practice. Weitere Domänen unter dem
   Ziel heißen "Below target" in Tinte, mit ihrem Abstand in Worten. Jede Zeile unter dem Ziel hat die Aktion "Practice Dn".
   Verlaufsbalken (Runden, Prüfungen) sind neutral grau, damit sie nie lauter sind als die Domänenbalken. Zielmarken tragen
   einen Saum in Kartenfarbe, damit sie auch auf gefüllten Balken und im Dark Mode sichtbar bleiben.
 - **Karte eines Blocks (`.panel`):** weiß, Haarlinie, 12 px, Titel 1,5 rem. Sie fasst einen Block einer Seite
   zusammen (Rundeneinstellung, Prüfungsstart, Domänen, jede Gruppe der Einstellungen).
 - **Ergebnis einer Runde oder Prüfung (15.12.2026):** kein Verlaufsrand, kein Farbschein, keine Karte. Der Kopf folgt dem
-  Notes-Kopf: Kopfzeile ("‹ Home", "Result"), große Zahl in Tinte (Ziffern 800, "%" dünn 200), rechts Satz und Kennzahl
+  Seitenkopf: "‹ Home" und der Titel "**Result**", darunter große Zahl in Tinte (Ziffern 800, "%" dünn 200), rechts Satz und Kennzahl
   mit grauem Nenner, 4-px-Balken (bei Prüfungen mit Marke bei 72 %), Eckdaten, ein Satz mit dem nächsten Schritt und
   genau ein schwarzer Button. Darunter "By domain" und "Review" als weiße Listen mit Haarlinien wie die Task Statements.
   Mockup `docs/0.5.0/mockups/end.html`. Der bunte Verlaufsrand ist für die ganze App verworfen; die Tokens `--rim-domains`

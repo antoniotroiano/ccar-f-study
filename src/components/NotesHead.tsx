@@ -1,15 +1,13 @@
-/* Top of the Notes page (DESIGN.md, "editorial" head): small bar, a tab line to switch the domain, then the domain
+/* Top of the Notes page: the page title (a tab, so no back link), a tab line to switch the domain, then the domain
    numeral with its progress. No card and no border: the colour says which domain it is, the text says it too. */
 import { DOMAINS, DOMAIN_NAMES, type Domain } from "../config";
 import type { NotesProgress } from "../notes-status";
-import { BackLink } from "./parts";
 
 interface NotesHeadProps {
   domain: Domain;
   progress: NotesProgress;
   weight: number; // exam weight in percent
   onSelectDomain: (domain: Domain) => void;
-  onBack: () => void;
 }
 
 function questionsLine(progress: NotesProgress): string {
@@ -18,14 +16,13 @@ function questionsLine(progress: NotesProgress): string {
   return `${progress.seenQuestions} of ${progress.questions} questions seen`;
 }
 
-export function NotesHead({ domain, progress, weight, onSelectDomain, onBack }: NotesHeadProps) {
+export function NotesHead({ domain, progress, weight, onSelectDomain }: NotesHeadProps) {
   const fill = progress.questions ? (progress.seenQuestions / progress.questions) * 100 : 0;
   return (
     <header className="notes-head" data-domain={domain}>
-      <div className="notes-bar">
-        <BackLink label="Home" onClick={onBack} />
-        <h1>Notes</h1>
-      </div>
+      <h1 className="page-title">
+        <strong>Notes</strong>
+      </h1>
       <div className="notes-tabs" role="group" aria-label="Domain">
         {DOMAINS.map((item) => (
           <button

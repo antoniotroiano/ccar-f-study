@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEARN } from "../data/learn";
 import { KEY_PRACTICE, saveProgress } from "../storage";
 import { makeCatalog, makeQuestion } from "../test-helpers";
-import { renderApp, clickBackLink, clickSectionLink } from "../test-render";
+import { renderApp, clickSectionLink } from "../test-render";
 
 // Topic 1.2 stands for "a topic without extras". The real data fills every topic over time,
 // so the lookup is narrowed here to keep this test independent of the content.
@@ -40,13 +40,12 @@ function openNotes(path = "/") {
 }
 
 describe("study notes", () => {
-  it("opens from the start page at the first domain and leads back", () => {
+  it("opens from Home at the first domain, as a tab page without a back link", () => {
     openNotes();
-    expect(screen.getByRole("heading", { name: "Notes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^D1 · / })).toBeInTheDocument();
     expect(window.location.hash).toBe("#learn");
-    clickBackLink("Home");
-    expect(screen.getByRole("button", { name: "Practice" })).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).queryByRole("button", { name: "Home" })).toBeNull();
   });
 
   it("lists the topics of the chosen domain", () => {
@@ -148,7 +147,7 @@ describe("study notes", () => {
     openNotes();
     fireEvent.click(screen.getByRole("button", { name: "D4" }));
     expect(JSON.parse(localStorage.getItem("ccarf.settings.v1")!).notesDomain).toBe("D4");
-    clickBackLink("Home");
+    clickSectionLink("Stats");
     clickSectionLink("Notes");
     expect(screen.getAllByRole("heading", { name: /^D4 · / }).length).toBeGreaterThan(0);
   });

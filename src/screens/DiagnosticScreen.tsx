@@ -40,12 +40,10 @@ export function DiagnosticScreen() {
 
   return (
     <section className="screen diagnostic-screen">
-      <header className="result-head">
-        <div className="result-bar">
-          <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
-          <h1>Diagnostic</h1>
-        </div>
-      </header>
+      <BackLink label="Home" onClick={() => navigate({ name: "home" })} />
+      <h1 className="page-title">
+        <strong>Diagnostic</strong>
+      </h1>
       {entries.length === 0 ? (
         <p>
           A diagnostic needs a catalog with several domains, and none is available.{" "}

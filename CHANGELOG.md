@@ -202,6 +202,16 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
   - The Practice page is titled "Practice" with the catalog name under it, the Stats page "Your stats".
   - The result pages lead "Back to Practice" (the page of the round's catalog) instead of "Back to catalogs" to Home.
   - The round result says "8 to repeat · 2 in progress · 1 learned" instead of naming boxes.
+- **One page head:** every page except Home and Stats starts with the same large title at the same place. Pages that
+  are no tab (Cards, Search, Help, Settings, Diagnostic, the result) have "‹ Home" above it, the tab pages Practice
+  and Notes have none. Settings and Diagnostic keep a narrower reading column on a wide screen, aligned to the same
+  left edge. In every domain list the domain code is coloured text, as on Home; the outlined pill is kept for the
+  domain tag on a question, card or review.
+- **Paused round and exam:** Home and Practice show the same block: one line and bar each ("Paused exam · 12 of 60
+  answered · 1:20:00 left", "Paused round · Task 1.1 · 3 of 5 done"), one filled button (Resume exam when both wait)
+  and quiet links for the rest. While something waits on Home, the block is the only action of the catalog.
+- **Result pages:** the filled button starts the domain the sentence names ("Start with D3" → "Practice D3"); Practice
+  my mistakes moves to the links. The paused "weak" round is called "Below target", like its button.
 
 **Fixed**
 
