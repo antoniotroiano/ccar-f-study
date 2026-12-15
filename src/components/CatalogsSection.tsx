@@ -91,13 +91,12 @@ export function CatalogsSection({ onReport }: CatalogsSectionProps) {
           .map((catalog) => (
             <li className="settings-catalog" key={catalog.id}>
               <span>
-                {catalog.title}
+                {catalog.title}{" "}
                 {catalog.imported ? (
-                  <>
-                    {" "}
-                    <span className="tag-imported">Imported</span>
-                  </>
-                ) : null}
+                  <span className="tag-imported">Imported</span>
+                ) : (
+                  <span className="tag-imported tag-builtin">Built in</span>
+                )}
                 <span className="hint"> · {catalog.questions.length} questions</span>
               </span>
               {catalog.imported ? (

@@ -8,6 +8,7 @@ import {
   formatDuration,
   formatRate,
   formatShortDate,
+  formatExamDay,
   formatStorageSize,
   formatTableRate,
   joinLetters,
@@ -165,6 +166,22 @@ describe("formatShortDate", () => {
 
   it("returns nothing for an invalid time", () => {
     expect(formatShortDate(Number.NaN)).toBe("");
+  });
+});
+
+describe("formatExamDay", () => {
+  it("writes the day, short month and year", () => {
+    expect(formatExamDay("2027-01-14")).toBe("14 Jan 2027");
+  });
+
+  it("keeps the day at the start and end of a year", () => {
+    expect(formatExamDay("2026-12-31")).toBe("31 Dec 2026");
+    expect(formatExamDay("2027-01-01")).toBe("1 Jan 2027");
+  });
+
+  it("gives an empty text for something that is not a day", () => {
+    expect(formatExamDay("")).toBe("");
+    expect(formatExamDay("soon")).toBe("");
   });
 });
 

@@ -15,6 +15,7 @@ import {
   removeQuestion,
   restoreBackup,
   backupReminderText,
+  backupStatusText,
   deleteAllData,
   resetConfirmLabel,
   resetQuestion,
@@ -263,6 +264,35 @@ describe("deleteAllData", () => {
       throw new Error("blocked");
     });
     expect(deleteAllData([])).toBeNull();
+  });
+});
+
+describe("backupStatusText", () => {
+  const now = Date.parse("2026-12-15T12:00:00Z");
+  const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
+
+  it("says there is no backup yet without a time", () => {
+    expect(backupStatusText(null, now)).toBe("No backup yet");
+  });
+
+  it("treats an unreadable time like no backup", () => {
+    expect(backupStatusText("garbage", now)).toBe("No backup yet");
+  });
+
+  it("says today for a backup a few hours old", () => {
+    expect(backupStatusText(hoursAgo(3), now)).toBe("Last backup: today");
+  });
+
+  it("says today for a time slightly in the future (clock change)", () => {
+    expect(backupStatusText(hoursAgo(-2), now)).toBe("Last backup: today");
+  });
+
+  it("says yesterday after one day", () => {
+    expect(backupStatusText(hoursAgo(30), now)).toBe("Last backup: yesterday");
+  });
+
+  it("counts days for an older backup", () => {
+    expect(backupStatusText(hoursAgo(24 * 3 + 1), now)).toBe("Last backup: 3 days ago");
   });
 });
 

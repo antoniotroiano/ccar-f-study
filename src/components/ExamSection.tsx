@@ -13,7 +13,7 @@ export function ExamSection() {
   return (
     <>
       <h3>Exam mode</h3>
-      <div className="choice-group" role="group" aria-label="Exam mode">
+      <div className="choice-group choice-group-column" role="group" aria-label="Exam mode">
         {EXAM_MODES.map((mode) => (
           <Choice
             key={mode}

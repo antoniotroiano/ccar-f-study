@@ -23,9 +23,9 @@ export function AboutSection() {
   return (
     <>
       <p>CCAR-F Study · version {APP_VERSION}</p>
-      <p className="hint">
-        {navigator.onLine ? "You are online." : "You are offline. Installed, the app still works."}
-      </p>
+      {navigator.onLine ? null : (
+        <p className="hint">You are offline. Installed, the app still works.</p>
+      )}
       <div className="button-row">
         <button
           className="button secondary"
@@ -39,7 +39,7 @@ export function AboutSection() {
           Read the Help page
         </button>
       </div>
-      <p className="hint" role="status">
+      <p className="hint about-status" role="status">
         {result === "checking" ? "Checking …" : result ? UPDATE_TEXT[result] : ""}
       </p>
       <p className="hint">

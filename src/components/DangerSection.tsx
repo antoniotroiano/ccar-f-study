@@ -13,9 +13,11 @@ import {
 import { loadBackupInfo, resolveTheme, systemPrefersDark } from "../storage";
 import type { Catalog } from "../types";
 
-const DELETE_OPTIONS = { confirmLabel: "Delete" };
+// The button names what it deletes, so a quick tap on "Delete" cannot be read as something smaller
+export const DELETE_ALL_CONFIRM_LABEL = "Delete all data";
+const DELETE_OPTIONS = { confirmLabel: DELETE_ALL_CONFIRM_LABEL };
 
-export function DangerSection({ onExported }: { onExported: () => void }) {
+export function DangerSection({ onExported }: { onExported: (fileName: string) => void }) {
   const { state, dispatch, navigate, showToast, confirm } = useApp();
   const { resetCatalog } = useCatalogActions();
   const exportProgress = useBackupExport(onExported);
@@ -46,16 +48,17 @@ export function DangerSection({ onExported }: { onExported: () => void }) {
 
   return (
     <>
+      <h3>Before you start</h3>
+      <p className="hint">Export a backup first if you might want your progress back.</p>
+      <div className="button-row">
+        <button className="button secondary" type="button" onClick={exportProgress}>
+          Export backup first
+        </button>
+      </div>
       <p className="danger-lead">
         <Icon name="warning" />
         <strong>This cannot be undone.</strong>
       </p>
-      <p className="hint">Export a backup first if you might want your progress back.</p>
-      <div className="button-row">
-        <button className="button secondary" type="button" onClick={exportProgress}>
-          Export backup
-        </button>
-      </div>
       <ul className="settings-catalogs">
         {state.catalogs
           .filter((catalog) => !catalog.progressId)

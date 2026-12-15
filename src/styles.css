@@ -521,14 +521,7 @@ p {
   font-size: 0.9375rem;
 }
 
-.exam-date-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink-soft);
-}
-
-.exam-date-field input {
+.exam-date-input {
   min-height: 44px;
   padding: 0 16px;
   font: inherit;
@@ -3084,8 +3077,11 @@ html[data-font-size="large"] {
 .screen-settings .group-title {
   scroll-margin-top: 72px;
 }
-.screen-settings .hint {
-  max-width: 480px;
+/* A line of 480 px reads well on a wide screen; on a phone the cap only leaves a ragged gap on the right */
+@media (min-width: 640px) {
+  .screen-settings .hint {
+    max-width: 480px;
+  }
 }
 .settings-help {
   color: var(--ink-soft);
@@ -3106,6 +3102,13 @@ html[data-font-size="large"] {
 .settings-tabs::-webkit-scrollbar {
   display: none;
 }
+/* Soft edge on the right while more tabs wait there */
+.settings-tabs.has-more {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.settings-tabs {
+  position: relative; /* the tab's offsetLeft counts from the strip */
+}
 .settings-tab {
   flex: none;
   min-height: 48px;
@@ -3119,19 +3122,29 @@ html[data-font-size="large"] {
   white-space: nowrap;
   cursor: pointer;
 }
+/* The section in view: dark text and a 3 px line, so it does not rely on colour */
+.settings-tab[aria-current="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
 @media (hover: hover) {
   .settings-tab:hover {
     color: var(--ink);
   }
 }
+.settings-group {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.screen-settings .settings-tabs + .settings-group {
+  margin-top: 12px;
+}
 .settings-level {
-  margin: 28px 0 10px;
+  margin: 0 0 10px;
   color: var(--ink-soft);
   font-size: 1rem;
   font-weight: 700;
-}
-.screen-settings .settings-tabs + .settings-level {
-  margin-top: 20px;
 }
 .panel.panel-quiet > h2:first-child {
   font-size: 1.25rem;
@@ -3144,12 +3157,24 @@ html[data-font-size="large"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 4px;
+  margin: 24px 0 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+/* The buttons that destroy get a thick ink border (weight, not red); the export above stays plain */
+.panel-danger .button.danger {
+  border: 2px solid var(--ink);
+}
+:root[data-theme="dark"] .panel-danger,
+:root[data-theme="dark"] .panel-danger .button.danger {
+  border-color: var(--ink-soft); /* full ink is almost white on the dark page */
 }
 .danger-all {
   margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+}
+/* The update result changes length: reserve two lines so the card does not jump */
+.about-status {
+  min-height: 2lh;
 }
 .settings-catalog .button {
   flex: none;
@@ -3188,6 +3213,10 @@ html[data-font-size="large"] {
   color: var(--ink-soft);
 }
 
+.tag-imported.tag-builtin {
+  border-color: var(--line-ui);
+  color: var(--ink-soft);
+}
 .tag-imported {
   display: inline-block;
   margin-left: 6px;
@@ -4768,8 +4797,44 @@ body {
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 10px;
   font-weight: 600;
   cursor: pointer;
+  list-style: none; /* display:flex drops the marker, so the arrow is drawn here */
+}
+.storage-details summary::-webkit-details-marker {
+  display: none;
+}
+.storage-details summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); /* points right when closed */
+}
+.storage-details[open] summary::before {
+  transform: rotate(45deg); /* points down when open */
+}
+
+/* Settings, "Your data": the age of the last backup is the first thing to read */
+.backup-status {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Settings, "Exam": three chips of different length stack instead of leaving one alone on a second row */
+.choice-group-column {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Letter and digit shortcuts need a keyboard: phones and tablets do not show the switch */
+@media (hover: none) and (pointer: coarse) {
+  .switch-row-keyboard {
+    display: none;
+  }
 }
 
 /* Settings, "Rounds": the hint changes length with the choice, so reserve its space and the page below does not jump */

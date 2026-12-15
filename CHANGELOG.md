@@ -65,13 +65,17 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 - Backup, restore, catalog import and the exam date moved from the start page to Settings, and the version moved to
   About.
 - **Settings page reworked after a design review:** a strip of jump links under the title (Rounds, Exam, Appearance,
-  Data, Catalogs, Danger zone, About), "Study" and "Data and app" as two levels, and a text width that stays readable on
-  wide screens. The danger zone is now marked by a warning symbol, a thick border and space (never by red), and offers
-  "Export backup" so you can save a backup right before deleting. The result of a restore or an import stands directly
-  under the buttons and a toast confirms it. "Export progress" is the main button, the storage overview is folded, and
-  an export says to check Files or Downloads. Learning is split into Rounds and Exam, hints are shorter, the reset
+  Data, Catalogs, About, Danger zone) that marks the section in view and fades out at the right edge, "Study" and
+  "Data and app" as two groups divided by a line, and a text width that stays readable on
+  wide screens. The danger zone comes last, is marked by a warning symbol, a thick border and space (never by red), its
+  delete buttons have a thick border and the final dialog says "Delete all data". "Export backup first" sits above the
+  warning, so you can save a backup right before deleting. Built-in catalogs carry a "Built in" tag. The result of a restore or an import stands directly
+  under the buttons and a toast confirms it. "Export backup" is the main button, a line above it says how old the last
+  backup is ("Last backup: 3 days ago"), an export names the saved file, and the folded storage overview has an arrow
+  again. Learning is split into Rounds and Exam, hints are shorter, the reset
   dialog names the catalog on its button, and "Reduce motion" is called "Always reduce motion". A link to the Help page
-  sits at the top.
+  sits at the top. The saved exam date is also written out as text, the three exam modes stack in a column, and the
+  keyboard shortcut switch is hidden on phones and tablets.
 - Questions before something is lost (leaving a round or exam, discarding, replacing, removing, resetting, deleting,
   restoring a backup, submitting an exam) now come as a dialog of the app instead of the browser's own pop-up. The safe
   answer is first and has the focus, Escape cancels, and the dialog respects the notch and the home indicator.

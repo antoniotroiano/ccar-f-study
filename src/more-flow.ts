@@ -23,7 +23,7 @@ const STORAGE_FULL_RESTORE =
 
 export const EXAM_DATE_PAST_MESSAGE = "Pick today or a later day as your exam date.";
 export const BACKUP_TIP =
-  "\n\nTip: you have not exported a backup yet. Cancel and use Export progress in Settings first.";
+  "\n\nTip: you have not exported a backup yet. Cancel and use Export backup in Settings first.";
 
 // What an import or restore tells the learner: errors mean nothing was changed
 export interface ImportReport {
@@ -164,6 +164,8 @@ export function removeImported(catalog: Catalog, catalogs: Catalog[]): Catalog[]
 }
 
 /* Backup */
+const DAY_MILLISECONDS = 86_400_000;
+
 export function backupFileName(now: number): string {
   return `ccarf-backup-${new Date(now).toISOString().slice(0, 10)}.json`;
 }
@@ -173,6 +175,16 @@ export function exportBackup(now: number, appVersion: string): { fileName: strin
   const text = JSON.stringify(buildBackup(now, appVersion), null, 2);
   saveBackupInfo({ lastExportAt: new Date(now).toISOString() });
   return { fileName: backupFileName(now), text };
+}
+
+// The line above the backup buttons: how old the last backup is, in words a person can judge at a glance
+export function backupStatusText(lastExportAt: string | null, now: number): string {
+  const exportedAt = lastExportAt ? new Date(lastExportAt).getTime() : Number.NaN;
+  if (Number.isNaN(exportedAt)) return "No backup yet";
+  const days = Math.floor((now - exportedAt) / DAY_MILLISECONDS);
+  if (days <= 0) return "Last backup: today";
+  if (days === 1) return "Last backup: yesterday";
+  return `Last backup: ${days} days ago`;
 }
 
 export function backupFileTooLarge(fileName: string, size: number): ImportReport | null {
@@ -240,8 +252,6 @@ export function chooseExamDate(value: string, now: number): ExamDateChoice {
 }
 
 /* Backup reminder on the start page: text, or null when no reminder is due */
-const DAY_MILLISECONDS = 86_400_000;
-
 export interface BackupReminderInput {
   isEnabled: boolean;
   lastExportAt: string | null;

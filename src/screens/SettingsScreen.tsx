@@ -41,7 +41,7 @@ export function SettingsScreen() {
   const [reportSource, setReportSource] = useState<ReportSource | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
   // Exporting from either place changes "Last backup", so the data section reads it again
-  const [, setBackupVersion] = useState(0);
+  const [exportedFile, setExportedFile] = useState<string | null>(null);
 
   function reportFrom(source: ReportSource) {
     return (next: ImportReport | null) => {
@@ -49,8 +49,8 @@ export function SettingsScreen() {
       setReport(next);
     };
   }
-  function backupExported() {
-    setBackupVersion((version) => version + 1);
+  function backupExported(fileName: string) {
+    setExportedFile(fileName);
     setReportSource(null);
     setReport(null);
   }
@@ -71,35 +71,44 @@ export function SettingsScreen() {
       </p>
       <SettingsTabs />
 
-      <p className="settings-level">Study</p>
-      <SettingsPanel id="settings-rounds" title="Rounds">
-        <RoundsSection />
-      </SettingsPanel>
-      <SettingsPanel id="settings-exam" title="Exam">
-        <ExamSection />
-      </SettingsPanel>
-      <SettingsPanel id="settings-appearance" title="Appearance and input">
-        <AppearanceSection />
-      </SettingsPanel>
+      <div className="settings-group" role="group" aria-labelledby="settings-level-study">
+        <p className="settings-level" id="settings-level-study">
+          Study
+        </p>
+        <SettingsPanel id="settings-rounds" title="Rounds">
+          <RoundsSection />
+        </SettingsPanel>
+        <SettingsPanel id="settings-exam" title="Exam">
+          <ExamSection />
+        </SettingsPanel>
+        <SettingsPanel id="settings-appearance" title="Appearance">
+          <AppearanceSection />
+        </SettingsPanel>
+      </div>
 
-      <p className="settings-level">Data and app</p>
-      <SettingsPanel id="settings-data" title="Your data" className="panel-quiet">
-        <DataSection
-          onReport={reportFrom("data")}
-          onExported={backupExported}
-          reportBox={reportOf("data")}
-        />
-      </SettingsPanel>
-      <SettingsPanel id="settings-catalogs" title="Catalogs" className="panel-quiet">
-        <CatalogsSection onReport={reportFrom("catalogs")} />
-        {reportOf("catalogs")}
-      </SettingsPanel>
-      <SettingsPanel id="settings-danger" title="Danger zone" className="panel-danger">
-        <DangerSection onExported={backupExported} />
-      </SettingsPanel>
-      <SettingsPanel id="settings-about" title="About" className="panel-quiet">
-        <AboutSection />
-      </SettingsPanel>
+      <div className="settings-group" role="group" aria-labelledby="settings-level-data">
+        <p className="settings-level" id="settings-level-data">
+          Data and app
+        </p>
+        <SettingsPanel id="settings-data" title="Your data" className="panel-quiet">
+          <DataSection
+            onReport={reportFrom("data")}
+            onExported={backupExported}
+            exportedFile={exportedFile}
+            reportBox={reportOf("data")}
+          />
+        </SettingsPanel>
+        <SettingsPanel id="settings-catalogs" title="Catalogs" className="panel-quiet">
+          <CatalogsSection onReport={reportFrom("catalogs")} />
+          {reportOf("catalogs")}
+        </SettingsPanel>
+        <SettingsPanel id="settings-about" title="About" className="panel-quiet">
+          <AboutSection />
+        </SettingsPanel>
+        <SettingsPanel id="settings-danger" title="Danger zone" className="panel-danger">
+          <DangerSection onExported={backupExported} />
+        </SettingsPanel>
+      </div>
     </section>
   );
 }

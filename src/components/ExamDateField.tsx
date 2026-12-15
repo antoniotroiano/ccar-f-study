@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useApp } from "../context";
 import { localDateString } from "../lib/dates";
+import { formatExamDay } from "../lib/format";
 import { chooseExamDate } from "../more-flow";
 
 export function ExamDateField() {
@@ -22,17 +23,17 @@ export function ExamDateField() {
 
   return (
     <>
+      <h3>Exam date</h3>
       <div className="exam-date">
-        <label className="exam-date-field">
-          <span>Exam date</span>
-          <input
-            type="date"
-            lang="en"
-            value={examDate ?? ""}
-            min={today}
-            onChange={(event) => changeExamDate(event.target.value)}
-          />
-        </label>
+        <input
+          className="exam-date-input"
+          type="date"
+          aria-label="Exam date"
+          lang="en"
+          value={examDate ?? ""}
+          min={today}
+          onChange={(event) => changeExamDate(event.target.value)}
+        />
         {examDate ? (
           <button
             className="button ghost"
@@ -47,7 +48,11 @@ export function ExamDateField() {
           </button>
         ) : null}
       </div>
-      <p className="hint">Planning an exam day? Set a date and the start page counts the days.</p>
+      <p className="hint">
+        {examDate
+          ? `Your exam is on ${formatExamDay(examDate)}. The start page counts the days.`
+          : "Planning an exam day? Set a date and the start page counts the days."}
+      </p>
       {dateError ? (
         <p className="notice" role="status">
           {dateError}

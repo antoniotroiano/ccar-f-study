@@ -107,3 +107,12 @@ export function formatStorageSize(characters: number): string {
   if (characters < CHARACTERS_PER_KILOBYTE) return "Under 1 KB";
   return `${(characters / CHARACTERS_PER_KILOBYTE).toFixed(1)} KB`;
 }
+
+// "14 Jan 2027" for a saved exam day ("YYYY-MM-DD"). Built from the parts, so the time zone cannot shift the day.
+export function formatExamDay(examDate: string): string {
+  const [year, month, day] = examDate.split("-").map(Number);
+  if (!year || !month || !day) return "";
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}

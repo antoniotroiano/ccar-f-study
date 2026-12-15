@@ -62,8 +62,8 @@ export function RoundsSection() {
         isOn={settings.checkFirst}
         onToggle={() => updateSettings({ checkFirst: !settings.checkFirst })}
       >
-        Tapping an answer only selects it, and &quot;Check answer&quot; confirms it. Starts on for
-        touch screens.
+        Tapping an answer only selects it, and &quot;Check answer&quot; confirms it. Default on for
+        phones and tablets.
       </SwitchRow>
     </>
   );

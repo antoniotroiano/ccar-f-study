@@ -1,11 +1,12 @@
 /* Settings, "Your data": backup export and restore. Safe areas: the page sits inside the padded .screen. */
-import { useRef, type ChangeEvent, type ReactNode } from "react";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { CONFIG } from "../config";
 import { useApp } from "../context";
 import { useBackupExport } from "../hooks/use-backup-export";
 import {
   BACKUP_RESTORED_MESSAGE,
   backupFileTooLarge,
+  backupStatusText,
   checkBackupText,
   restoreBackup,
   unreadableFileReport,
@@ -16,23 +17,20 @@ import { ReportedQuestionsRow } from "./ReportedQuestionsRow";
 import { StorageOverview } from "./StorageOverview";
 import { SwitchRow } from "./parts";
 
-function lastBackupText(): string {
-  const { lastExportAt } = loadBackupInfo();
-  const date = lastExportAt ? new Date(lastExportAt) : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : "never";
-}
-
 type DataSectionProps = {
   onReport: (report: ImportReport | null) => void;
-  onExported: () => void;
+  onExported: (fileName: string) => void;
+  // Name of the file the last export made, shown until the page is left
+  exportedFile: string | null;
   // The result of a restore stands right under the buttons that caused it
   reportBox: ReactNode;
 };
 
-export function DataSection({ onReport, onExported, reportBox }: DataSectionProps) {
+export function DataSection({ onReport, onExported, exportedFile, reportBox }: DataSectionProps) {
   const { state, dispatch, showToast, updateSettings, confirm } = useApp();
   const backupInput = useRef<HTMLInputElement>(null);
   const exportProgress = useBackupExport(onExported);
+  const [now] = useState(() => Date.now()); // the page is drawn again on every visit
 
   // Reads the chosen file; the same file can be chosen again afterwards
   async function readBackupFile(event: ChangeEvent<HTMLInputElement>) {
@@ -70,23 +68,27 @@ export function DataSection({ onReport, onExported, reportBox }: DataSectionProp
   return (
     <>
       <p className="hint">
-        Your progress is saved only in this browser on this device. Export it to keep a copy or to
-        move it to another device, and restore it from the file there. Check that the file appears
-        in your downloads, and keep it somewhere safe, for example in your cloud folder.
+        Your progress is saved only in this browser on this device. Export a backup to keep a copy
+        or to move it to another device.
       </p>
+      <p className="backup-status">{backupStatusText(loadBackupInfo().lastExportAt, now)}</p>
       <div className="button-row backup-buttons">
         <button className="button" type="button" onClick={exportProgress}>
-          Export progress
+          Export backup
         </button>
         <button
           className="button secondary"
           type="button"
           onClick={() => backupInput.current?.click()}
         >
-          Restore from backup
+          Restore backup
         </button>
       </div>
-      <p className="hint">Last backup: {lastBackupText()}</p>
+      {exportedFile ? (
+        <p className="hint" role="status">
+          Saved as {exportedFile}. Keep it somewhere safe, for example in your cloud folder.
+        </p>
+      ) : null}
       {reportBox}
       <SwitchRow
         id="settings-backup-reminder-label"

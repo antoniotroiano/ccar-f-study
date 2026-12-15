@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildBackup } from "../backup";
 import { catalogTemplateText } from "../catalog-template";
@@ -73,7 +73,7 @@ describe("settings page", () => {
     for (const name of [
       "Rounds",
       "Exam",
-      "Appearance and input",
+      "Appearance",
       "Your data",
       "Catalogs",
       "Danger zone",
@@ -93,6 +93,52 @@ describe("settings page", () => {
     fireEvent.click(strip.getByRole("button", { name: "Danger zone" }));
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("heading", { level: 2, name: "Danger zone" })).toHaveFocus();
+  });
+
+  it("marks the tab of the section in view and moves the mark on scroll", () => {
+    // jsdom has no layout: place the headings by hand, Rounds above the line, the rest below
+    const tops: Record<string, number> = { "settings-rounds": 10 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return { top: tops[this.id] ?? 900 } as DOMRect;
+    });
+    renderSettings();
+    const strip = within(screen.getByRole("navigation", { name: "Settings sections" }));
+    expect(strip.getByRole("button", { name: "Rounds" })).toHaveAttribute("aria-current", "true");
+    expect(strip.getByRole("button", { name: "Exam" })).not.toHaveAttribute("aria-current");
+    tops["settings-rounds"] = -500;
+    tops["settings-exam"] = 50;
+    fireEvent.scroll(window);
+    expect(strip.getByRole("button", { name: "Exam" })).toHaveAttribute("aria-current", "true");
+    expect(strip.getByRole("button", { name: "Rounds" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("puts About before the Danger zone, in the page and in the strip", () => {
+    renderSettings();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.indexOf("About")).toBeLessThan(headings.indexOf("Danger zone"));
+    expect(headings[headings.length - 1]).toBe("Danger zone");
+    const tabs = within(screen.getByRole("navigation", { name: "Settings sections" }))
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    expect(tabs.slice(-2)).toEqual(["About", "Danger zone"]);
+  });
+
+  it("tags built-in catalogs and shows the online line only when offline", () => {
+    renderSettings();
+    expect(screen.getAllByText("Built in", { selector: ".tag-builtin" }).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/You are offline/)).not.toBeInTheDocument();
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    cleanup();
+    renderSettings();
+    expect(screen.getByText(/You are offline/)).toBeInTheDocument();
+  });
+
+  it("groups the cards under two headings", () => {
+    renderSettings();
+    expect(screen.getByRole("group", { name: "Study" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Data and app" })).toBeInTheDocument();
   });
 
   it("links to the Help page from the top of the page", () => {
@@ -143,11 +189,13 @@ describe("backup", () => {
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     renderSettings();
-    expect(screen.getByText("Last backup: never")).toBeInTheDocument();
-    clickButton("Export progress");
+    expect(screen.getByText("No backup yet")).toBeInTheDocument();
+    clickButton("Export backup");
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(loadBackupInfo().lastExportAt).not.toBeNull();
-    expect(screen.queryByText("Last backup: never")).not.toBeInTheDocument();
+    expect(screen.queryByText("No backup yet")).not.toBeInTheDocument();
+    expect(screen.getByText("Last backup: today")).toBeInTheDocument();
+    expect(screen.getByText(/Saved as ccarf-backup-\d{4}-\d{2}-\d{2}\.json/)).toBeInTheDocument();
     expect(screen.getAllByText(DOWNLOAD_STARTED_MESSAGE).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
   });
@@ -182,7 +230,7 @@ describe("backup", () => {
     await screen.findByRole("alertdialog");
     await answerQuestion(true);
     const result = await screen.findByText("Backup restored");
-    const buttons = screen.getByRole("button", { name: "Restore from backup" });
+    const buttons = screen.getByRole("button", { name: "Restore backup" });
     const storage = screen.getByText(/Storage used/);
     expect(buttons.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(result.compareDocumentPosition(storage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -199,9 +247,35 @@ describe("backup", () => {
     Object.assign(URL, { createObjectURL: vi.fn(() => "blob:test"), revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     renderSettings();
-    clickButton("Export backup");
+    clickButton("Export backup first");
     expect(loadBackupInfo().lastExportAt).not.toBeNull();
-    expect(screen.queryByText("Last backup: never")).not.toBeInTheDocument();
+    expect(screen.queryByText("No backup yet")).not.toBeInTheDocument();
+    expect(screen.getByText("Last backup: today")).toBeInTheDocument();
+  });
+});
+
+describe("settings texts", () => {
+  it("shows the chosen exam date as text under an Exam date heading", () => {
+    renderSettings();
+    expect(screen.getByRole("heading", { level: 3, name: "Exam date" })).toBeInTheDocument();
+    expect(screen.getByText(/Planning an exam day/)).toBeInTheDocument();
+    fireEvent.change(examDateField(), { target: { value: dayFromNow(30) } });
+    expect(screen.getByText(/Your exam is on \d{1,2} \w{3} \d{4}\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Planning an exam day/)).not.toBeInTheDocument();
+  });
+
+  it("goes back to the plain hint when the exam date is removed", () => {
+    renderSettings();
+    fireEvent.change(examDateField(), { target: { value: dayFromNow(30) } });
+    clickButton("Remove exam date");
+    expect(screen.getByText(/Planning an exam day/)).toBeInTheDocument();
+  });
+
+  it("opens the storage overview from a summary line", () => {
+    renderSettings();
+    const summary = screen.getByText(/Storage used: /);
+    expect(summary.tagName).toBe("SUMMARY");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
   });
 });
 
@@ -475,6 +549,15 @@ describe("danger zone", () => {
     expect(screen.getAllByText("All data deleted.").length).toBeGreaterThan(0);
   });
 
+  it("names the data on the confirm button of Delete all data", async () => {
+    storeAnswers(3);
+    renderSettings();
+    clickButton("Delete all data");
+    const buttons = within(questionDialog()).getAllByRole("button");
+    expect(buttons[buttons.length - 1]).toHaveTextContent("Delete all data");
+    await answerQuestion(false);
+  });
+
   it("asks only once when a backup exists", async () => {
     saveBackupInfo({ lastExportAt: new Date().toISOString() });
     renderSettings();
@@ -497,7 +580,7 @@ describe("backup reminder", () => {
     expect(screen.getByText(/Last backup 40 days ago/)).toBeInTheDocument();
     clickButton("Back up now");
     expect(screen.getByRole("heading", { level: 1, name: "Your settings" })).toBeInTheDocument();
-    clickButton("Export progress");
+    clickButton("Export backup");
     clickBackLink("Home");
     expect(screen.queryByText(/Last backup \d+ days ago/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Back up now" })).not.toBeInTheDocument();

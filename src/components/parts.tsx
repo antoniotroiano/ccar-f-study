@@ -83,11 +83,12 @@ interface SwitchRowProps {
   isOn: boolean;
   onToggle: () => void;
   children: ReactNode; // the explanation under the label
+  className?: string;
 }
 
-export function SwitchRow({ id, label, isOn, onToggle, children }: SwitchRowProps) {
+export function SwitchRow({ id, label, isOn, onToggle, children, className }: SwitchRowProps) {
   return (
-    <div className="switch-row">
+    <div className={className ? `switch-row ${className}` : "switch-row"}>
       <button
         className="switch"
         type="button"

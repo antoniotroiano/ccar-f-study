@@ -12,7 +12,7 @@ Open **https://antoniotroiano.github.io/ccar-f-study/** in a browser. To install
 - **Android (Chrome):** menu, then Install app.
 - **Computer (Chrome or Edge):** install icon in the address bar.
 
-An installed app on the iPhone has its own storage, separate from Safari. Use **Export progress** and **Restore from backup** to move your progress into it.
+An installed app on the iPhone has its own storage, separate from Safari. Use **Export backup** and **Restore backup** to move your progress into it.
 
 ## Run it locally
 
@@ -42,7 +42,7 @@ The full description is on the Help page inside the app.
 
 ## Your data
 
-Everything stays in your browser. Nothing is sent to a server. Progress is separate on every device and browser, so use **Export progress** (in Settings) and **Restore from backup** to move it or keep a copy. A restore merges and deletes nothing. A new version of the app never deletes your progress. Clearing the browser data, a private window or a different web address starts with empty data.
+Everything stays in your browser. Nothing is sent to a server. Progress is separate on every device and browser, so use **Export backup** (in Settings) and **Restore backup** to move it or keep a copy. A restore merges and deletes nothing. A new version of the app never deletes your progress. Clearing the browser data, a private window or a different web address starts with empty data.
 
 ## Content and rights
 

@@ -320,8 +320,7 @@ export function HelpScreen() {
           questions, check before answering, exam mode and exam date.
         </li>
         <li>
-          <strong>Appearance and input:</strong> theme, text size, reduced motion and keyboard
-          shortcuts.
+          <strong>Appearance:</strong> theme, text size, reduced motion and keyboard shortcuts.
         </li>
         <li>
           <strong>Your data:</strong> backup and restore, backup reminder, reported questions and
@@ -347,12 +346,12 @@ export function HelpScreen() {
           progress" on a catalog page deletes it for that catalog.
         </p>
         <p>
-          In Settings, under Your data, <strong>Export progress</strong> saves a backup file with
-          your progress, answer history, rounds, exams, reports and imported catalogs.{" "}
-          <strong>Restore from backup</strong> merges such a file into the browser you are using:
-          for a question that exists in both, the box of the newer answer is kept and the answers
-          counted on each device are added up, and nothing is deleted. Use it to move your progress
-          between phone and laptop, or to keep a copy.
+          In Settings, under Your data, <strong>Export backup</strong> saves a backup file with your
+          progress, answer history, rounds, exams, reports and imported catalogs.{" "}
+          <strong>Restore backup</strong> merges such a file into the browser you are using: for a
+          question that exists in both, the box of the newer answer is kept and the answers counted
+          on each device are added up, and nothing is deleted. Use it to move your progress between
+          phone and laptop, or to keep a copy.
         </p>
         <p className="hint">
           Paused rounds, a running exam, the theme and your last round settings are not part of the

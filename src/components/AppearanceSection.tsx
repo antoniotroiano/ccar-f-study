@@ -1,4 +1,4 @@
-/* Settings, "Appearance and input": theme, text size, motion, keyboard shortcuts */
+/* Settings, "Appearance": theme, text size, motion, keyboard shortcuts */
 import { FONT_SIZES, type FontSize } from "../config";
 import { useApp } from "../context";
 import type { Theme } from "../types";
@@ -58,6 +58,7 @@ export function AppearanceSection() {
       </SwitchRow>
       <SwitchRow
         id="settings-shortcuts-label"
+        className="switch-row-keyboard"
         label="Letter and digit shortcuts"
         isOn={settings.shortcuts}
         onToggle={() => updateSettings({ shortcuts: !settings.shortcuts })}
