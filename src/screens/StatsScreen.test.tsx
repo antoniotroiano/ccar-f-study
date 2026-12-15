@@ -4,6 +4,7 @@ import { saveExamResults, saveFlag, saveHistory, saveProgress, saveRounds } from
 import { act } from "react";
 import type { Domain } from "../config";
 import type { HistoryEntry } from "../types";
+import { makeCatalog, makeQuestion } from "../test-helpers";
 import {
   EXAM_CATALOG,
   TEST_CATALOG,
@@ -539,5 +540,61 @@ describe("reported questions", () => {
       questionId: "d1-0",
       note: "check this",
     });
+  });
+});
+
+describe("weakest task statements", () => {
+  // two task statements of D1 with three questions each; "1.1" is answered wrong, "1.2" right
+  const catalog = makeCatalog(
+    [
+      ...["a", "b", "c"].map((id) => makeQuestion(`s1-${id}`, { taskStatement: "1.1" })),
+      ...["a", "b", "c"].map((id) => makeQuestion(`s2-${id}`, { taskStatement: "1.2" })),
+    ],
+    { id: "tasks", title: "Tasks catalog" },
+  );
+  const entry = (box: number, right: number, wrong: number) => ({
+    box,
+    right,
+    wrong,
+    last: 1,
+    byDevice: { legacy: { right, wrong } },
+  });
+
+  function seed(first: [number, number, number], second: [number, number, number]) {
+    const progress: Record<string, ReturnType<typeof entry>> = {};
+    for (const id of ["a", "b", "c"]) {
+      progress[`tasks::s1-${id}`] = entry(...first);
+      progress[`tasks::s2-${id}`] = entry(...second);
+    }
+    saveProgress(progress);
+  }
+
+  function open() {
+    renderApp([catalog]);
+    clickSectionLink("Stats");
+  }
+
+  it("says there are too few answers before any task statement has three", () => {
+    open();
+    expect(screen.getByText(/Too few answers to rank task statements/)).toBeInTheDocument();
+  });
+
+  it("lists the weak task statement with its rate and starts a round of it", () => {
+    seed([1, 0, 2], [3, 2, 0]);
+    open();
+    const items = screen
+      .getAllByRole("listitem")
+      .filter((item) => item.matches(".stats-weakest-item"));
+    expect(items).toHaveLength(1);
+    expect(within(items[0]!).getByText(/Task 1.1/)).toBeInTheDocument();
+    expect(within(items[0]!).getByText("0 %")).toBeInTheDocument();
+    fireEvent.click(within(items[0]!).getByRole("button", { name: "Practise" }));
+    expect(document.querySelectorAll(".option").length).toBeGreaterThan(0);
+  });
+
+  it("says no task statement is weak when every rated one is above the threshold", () => {
+    seed([3, 2, 0], [3, 2, 0]);
+    open();
+    expect(screen.getByText(/No task statement is under 70 % right now/)).toBeInTheDocument();
   });
 });

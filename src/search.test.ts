@@ -3,6 +3,7 @@ import {
   SEARCH_EXAMPLES,
   SEARCH_MAX_QUESTIONS,
   noteDomainOf,
+  questionMatches,
   searchContent,
   type SearchableNotes,
 } from "./search";
@@ -190,5 +191,23 @@ describe("SEARCH_EXAMPLES", () => {
     for (const example of SEARCH_EXAMPLES) {
       expect(searchContent(example, LEARN, [])?.topics.length, example).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("questionMatches", () => {
+  const question = makeQuestion("q", {
+    question: "How does prompt caching work?",
+    explanation: "Prefix reuse",
+  });
+
+  it("needs every word, in any case, in the question or its explanation", () => {
+    expect(questionMatches(question, "PROMPT caching")).toBe(true);
+    expect(questionMatches(question, "prefix")).toBe(true);
+    expect(questionMatches(question, "caching hooks")).toBe(false);
+  });
+
+  it("matches everything while the text is too short", () => {
+    expect(questionMatches(question, "")).toBe(true);
+    expect(questionMatches(question, " z ")).toBe(true);
   });
 });

@@ -10,9 +10,10 @@ import { Icon } from "./Icon";
 interface BookmarkButtonProps {
   catalog: Catalog;
   questionId: string;
+  onChange?: () => void; // the list around a star may need to draw again
 }
 
-export function BookmarkButton({ catalog, questionId }: BookmarkButtonProps) {
+export function BookmarkButton({ catalog, questionId, onChange }: BookmarkButtonProps) {
   const { showToast, announce } = useApp();
   const [isOn, setIsOn] = useState(() => isBookmarked(loadProgress(), dataId(catalog), questionId));
 
@@ -23,6 +24,7 @@ export function BookmarkButton({ catalog, questionId }: BookmarkButtonProps) {
       return;
     }
     setIsOn(next);
+    onChange?.();
     announce(next ? "Question starred" : "Star removed");
   }
 

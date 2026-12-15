@@ -694,13 +694,13 @@ describe("More sheet", () => {
       within(sheet())
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Cards", "Search", "Help", "Settings"]);
+    ).toEqual(["Browse", "Cards", "Search", "Help", "Settings"]);
   });
 
   it("moves the focus into the sheet and back to the tab on Escape", () => {
     renderApp();
     openMore();
-    expect(within(sheet()).getByRole("link", { name: "Cards" })).toHaveFocus();
+    expect(within(sheet()).getByRole("link", { name: "Browse" })).toHaveFocus();
     fireEvent.keyDown(sheet(), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(within(tabBar()).getByRole("button", { name: "More" })).toHaveFocus();

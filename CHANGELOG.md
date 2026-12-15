@@ -10,6 +10,15 @@ questions. `1.0.0` is for the first version you consider stable, ideally after o
 
 **New**
 
+- **Weakest task statements** on the Stats page, between the domains and the recent rounds: up to five task
+  statements under 70 % (from 3 answers, rate over all answers), lowest first, each with a bar, the number of answers,
+  "Practise" (a round of that task statement) and "Note". Without enough answers the card says so, and when none is
+  under 70 % it says that.
+- **Browse page** (`#browse`, in More on phones and in the top bar from 640 px up, plus a link on the Practice page):
+  every question of the core catalog with the right answers marked and the explanation, grouped by domain and task
+  statement. A search field and chips (All, Mistakes, Bookmarked, D1 to D5, each with its count) narrow the list.
+  On a phone a row opens in place, from 1024 px the list sits left and the chosen question right. Nothing is
+  answered, counted or saved there except the star. The Exam Guide samples are not shown.
 - **Bookmarks:** a star in the corner of a question in a round and in the review of a result (round and exam) marks
   it for later. The Practice page offers "Practice starred (N)" once a question is starred, for the chosen focus. A
   paused round of this kind is named "Starred" in the paused-work card. The star is stored in the existing progress

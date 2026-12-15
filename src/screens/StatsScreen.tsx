@@ -5,6 +5,7 @@ import { ExamList, RoundList } from "../components/StatsHistory";
 import { ReportedQuestions } from "../components/ReportedQuestions";
 import { StatsDeck } from "../components/StatsDeck";
 import { StatsDomains } from "../components/StatsDomains";
+import { StatsWeakest } from "../components/StatsWeakest";
 import { StatsPanel } from "../components/StatsPanel";
 import { CONFIG } from "../config";
 import { useApp } from "../context";
@@ -54,6 +55,14 @@ function StatsDetails({
           <p className="hint">Your rate per domain appears after your first answers.</p>
         )}
       </section>
+      {level === 3 && !catalog.fixedRound ? (
+        <section className="stats-section">
+          <Heading>
+            Weakest <strong>task statements</strong>
+          </Heading>
+          <StatsWeakest catalog={catalog} statements={stats.statements} />
+        </section>
+      ) : null}
       <div className="stats-history-pair">
         <section className="stats-section">
           <Heading>

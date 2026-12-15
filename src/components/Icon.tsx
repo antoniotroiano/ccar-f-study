@@ -16,6 +16,8 @@ const ICON_PATHS = {
       <path d="M12 10v4M12 17.2v.1" />
     </>
   ),
+  down: <path d="M6 9l6 6 6-6" />,
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
   flag: <path d="M6 4v17M6 5h11l-2.5 4L17 13H6" />,
   home: <path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" />,

@@ -21,6 +21,7 @@ describe("routeToHash", () => {
     expect(routeToHash({ name: "stats" })).toBe("#stats");
     expect(routeToHash({ name: "diagnostic" })).toBe("#diagnostic");
     expect(routeToHash({ name: "cards" })).toBe("#cards");
+    expect(routeToHash({ name: "browse" })).toBe("#browse");
   });
 
   it("adds the task statement to the study notes address", () => {
@@ -55,6 +56,7 @@ describe("routeFromHash", () => {
 
   it("reads the flashcards and round-trips them", () => {
     expect(routeFromHash("#cards", IDS)).toEqual({ name: "cards" });
+    expect(routeFromHash("#browse", IDS)).toEqual({ name: "browse" });
     expect(routeFromHash(routeToHash({ name: "cards" }), IDS)).toEqual({ name: "cards" });
   });
 
@@ -135,8 +137,9 @@ describe("tabOfRoute", () => {
     expect(tabOfRoute({ name: "stats" })).toBe("stats");
   });
 
-  it("maps cards, search, help and settings to More", () => {
+  it("maps browse, cards, search, help and settings to More", () => {
     for (const route of [
+      { name: "browse" },
       { name: "cards" },
       { name: "search" },
       { name: "help" },
@@ -158,6 +161,7 @@ describe("navOfRoute", () => {
     expect(navOfRoute({ name: "help" })).toBe("help");
     expect(navOfRoute({ name: "settings" })).toBe("settings");
     expect(navOfRoute({ name: "search" })).toBe("search");
+    expect(navOfRoute({ name: "browse" })).toBe("browse");
     expect(navOfRoute({ name: "learn", taskId: "1.2" })).toBe("learn");
   });
 
@@ -179,6 +183,7 @@ describe("showsTabBar", () => {
       { name: "catalog", catalogId: "core-ccar-f" },
       { name: "learn", taskId: null },
       { name: "cards" },
+      { name: "browse" },
       { name: "stats" },
       { name: "search" },
       { name: "help" },

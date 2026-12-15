@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONFIG } from "./config";
+import { CONFIG, TASK_MIN_ANSWERS } from "./config";
 import type { Domain } from "./config";
 import {
   domainState,
@@ -13,10 +13,13 @@ import {
   sortDomains,
   trendShape,
   weakestExamDomain,
+  WEAKEST_STATEMENTS_LIMIT,
   weakestOf,
+  weakestStatements,
+  weakestStatementsView,
 } from "./stats-view";
 import { tallyCounts } from "./stats";
-import type { CatalogStats, DomainStats } from "./stats";
+import type { CatalogStats, DomainStats, StatementStats } from "./stats";
 import type { ExamResult, RoundRecord } from "./types";
 
 function domainStats(domain: Domain, correct: number, total: number): DomainStats {
@@ -372,5 +375,88 @@ describe("trendShape", () => {
     );
     expect(shape.high).toBeLessThanOrEqual(100);
     expect(shape.low).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("weakestStatements", () => {
+  const statement = (
+    id: string,
+    exact: number | null,
+    total: number,
+    isWeak = exact !== null && exact < CONFIG.WEAK_THRESHOLD,
+  ): StatementStats => ({
+    id,
+    title: `Statement ${id}`,
+    questions: 5,
+    seen: 5,
+    safe: 0,
+    allTime: { correct: 0, total, rate: exact === null ? null : Math.round(exact), exact },
+    hasData: total >= TASK_MIN_ANSWERS,
+    isWeak,
+  });
+
+  it("puts the lowest rate first and leaves out statements that are not weak", () => {
+    const list = [statement("1.1", 60, 5), statement("2.1", 30, 4), statement("3.1", 90, 6)];
+    expect(weakestStatements(list).map((item) => item.id)).toEqual(["2.1", "1.1"]);
+  });
+
+  it("breaks a tie by the number of answers, then by id", () => {
+    const list = [statement("1.2", 50, 4), statement("1.1", 50, 4), statement("1.3", 50, 9)];
+    expect(weakestStatements(list).map((item) => item.id)).toEqual(["1.3", "1.1", "1.2"]);
+  });
+
+  it("sorts ids as numbers, so 2.10 does not come before 2.9", () => {
+    const list = [statement("2.10", 50, 4), statement("2.9", 50, 4)];
+    expect(weakestStatements(list).map((item) => item.id)).toEqual(["2.9", "2.10"]);
+  });
+
+  it("keeps a statement at 0 % and ends at the limit", () => {
+    const list = ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6"].map((id, index) =>
+      statement(id, index * 10, 5),
+    );
+    const weakest = weakestStatements(list);
+    expect(weakest).toHaveLength(WEAKEST_STATEMENTS_LIMIT);
+    expect(weakest[0]?.allTime.exact).toBe(0);
+    expect(weakestStatements(list, 2)).toHaveLength(2);
+    expect(weakestStatements(list, 0)).toEqual([]);
+  });
+
+  it("is empty for no statements and for statements without a rate", () => {
+    expect(weakestStatements([])).toEqual([]);
+    expect(weakestStatements([statement("1.1", null, 1, true)])).toEqual([]);
+  });
+
+  it("does not change the list it is given", () => {
+    const list = [statement("2.1", 60, 5), statement("1.1", 20, 5)];
+    weakestStatements(list);
+    expect(list.map((item) => item.id)).toEqual(["2.1", "1.1"]);
+  });
+});
+
+describe("weakestStatementsView", () => {
+  const base = (id: string, total: number, exact: number | null, isWeak: boolean) =>
+    ({
+      id,
+      title: id,
+      questions: 5,
+      seen: 5,
+      safe: 0,
+      allTime: { correct: 0, total, rate: exact, exact },
+      hasData: total >= TASK_MIN_ANSWERS,
+      isWeak,
+    }) as StatementStats;
+
+  it("says too few answers when no statement has enough", () => {
+    expect(weakestStatementsView([base("1.1", 2, 50, false)])).toEqual({ kind: "too-few" });
+    expect(weakestStatementsView([])).toEqual({ kind: "too-few" });
+  });
+
+  it("says none is weak when all rated statements are at the threshold or above", () => {
+    expect(weakestStatementsView([base("1.1", 5, 80, false)])).toEqual({ kind: "none-weak" });
+  });
+
+  it("lists the weak ones", () => {
+    const view = weakestStatementsView([base("1.1", 5, 40, true), base("1.2", 5, 90, false)]);
+    expect(view).toMatchObject({ kind: "list" });
   });
 });

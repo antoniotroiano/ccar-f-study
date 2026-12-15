@@ -29,6 +29,7 @@ export function mainItems(catalogs: Catalog[]): NavItem[] {
 
 // Behind the "More" tab on a phone, in the top bar from 640 px up
 export const MORE_ITEMS: NavItem[] = [
+  { name: "browse", label: "Browse", icon: "list", route: { name: "browse" } },
   { name: "cards", label: "Cards", icon: "cards", route: { name: "cards" } },
   { name: "search", label: "Search", icon: "search", route: { name: "search" } },
   { name: "help", label: "Help", icon: "help", route: { name: "help" } },

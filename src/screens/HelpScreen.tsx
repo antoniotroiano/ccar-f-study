@@ -182,6 +182,12 @@ export function HelpScreen() {
               saved in this browser and goes into the backup.
             </li>
             <li>
+              <strong>Browse</strong> (More on a phone, the top bar from 640 px up, and a link on
+              the Practice page) lists every question with its right answer and explanation, by
+              domain and task statement. Filter by Mistakes, Bookmarked or a domain, or search the
+              text. Nothing you do there is counted, apart from the star.
+            </li>
+            <li>
               <strong>Scenario</strong> (Practice page, Focus, By scenario) starts a round with only
               the questions of one of the six scenarios of the Exam Guide. The real exam picks 4 of
               the 6 at random, so practise all of them. Domain and scenario are one choice: picking

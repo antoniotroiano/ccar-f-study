@@ -11,6 +11,7 @@ import { useSearchShortcut } from "./hooks/shortcuts";
 import { useUpdateBar } from "./hooks/use-update-bar";
 import { showsTabBar } from "./router";
 import { CatalogScreen } from "./screens/CatalogScreen";
+import { BrowseScreen } from "./screens/BrowseScreen";
 import { DiagnosticScreen } from "./screens/DiagnosticScreen";
 import { FlashcardsScreen } from "./screens/FlashcardsScreen";
 import { ExamResultScreen } from "./screens/ExamResultScreen";
@@ -56,6 +57,8 @@ function Screen() {
       return <DiagnosticScreen />;
     case "cards":
       return <FlashcardsScreen />;
+    case "browse":
+      return <BrowseScreen />;
   }
 }
 

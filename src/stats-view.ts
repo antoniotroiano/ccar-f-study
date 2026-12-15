@@ -3,7 +3,7 @@ import { CONFIG, DOMAINS, DOMAIN_NAMES, EXAM } from "./config";
 import type { Domain } from "./config";
 import { weakestDomain } from "./home-focus";
 import { percent } from "./quiz";
-import type { CatalogStats, DomainStats, TrendPoint } from "./stats";
+import type { CatalogStats, DomainStats, StatementStats, TrendPoint } from "./stats";
 import type { ExamResult, RoundRecord } from "./types";
 
 export interface Criterion {
@@ -202,4 +202,33 @@ export function trendShape(trend: TrendPoint[], target: number): TrendShape {
     low,
     high,
   };
+}
+
+export const WEAKEST_STATEMENTS_LIMIT = 5;
+
+/* The task statements called weak (enough answers, rate under the threshold), the lowest rate first. A tie goes to the
+   one with more answers (its rate is more certain), then to the lower id. At most `limit`. */
+export function weakestStatements(
+  statements: StatementStats[],
+  limit: number = WEAKEST_STATEMENTS_LIMIT,
+): StatementStats[] {
+  return statements
+    .filter((item) => item.isWeak && item.allTime.exact !== null)
+    .sort(
+      (a, b) =>
+        (a.allTime.exact ?? 0) - (b.allTime.exact ?? 0) ||
+        b.allTime.total - a.allTime.total ||
+        a.id.localeCompare(b.id, "en", { numeric: true }),
+    )
+    .slice(0, Math.max(0, limit));
+}
+
+// What the card can say: not enough answers anywhere yet, nothing below the threshold, or the list
+export type WeakestStatementsView =
+  { kind: "too-few" } | { kind: "none-weak" } | { kind: "list"; statements: StatementStats[] };
+
+export function weakestStatementsView(statements: StatementStats[]): WeakestStatementsView {
+  if (!statements.some((item) => item.hasData)) return { kind: "too-few" };
+  const weakest = weakestStatements(statements);
+  return weakest.length === 0 ? { kind: "none-weak" } : { kind: "list", statements: weakest };
 }

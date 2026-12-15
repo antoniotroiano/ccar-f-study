@@ -9,6 +9,7 @@ import type { FocusOption } from "../components/FocusPicker";
 import { Choice, DomainStatus, SwitchRow } from "../components/parts";
 import { PracticeTitle, PracticeViewSwitch, SuggestedStep } from "../components/PracticeHead";
 import type { PracticeView } from "../components/PracticeHead";
+import { browseCatalogOf } from "../browse";
 import { CONFIG, DOMAIN_NAMES } from "../config";
 import { useApp } from "../context";
 import { LEARN } from "../data/learn";
@@ -211,6 +212,18 @@ export function CatalogScreen({ catalogId }: { catalogId: string }) {
       <button className="link-button" type="button" onClick={() => navigate({ name: "help" })}>
         How rounds work
       </button>
+      {browseCatalogOf(state.catalogs)?.id === catalog.id ? (
+        <>
+          {" · "}
+          <button
+            className="link-button"
+            type="button"
+            onClick={() => navigate({ name: "browse" })}
+          >
+            Browse all questions
+          </button>
+        </>
+      ) : null}
     </p>
   );
 

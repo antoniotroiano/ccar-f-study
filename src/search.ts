@@ -70,6 +70,14 @@ function searchWords(query: string): string[] {
   return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
+// Whether a question holds all words of the text (stem, explanations). A text that is too short matches everything,
+// so the list of the Browse page does not empty while the first letter is typed.
+export function questionMatches(question: Question, query: string): boolean {
+  if (query.trim().length < SEARCH_MIN_LENGTH) return true;
+  const lower = questionText(question).toLowerCase();
+  return searchWords(query).every((word) => lower.includes(word));
+}
+
 // Returns null while the text is too short
 export function searchContent(
   query: string,

@@ -12,6 +12,7 @@ export type Route =
   | { name: "stats" }
   | { name: "diagnostic" }
   | { name: "cards" }
+  | { name: "browse" }
   | { name: "learn"; taskId: string | null }; // the study notes, opened at one task statement when set
 
 export const HOME_ROUTE: Route = { name: "home" };
@@ -42,7 +43,8 @@ export function routeFromHash(hash: string, catalogIds: string[]): Route {
     name === "settings" ||
     name === "stats" ||
     name === "diagnostic" ||
-    name === "cards"
+    name === "cards" ||
+    name === "browse"
   ) {
     return { name };
   }
@@ -77,7 +79,7 @@ export function isRunRoute(route: Route): boolean {
 
 /* The places the navigation links to. Phones show four of them as tabs and the rest behind "More". */
 export type NavName =
-  "home" | "practice" | "learn" | "cards" | "stats" | "search" | "help" | "settings";
+  "home" | "practice" | "learn" | "browse" | "cards" | "stats" | "search" | "help" | "settings";
 
 // The catalog page (round setup, exam) and the diagnostic are Practice. A run and the result belong to no place.
 export function navOfRoute(route: Route): NavName | null {
@@ -88,6 +90,7 @@ export function navOfRoute(route: Route): NavName | null {
     case "diagnostic":
       return "practice";
     case "learn":
+    case "browse":
     case "cards":
     case "stats":
     case "search":
@@ -102,11 +105,17 @@ export function navOfRoute(route: Route): NavName | null {
 /* The five tabs of the bar at the bottom of a phone */
 export type TabName = "home" | "practice" | "learn" | "stats" | "more";
 
-// Cards, Search, Help and Settings are behind the "More" tab
+// Browse, Cards, Search, Help and Settings are behind the "More" tab
 export function tabOfRoute(route: Route): TabName | null {
   const nav = navOfRoute(route);
   if (nav === null) return null;
-  return nav === "cards" || nav === "search" || nav === "help" || nav === "settings" ? "more" : nav;
+  return nav === "browse" ||
+    nav === "cards" ||
+    nav === "search" ||
+    nav === "help" ||
+    nav === "settings"
+    ? "more"
+    : nav;
 }
 
 // A running round, an exam and the result have their own bars, and a tab change would leave the run
