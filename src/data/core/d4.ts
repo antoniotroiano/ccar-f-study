@@ -1677,4 +1677,248 @@ export const D4_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d4-053",
+    domain: "D4",
+    objectives: ["O31"],
+    scenario: "s5",
+    question:
+      'Your CI job compares each pull request\'s description with its diff, guided by the instruction "Review the description for quality." It posts about 12 remarks per pull request, and developers dismiss 80% of them: wording, missing detail on small refactors, summaries that do not list every change. Meanwhile a description claiming "no schema changes" on a diff that adds a column passed without a remark. The release process relies on this check to catch undeclared schema changes. What change improves precision most?',
+    options: [
+      "Remark only when the description omits or denies a schema, public API or configuration change that the diff contains, and skip wording and length.",
+      'Keep the instruction but add "only report problems you are highly confident about", so that remarks on small refactors drop out.',
+      "Pause the description check until better criteria exist, since its false alarms are teaching developers to ignore the job's other comments.",
+      "Require every description to follow a template with a section for schema changes, so that the job can compare each section with the diff.",
+    ],
+    correct: [0],
+    explanation:
+      '"Quality" lets the model treat every gap or imprecise word as a finding, so the one change that matters drowns in style remarks. Naming the categories that must be reported, undeclared schema, API or configuration changes, and the ones to skip gives the job a boundary it can apply to every pull request. Asking for high confidence does not define what to report, so precision barely changes. Pausing would restore trust, but the release process needs the check to keep running.',
+    optionExplanations: [
+      "Explicit categories to report and to skip separate undeclared changes from remarks about wording and length.",
+      "General instructions like reporting only high-confidence findings do not improve precision the way a specific criterion does.",
+      "Pausing a noisy category restores trust, but the release process relies on this check to catch undeclared schema changes.",
+      "A template shifts work to developers and still does not tell the job which differences are worth a remark.",
+    ],
+    source: examGuideSource(
+      "4.1",
+      'How general instructions like "be conservative" or "only report high-confidence findings" fail to improve precision compared to specific categorical criteria',
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote: "The more precisely you explain what you want, the better the result.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-054",
+    domain: "D4",
+    objectives: ["O31"],
+    scenario: "s3",
+    question:
+      'Your document analysis subagent adds a weaknesses note to each study it summarizes, guided by the instruction "Flag any methodological weaknesses." Editors now see notes on almost every study, mostly "the sample could be larger" or limitations the authors list themselves, and they have started to skip the notes. Last month a trial without a control group went into a report unnoticed this way. Editors need these notes in every report from next week on. What should you change?',
+    options: [
+      "Pause the weakness notes until a better prompt is ready, so that editors stop learning to ignore them while the prompt is reworked.",
+      "Ask the subagent to rate each weakness from low to high importance and show editors only the notes that it rates as high.",
+      "Name the weaknesses that count, such as a missing control group or outcomes changed after the study began, and say to skip generic size remarks.",
+      "Add a second subagent that reads each weakness note and removes the ones it considers unimportant before the editors get to see them.",
+    ],
+    correct: [2],
+    explanation:
+      "The instruction does not say which weaknesses matter, so the subagent flags everything and the one serious problem drowns in routine remarks. Naming the categories that count and the ones to skip gives it a boundary it can apply to every study. Pausing a noisy category is a valid way to restore trust, but the editors need the notes from next week on. A self-rated importance or a second filter still works without any definition of what is important.",
+    optionExplanations: [
+      "Pausing restores trust while a prompt is improved, but the stem requires the notes in every report from next week on.",
+      "A self-rated importance level is a confidence-style filter; without criteria, the subagent has no basis for calling a weakness important.",
+      "Explicit categories to flag and to skip turn the vague instruction into a boundary that separates serious flaws from routine remarks.",
+      "A second subagent filters by the same undefined idea of importance and adds a model call, without fixing the vague instruction.",
+    ],
+    source: examGuideSource("4.1", "The importance of explicit criteria over vague instructions"),
+  },
+  {
+    id: "core-d4-055",
+    domain: "D4",
+    objectives: [],
+    scenario: "s3",
+    question:
+      'Your web search subagent has two tools, search_news and search_scholarly. Both descriptions already state input formats, typical queries and when to prefer the other tool. Each subtopic has a fixed budget of searches, and the coordinator passes only the subtopic text, with a task template that is fixed this quarter. Clear requests are routed correctly, but for queries like "latest evidence on microplastics in drinking water", which could need recent reporting or peer-reviewed studies, logs show the subagent picks search_news in about half the runs and search_scholarly in the rest. What is the most effective change?',
+    options: [
+      "Tell the subagent to use search_scholarly whenever it is unsure, since peer-reviewed sources carry more weight in the reports.",
+      "Show a handful of past unclear queries in the prompt, each with the tool that served it better and what made the difference.",
+      "Have the subagent call both tools for every unclear query and let the synthesis subagent discard whichever results are less useful.",
+      "Have the coordinator name the tool in each task it sends, so that the subagent no longer has to choose between the two.",
+    ],
+    correct: [1],
+    explanation:
+      "The descriptions are already detailed, and clear requests work, so the gap is judgment on borderline queries. A few targeted examples that show the choice and the reason against the alternative teach the model how to weigh such queries, and that judgment carries over to new ones. A blanket default removes the inconsistency by always choosing one side, even when recent reporting is what the query needs. Calling both tools spends the fixed search budget twice on each unclear query, and the coordinator cannot take over the choice while its template is fixed.",
+    optionExplanations: [
+      "A fixed default makes the choice consistent but often wrong, because some unclear queries do need recent reporting.",
+      "Few-shot examples with reasoning show how to handle ambiguous cases and let the model generalize to queries no rule anticipated.",
+      "Each subtopic has a fixed search budget, so running both tools on unclear queries uses it up twice as fast and leaves the choice to synthesis.",
+      "The coordinator's task template is fixed this quarter, so it cannot add a tool choice to the tasks it sends.",
+    ],
+    source: examGuideSource(
+      "4.2",
+      "The role of few-shot examples in demonstrating ambiguous-case handling",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote: "Cover edge cases and vary enough that Claude doesn’t pick up unintended patterns.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-056",
+    domain: "D4",
+    objectives: [],
+    scenario: "s4",
+    question:
+      "Your agent generates API client modules. Despite a two-page style description that includes the error-handling layout, every third module handles errors in a different layout. What helps most?",
+    options: [
+      "Extend the style description with a separate section on error handling.",
+      "Have a second agent compare each module with the description and fix it.",
+      "Ask the agent to re-read the description before writing each module.",
+      "Add two or three finished modules to the prompt as reference examples.",
+    ],
+    correct: [3],
+    explanation:
+      "When a detailed description still produces inconsistent output, examples are the most effective fix, because they show the exact shape instead of describing it. Two or three finished modules give the model a concrete pattern to follow for error handling and everything else. A longer description or a re-read adds more of what has already failed, and a second agent judges against the same text.",
+    optionExplanations: [
+      "The description already covers the error-handling layout; more description is more of what already produces inconsistent results.",
+      "A checking agent compares against the same description that already fails to produce consistent output, and adds a model call per module.",
+      "The description is already in the context; reading it again does not change what it conveys.",
+      "Concrete examples show the required layout directly, which detailed instructions alone did not achieve.",
+    ],
+    source: examGuideSource(
+      "4.2",
+      "Few-shot examples as the most effective technique for achieving consistently formatted, actionable output when detailed instructions alone produce inconsistent results",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Examples are one of the most reliable ways to steer Claude’s output format, tone, and structure.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-057",
+    domain: "D4",
+    objectives: ["O29"],
+    scenario: "s6",
+    question:
+      "Your shipping-manifest extraction checks that the package weights add up to the stated gross weight. On a failure it asks the model for a corrected result; traces of these retry requests show the system prompt with the extraction instructions, the previous output and the validation error, and nothing else. Retries now pass validation 90% of the time, but an audit finds that in a third of the corrected manifests the package weights no longer match the document: weights were changed so that they add up. What should you change?",
+    options: [
+      "Tell the model in the retry prompt never to change any weights and to correct only the fields that the validation error names.",
+      "Stop retrying sum errors and send every manifest that fails the check straight to a human reviewer instead of back to the model.",
+      "Lower the retry limit to one attempt, so that the model has fewer chances to adjust weights before a result is accepted.",
+      "Include the manifest itself in each retry, next to the earlier output and the error, so that the model can re-read the actual weights.",
+    ],
+    correct: [3],
+    explanation:
+      "Without the manifest, the model can only make the numbers consistent with each other, so it adjusts weights until the check passes. Self-correction needs the source document next to the failed output and the specific error, so the model can find the misread value. Forbidding weight changes blocks exactly the fixes that are needed, since the misread values are weights. The values exist in the manifest, so retries can succeed and human review is not required.",
+    optionExplanations: [
+      "The error is usually a misread weight, so forbidding weight changes blocks the correct fix as well as the invented one.",
+      "Retries work when the information is in the document, as it is here; sending every failure to people wastes reviewer time.",
+      "Fewer attempts reduce how often weights are invented, but the remaining retry still lacks the document it needs.",
+      "With the manifest in the follow-up, the model checks the weights against the source instead of making them fit the error.",
+    ],
+    source: examGuideSource(
+      "4.4",
+      "Implementing follow-up requests that include the original document, the failed extraction, and specific validation errors for model self-correction",
+    ),
+  },
+  {
+    id: "core-d4-058",
+    domain: "D4",
+    objectives: ["O28"],
+    scenario: "s6",
+    question:
+      'Your extraction reads leases of 150 to 220 pages in one request and fills 35 fields. Audits show two patterns: fields whose clauses sit in the second half of a lease are empty or wrong twice as often as the others, and in 9% of leases two fields that depend on the same defined term, such as "Commencement Date", carry different dates. Leases under 40 pages come out correctly, and reviewer capacity is fixed. Which two changes address both patterns? (Select 2)',
+    options: [
+      "Keep one request but tell the model to work through the lease section by section and to give later sections equal care.",
+      "Extract the fields of each part of the lease in a pass of its own, so that every section gets the same focused attention.",
+      "Move the definitions section to the end of the prompt, next to the last clauses, so that defined terms are fresh for the second half.",
+      "Add a separate pass over all extracted fields and the definitions that checks fields relying on the same term against each other.",
+      "Have the model give a confidence score for each field and send the fields that score low to a human reviewer for checking.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "One pass over 200 pages spreads attention thin, so later clauses get less of it, and nothing compares fields that depend on each other. Focused passes per part give every section full attention, and a separate integration pass over all fields and the definitions catches contradictions between them. Moving the definitions changes what the model reads last, but it neither gives every section full attention nor checks fields against each other.",
+    optionExplanations: [
+      "An instruction to go section by section still runs in one pass over the whole lease, so attention stays diluted.",
+      "Per-part passes give each section the attention that a single pass over 200 pages cannot.",
+      "Reordering the prompt shifts attention rather than restoring it across all sections, and it does not compare dependent fields.",
+      "A pass across all fields finds contradictions that no single per-part pass can see.",
+      "Reviewer capacity is fixed, and routing fields to people afterwards does not change why the errors occur.",
+    ],
+    source: examGuideSource(
+      "4.6",
+      "Multi-pass review: splitting large reviews into per-file local analysis passes plus cross-file integration passes to avoid attention dilution and contradictory findings",
+    ),
+  },
+  {
+    id: "core-d4-059",
+    domain: "D4",
+    objectives: ["O23"],
+    scenario: "s3",
+    question:
+      "Each quarter your research system extracts key data from 20,000 archived studies through the Message Batches API, and for audit reasons all studies of a quarter must be processed with the same prompt version. This quarter's batch has finished: 1,650 results failed validation because the prompt's date rule mishandles a format several publishers adopted, and the rule is now fixed. The other results passed. The data is due in nine days. What should you do?",
+    options: [
+      "Resubmit only the 1,650 failed studies, matched by custom_id, with the fixed date rule, and merge them with the results already stored.",
+      "Test the fixed prompt on a sample that includes the new date format, then resubmit all 20,000 studies with it as one batch.",
+      "Resubmit the 1,650 failed studies with the original prompt, so that every study of the quarter still uses the same prompt version.",
+      "Repair the dates in the 1,650 failed results with a conversion script, so that the prompt and the stored results stay unchanged.",
+    ],
+    correct: [1],
+    explanation:
+      "Resubmitting only the failures is usually the efficient way to handle batch errors, but here it would leave the quarter with two prompt versions, which the audit rule forbids. Checking the fixed prompt on a sample first protects the second full run from another surprise, and nine days leave room for a batch. Resubmitting with the old prompt repeats the same failure, and a script that rewrites results replaces extraction with guesswork outside the prompt.",
+    optionExplanations: [
+      "Resubmitting only failures by custom_id is normally right, but it mixes two prompt versions in one quarter, which the audit rule forbids.",
+      "A sample check before the full run raises first-pass success, and resubmitting everything keeps one prompt version for the quarter.",
+      "The old prompt has the faulty date rule, so the same 1,650 studies would fail again.",
+      "A script outside the prompt changes results without the model, and failed validations may lack the values a script would need.",
+    ],
+    source: examGuideSource(
+      "4.5",
+      "Using prompt refinement on a sample set before batch-processing large volumes to maximize first-pass success rates and reduce iterative resubmission costs",
+    ),
+  },
+  {
+    id: "core-d4-060",
+    domain: "D4",
+    objectives: [],
+    scenario: "s6",
+    question:
+      "Your contract extraction runs in one session: the model extracts 40 fields, then checks its own output against the contract. The check approves 92% of extractions, yet a lawyer later finds wrong fields in about one contract in ten, mostly misread termination clauses. The team can fund one change that roughly doubles the cost of the check step and is choosing among the proposals below. Which should it pick?",
+    options: [
+      "Enable extended thinking for the check, so that the model reasons at length about each field before it approves the extraction.",
+      "Replace the check prompt with a checklist that walks through all 40 fields, so that no field is approved without a look.",
+      "Run the check in a fresh instance that receives only the contract and the extracted fields, so that it judges them unprimed.",
+      "Run the in-session check twice and approve only fields both runs accept, so that inconsistent judgments expose doubtful fields.",
+    ],
+    correct: [2],
+    explanation:
+      "A model checking its own work in the same session keeps the reasoning that produced the answers and is unlikely to question it, which explains the high approval rate. An instance without that reasoning context catches subtle errors more reliably than self-review instructions or extended thinking. A checklist and a second in-session run both keep the shared context, so the same misreading tends to pass again.",
+    optionExplanations: [
+      "Longer reasoning in the same session still starts from the extraction's own reasoning; an independent instance is more effective.",
+      "A checklist changes the prompt, but the check still runs with the reasoning that produced the extraction.",
+      "A fresh instance without the generation context is more likely to catch misread clauses than any form of self-review.",
+      "Both runs share the session's reasoning, so a consistent misreading passes twice instead of being exposed.",
+    ],
+    source: examGuideSource(
+      "4.6",
+      "Independent review instances (without prior reasoning context) are more effective at catching subtle issues than self-review instructions or extended thinking",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote: "A second session is also the easiest independent reviewer you can get.",
+      },
+    ],
+  },
 ];

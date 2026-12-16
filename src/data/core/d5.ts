@@ -1094,4 +1094,240 @@ export const D5_QUESTIONS: Question[] = [
       "Modifying upstream agents to return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning chains when downstream agents have limited context budgets",
     ),
   },
+  {
+    id: "core-d5-038",
+    domain: "D5",
+    objectives: ["O21"],
+    scenario: "s1",
+    question:
+      'Your support agent is built on the Messages API. A trace of a typical sixth request shows the system prompt, the customer\'s latest message and the result of the last tool call. Conversations average eight turns and stay far below the context limit. Customers complain that the agent asks again for order numbers they already gave, and when they reply "yes, please do that" it asks what they mean. What should you change?',
+    options: [
+      "Keep a case facts block with order numbers and amounts, and send it with each request alongside the customer's latest message.",
+      "Send the earlier messages of both sides with every request, together with the earlier tool calls and their results.",
+      "Summarize the earlier turns into a short paragraph after each reply and send that summary instead of the full exchange.",
+      "Store each conversation in a vector database and retrieve the three most similar earlier turns for every new request.",
+    ],
+    correct: [1],
+    explanation:
+      'The model sees only what each request contains, so without the earlier turns it cannot know what it offered or what the customer already said. Sending the complete history keeps the conversation coherent, and with eight turns far below the limit there is no reason to cut it. A case facts block restores order numbers but not the agent\'s own offer that "yes, please do that" refers to. Summaries and retrieval add risk and effort where the full history fits.',
+    optionExplanations: [
+      'Case facts restore numbers and amounts, but not the earlier exchange, so a reply like "yes, please do that" still lacks its reference.',
+      "With the full history in every request, the model knows what it asked and offered, which keeps the conversation coherent.",
+      "Summaries can drop details such as order numbers and offers, and are not needed when the full conversation fits easily.",
+      "Similarity search may miss the turn a short reply refers to, and it adds infrastructure where sending the history is enough.",
+    ],
+    source: examGuideSource(
+      "5.1",
+      "The importance of passing complete conversation history in subsequent API requests to maintain conversational coherence",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Context windows",
+        url: "https://platform.claude.com/docs/en/build-with-claude/context-windows.md",
+        quote: "Contains all previous conversation history plus the current user message",
+      },
+    ],
+  },
+  {
+    id: "core-d5-039",
+    domain: "D5",
+    objectives: ["O18"],
+    scenario: "s4",
+    question:
+      'Your exploration subagents report findings such as "retries are capped at 3". The main agent\'s summary then merges two different retry mechanisms into one. What should each finding include?',
+    options: [
+      "A confidence score for how sure the subagent is of the finding.",
+      "A timestamp showing when the subagent made the finding.",
+      "A unique id for each finding, so that separate findings are never merged.",
+      "The file and function in which the subagent observed the behaviour.",
+    ],
+    correct: [3],
+    explanation:
+      "Without a location, two findings about different retry mechanisms look like statements about the same thing, so the main agent merges them. Requiring each finding to name where it was observed lets the main agent keep separate mechanisms apart and check them later. A confidence score, an id or a timestamp does not say which code a finding is about.",
+    optionExplanations: [
+      "Confidence says how sure the subagent is, not which of the two mechanisms a finding describes.",
+      "A timestamp orders findings in time but does not say which code each one describes.",
+      "Ids keep findings apart, but two reports of the same mechanism would also look different, and neither says which code it covers.",
+      "A source location in each finding lets the main agent tell the two mechanisms apart when it combines the results.",
+    ],
+    source: examGuideSource(
+      "5.1",
+      "Requiring subagents to include metadata (dates, source locations, methodological context) in structured outputs to support accurate downstream synthesis",
+    ),
+  },
+  {
+    id: "core-d5-040",
+    domain: "D5",
+    objectives: [],
+    scenario: "s1",
+    question:
+      "Your agent may reship or refund the shipping fee for late orders and replace damaged items reported within 30 days. Policy says replacements ship within two days and says nothing else about timing. The customers below have not asked for a person unless stated. In which two situations should the agent hand the case to a human? (Select 2)",
+    options: [
+      "A customer writes in capitals that a parcel is a week late and that this is unacceptable, but asks only for the shipping fee back.",
+      "get_customer returns two accounts for the name a customer gives, and the customer wants to change the delivery address on an order.",
+      "A frustrated customer said a person might be better; the agent offered a reship for the late order, and the customer now insists on a person.",
+      "The agent reports low confidence on a damaged-item replacement where the customer attached a photo and reported it nine days after delivery.",
+      "A customer with a damaged kettle asks for the replacement to be held until they return from five weeks abroad.",
+    ],
+    correct: [2, 4],
+    explanation:
+      "Offering a resolution to a frustrated customer is right, but once they repeat that they want a person, the agent escalates. Holding a replacement for five weeks is a request the policy does not address, so a human decides. Angry wording alone is no reason to escalate when the request is within policy. Several matching accounts call for another identifier, and the agent's own low confidence is an unreliable signal on a straightforward case.",
+    optionExplanations: [
+      "Sentiment is an unreliable proxy for complexity; the request itself is covered by policy, so the agent resolves it.",
+      "Several matches call for an additional identifier from the customer, not for a handover.",
+      "The agent offered a resolution, and the customer repeated the wish for a person, so escalating now is correct.",
+      "Self-reported confidence is an unreliable proxy; the case meets the policy conditions and the agent can resolve it.",
+      "The policy is silent on holding a replacement, so the decision belongs to a human.",
+    ],
+    source: examGuideSource(
+      "5.2",
+      "Acknowledging frustration while offering resolution when the issue is within the agent's capability, escalating only if the customer reiterates their preference",
+    ),
+  },
+  {
+    id: "core-d5-041",
+    domain: "D5",
+    objectives: ["O20"],
+    scenario: "s2",
+    question:
+      "An engineer has spent two hours with Claude Code tracing a race condition. The context is now 85% full, mostly long grep and test outputs from the last hour, and answers have become slower and more costly. The engineer wants to continue in this session right away and keep the conclusions reached so far, such as the two call paths already ruled out. What should they do?",
+    options: [
+      "Run /compact with an instruction to keep the ruled-out call paths and the current hypothesis, then continue the investigation.",
+      "Run /clear and retype the main conclusions from memory, so that the investigation continues with an almost empty context.",
+      "Send all further searches to a subagent from now on, so that new grep output stays out of the main conversation.",
+      "Ask Claude to write the findings to a notes file and keep working in the same context, so that none of them is lost.",
+    ],
+    correct: [0],
+    explanation:
+      "The context is full of verbose search output whose conclusions still matter, so compacting it with a focus keeps those conclusions while freeing space, and the engineer can continue at once. /clear throws away everything and relies on the engineer's memory. Delegating future searches is useful, but it does not remove the output already in context. A notes file preserves findings, but writing it does not shrink the context.",
+    optionExplanations: [
+      "Compacting with a focus summarizes the verbose output, keeps the stated conclusions and lets the session continue immediately.",
+      "Clearing discards the details behind the conclusions, and retyping them from memory risks losing what was ruled out.",
+      "Subagents keep future output out of the context, but the hour of grep and test output already in it stays.",
+      "Writing a notes file keeps the findings safe, but the context stays just as full as before.",
+    ],
+    source: examGuideSource(
+      "5.4",
+      "Using /compact to reduce context usage during extended exploration sessions when context fills with verbose discovery output",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Costs",
+        url: "https://code.claude.com/docs/en/costs.md",
+        quote: "tells Claude what to preserve during summarization.",
+      },
+    ],
+  },
+  {
+    id: "core-d5-042",
+    domain: "D5",
+    objectives: ["O22"],
+    scenario: "s6",
+    question:
+      "Your shipping-document extraction outputs one confidence score per document, and documents below 0.85 go to reviewers, who check all 25 fields. In flagged documents usually only one or two fields are wrong, while 4% of unflagged documents still contain a wrong field, mostly the customs code. Reviewer time is fixed, and you have 3,000 documents with hand-checked values. Which two changes help most? (Select 2)",
+    options: [
+      "Route documents to review by document type instead of by score, starting with the types that had the most errors last month.",
+      "Ask for a score on every field rather than one per document, and send reviewers just the fields that score low.",
+      "Calibrate the document-level threshold on the 3,000 hand-checked documents, so that the single score reflects the observed error rate.",
+      "Use the 3,000 hand-checked documents to pick a separate cutoff for each field, so that the customs code is judged on its own record.",
+      "Ask the model to double-check the customs code within the same request before it reports its confidence score for the document.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "One score per document cannot point to the field that is wrong, so reviewers check 25 fields to find one or two, and errors in single fields of confident documents slip through. Field-level scores direct attention to the fields at risk, and thresholds set per field on the hand-checked data reflect that fields differ in reliability. Calibrating the document score improves its accuracy but still cannot single out the customs code.",
+    optionExplanations: [
+      "Type-based routing still sends whole documents and ignores which field is at risk, so reviewers keep checking all 25 fields.",
+      "Field-level scores let reviewers look only at the fields at risk instead of all 25.",
+      "A calibrated document score is more accurate, but it still cannot show which field is wrong or catch a single weak field.",
+      "Per-field thresholds set on labelled data account for fields such as the customs code that are less reliable than others.",
+      "A self-check in the same request does not make the document score able to point at the wrong field.",
+    ],
+    source: examGuideSource(
+      "5.5",
+      "Field-level confidence scores calibrated using labeled validation sets for routing review attention",
+    ),
+  },
+  {
+    id: "core-d5-043",
+    domain: "D5",
+    objectives: ["O22"],
+    scenario: "s6",
+    question:
+      "Six months ago you set a confidence threshold for each invoice field using 2,000 hand-checked invoices; fields above it skip review. A weekly random sample, drawn per supplier, now shows that for two suppliers who changed their layout, due dates scored above the threshold are wrong 7% of the time, while other suppliers stay near 1%. The scores for these fields have not dropped. The prompt is frozen for audit until next quarter, and reviewer capacity is nearly used up. What should you do?",
+    options: [
+      "Raise the due-date threshold for all suppliers to 0.98, so that more of the uncertain due dates are sent to review across the board.",
+      "Ask the model to report lower confidence whenever an invoice layout looks unfamiliar, so that these due dates fall below the threshold.",
+      "Label the recently sampled invoices, re-set the due-date threshold for the changed layouts from them, and keep sampling to confirm it.",
+      "Add examples of the two new layouts to the prompt, so that the model reads their due dates correctly and the errors stop.",
+    ],
+    correct: [2],
+    explanation:
+      "A threshold is only as good as the labelled data it was set on, and the new layouts were not in it, so the same scores now mean more errors. Labelling the sampled invoices and re-setting the threshold for the affected segment restores calibrated routing without touching the frozen prompt. Raising the threshold everywhere floods reviewers who have no spare capacity. Asking the model to rate itself lower relies on it noticing the new layouts, which its unchanged scores show it does not.",
+    optionExplanations: [
+      "A global increase sends many correct due dates from other suppliers to review, which the nearly full capacity cannot absorb.",
+      "The model's scores did not drop for these layouts, so relying on it to notice them is unreliable.",
+      "Fresh labels for the affected segment recalibrate the threshold where it no longer fits, and continued sampling checks the result.",
+      "New examples could improve extraction, but the prompt is frozen until next quarter.",
+    ],
+    source: examGuideSource(
+      "5.5",
+      "Having models output field-level confidence scores, then calibrating review thresholds using labeled validation sets",
+    ),
+  },
+  {
+    id: "core-d5-044",
+    domain: "D5",
+    objectives: ["O18"],
+    scenario: "s3",
+    question:
+      "Your web search subagent reads about 20 pages per subtopic and returns a 600-word prose summary, with the URLs it read listed at the end. Fact checkers can link only 55% of the claims in the final reports to a specific page, and two claims were traced to pages that do not support them. The synthesis subagent already cites whatever sources it receives for each claim. What should you change?",
+    options: [
+      "Have the search subagent return each claim tied to the page and the sentence on it that supports the claim.",
+      "Have the synthesis subagent search again for a source for each claim it cannot link, before the report is finalized.",
+      "Ask the search subagent to cite carefully and to include only claims it is confident it can attribute to one page.",
+      "Shorten the summaries to 300 words, so that fewer claims are made and each one is easier to check against the URL list.",
+    ],
+    correct: [0],
+    explanation:
+      "The link between claim and page is lost in the search subagent's prose summary, before synthesis ever sees it. Returning each claim tied to its page and supporting sentence preserves that mapping, and synthesis already carries what it receives. Searching again later may attach a page that does not really support the claim. A request to cite carefully, or a shorter summary, still produces prose without the mapping.",
+    optionExplanations: [
+      "Structured claim-source records keep each claim tied to its page and passage, which synthesis can then carry into the report.",
+      "A later search guesses a source after the fact and can attach pages that do not support the claim.",
+      "A general instruction to be careful does not create a mapping, and dropping uncertain claims loses findings.",
+      "A shorter summary still separates claims from sources and also drops information.",
+    ],
+    source: examGuideSource(
+      "5.6",
+      "Requiring subagents to output structured claim-source mappings (source URLs, document names, relevant excerpts) that downstream agents preserve through synthesis",
+    ),
+  },
+  {
+    id: "core-d5-045",
+    domain: "D5",
+    objectives: ["O19"],
+    scenario: "s4",
+    question:
+      "Your agent writes an onboarding guide for a legacy payments service from three sources: wiki pages last edited between 2021 and 2025, the README, and the code. Engineers report that the guide gives the retry limit as 5 while the code uses 3, and they cannot tell where any statement came from. They want to check statements quickly and see where sources disagree. Which two changes should you make? (Select 2)",
+    options: [
+      "Attach to each statement the page or file it came from, with the page's last edit date or the file path and line.",
+      "Where sources disagree, keep the statement from the most recently edited source and leave out the others to keep the guide short.",
+      "Add a sources section at the end that lists every wiki page, the README and each code file used, with its date.",
+      "Where sources disagree, show each version with its source and date, so that engineers can see the conflict and judge it.",
+      "Have the agent summarize each source separately first, then merge the three summaries into the guide in one final step.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "Engineers need to trace every statement and see disagreements, so each statement keeps its source and the conflicting versions appear side by side with their sources and dates. Keeping only the newest version picks one value arbitrarily and hides the conflict the engineers asked to see. Summarizing each source before merging can lose the link between statement and source, and a list of sources at the end shows what was used but not where each statement came from.",
+    optionExplanations: [
+      "A source and date on each statement lets engineers check it quickly and judge how current it is.",
+      "Picking the newest source silently hides the conflict, although the engineers want to see disagreements.",
+      "A list at the end shows what was used, but not which statement came from where, so claims still cannot be checked one by one.",
+      "Showing conflicting versions with their sources lets engineers see and resolve the disagreement themselves.",
+      "Summarizing first compresses the sources and loses the mapping between statements and where they came from.",
+    ],
+    source: examGuideSource(
+      "5.6",
+      "How to handle conflicting statistics from credible sources: annotating conflicts with source attribution rather than arbitrarily selecting one value",
+    ),
+  },
 ];
