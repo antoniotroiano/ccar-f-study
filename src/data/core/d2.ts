@@ -1469,4 +1469,441 @@ export const D2_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d2-043",
+    domain: "D2",
+    objectives: ["O35"],
+    scenario: "s2",
+    question:
+      "Your team shares a metrics MCP server through the repository. Most developers use the team's staging endpoint, but four of them run their own instance locally and need to point Claude Code at it. Each developer has a personal API token. The requirements are one entry in the committed .mcp.json, no secrets in Git, and no developer maintaining a separate copy of the server entry. Which two approaches meet all of these requirements? (Select 2)",
+    options: [
+      "Set the url to the staging endpoint, and have the four developers add a local-scoped server with the same name, which takes precedence over .mcp.json.",
+      "Set the url to ${METRICS_URL:-https://metrics-staging.internal/mcp}, so that the four developers set one variable and everyone else gets the staging default.",
+      "Set the Authorization header to a ${METRICS_TOKEN:-...} reference whose default is the team's shared token, so that new joiners can start without any setup.",
+      "Write each token directly into the Authorization header and add .mcp.json to .gitignore, so that no token ever leaves a developer's own machine.",
+      "Set the Authorization header to Bearer ${METRICS_TOKEN}, so that each developer's own token is read from their environment when the server starts.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "Environment variable expansion lets one committed .mcp.json stay identical for everyone while values differ per machine. A ${VAR:-default} reference gives most developers the staging endpoint and lets the four with local instances switch by setting one variable, and ${METRICS_TOKEN} keeps every personal token out of Git. A same-named local server would also take precedence, but it replaces the whole entry, which is the separate copy the team wants to avoid.",
+    optionExplanations: [
+      "A local-scoped entry does win over .mcp.json, but it replaces the whole entry, so the four developers would each maintain a copy, which the requirements exclude.",
+      "The default covers everyone on staging, and the four developers only set METRICS_URL; the committed entry stays the same for the whole team.",
+      "The default value is written into the committed file, so the shared token would end up in Git, which the requirements forbid.",
+      "An ignored file is no longer committed, so the team loses the single shared entry that the requirements ask for.",
+      "Each developer's token comes from their own environment, so the committed file holds only the variable name and no secret.",
+    ],
+    source: examGuideSource(
+      "2.4",
+      "Configuring shared MCP servers in project-scoped .mcp.json with environment variable expansion for authentication tokens",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: MCP",
+        url: "https://code.claude.com/docs/en/mcp.md",
+        quote:
+          "Claude Code supports environment variable expansion in .mcp.json files, allowing teams to share configurations while maintaining flexibility for machine-specific paths and sensitive values like API keys.",
+      },
+      {
+        label: "Claude Code docs: MCP",
+        url: "https://code.claude.com/docs/en/mcp.md",
+        quote:
+          "${VAR:-default}: expands to the value of VAR if VAR is set, or to default if it is unset",
+      },
+    ],
+  },
+  {
+    id: "core-d2-044",
+    domain: "D2",
+    objectives: ["O35"],
+    scenario: "s1",
+    question:
+      "Your support agent, built with the Agent SDK, uses your order MCP server. Yesterday you added the shipping carrier's MCP server to the agent's mcpServers. The init message now lists mcp__carrier__track_shipment and mcp__carrier__create_return_label next to the order tools, and the agent runs with permissionMode \"acceptEdits\". In every delivery conversation since, the logs show track_shipment calls that are denied, and the agent tells customers it cannot track shipments. What is the best fix?",
+    options: [
+      "Move the carrier tools into a separate shipping agent behind a coordinator, so that each agent works with the tools of a single MCP server.",
+      'Switch the agent to permissionMode "bypassPermissions", so that the carrier tools and every other tool run without any approval step.',
+      "Rewrite the carrier tool descriptions, so that the agent recognizes track_shipment as the right tool for questions about deliveries.",
+      "Add mcp__carrier__* to allowedTools, so that the agent may call the carrier tools that it already sees next to the order tools.",
+    ],
+    correct: [3],
+    explanation:
+      "The init message shows that both servers connected and that their tools are offered together, so connection and tool selection work. The calls are denied because MCP tools need an allow rule, and acceptEdits approves file edits and filesystem commands, not MCP tools. An allowedTools entry for the carrier's tools fixes exactly that. bypassPermissions would also let the calls through, but it removes approval for every tool, which is far more than the problem requires.",
+    optionExplanations: [
+      "One agent can use the tools of several MCP servers at the same time; the init message already lists both sets, so splitting adds an agent for nothing.",
+      "The calls would go through, but every tool would run without approval, which over-provisions the agent to fix one missing rule.",
+      "The agent already picks track_shipment for delivery questions; the calls fail at the permission step, not at tool selection.",
+      "MCP tools need explicit permission; the allow rule lets the agent call the carrier tools it already sees.",
+    ],
+    source: examGuideSource(
+      "2.4",
+      "That tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: MCP",
+        url: "https://code.claude.com/docs/en/agent-sdk/mcp.md",
+        quote:
+          "MCP tools require explicit permission before Claude can use them. Without permission, Claude will see that tools are available but won't be able to call them.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-045",
+    domain: "D2",
+    objectives: ["O35"],
+    scenario: "s4",
+    question:
+      "You want your personal note-taking MCP server in every repository you work on, but never shown to teammates. How should you add it?",
+    options: [
+      "With claude mcp add and no scope flag, which keeps it private to you.",
+      "With claude mcp add --scope user, which keeps it private to you.",
+      "With claude mcp add --scope project in each of your repositories.",
+      "As an mcpServers entry in each repository's .claude/settings.local.json.",
+    ],
+    correct: [1],
+    explanation:
+      "User scope stores the server in your own ~/.claude.json and loads it in every project on your machine, while nobody else sees it. The default local scope is also private and also lives in ~/.claude.json, but it loads only in the project where you added it. Project scope writes the shared .mcp.json, and .claude/settings.local.json holds general local settings, not MCP servers.",
+    optionExplanations: [
+      "The default is local scope: private, but loaded only in the project where you ran the command, so other repositories would not have the server.",
+      "User scope is private to you and loads in all your projects, which matches both requirements.",
+      "Project scope writes the server into .mcp.json, which is meant to be committed and shared with the team.",
+      "Despite the name, MCP local scope is stored in ~/.claude.json; .claude/settings.local.json is the file for general local settings.",
+    ],
+    source: examGuideSource(
+      "2.4",
+      "Configuring personal/experimental MCP servers in user-scoped ~/.claude.json",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: MCP",
+        url: "https://code.claude.com/docs/en/mcp.md",
+        quote:
+          "User-scoped servers are stored in ~/.claude.json and provide cross-project accessibility, making them available across all projects on your machine while remaining private to your user account.",
+      },
+      {
+        label: "Claude Code docs: MCP",
+        url: "https://code.claude.com/docs/en/mcp.md",
+        quote:
+          "Local scope is the default. A local-scoped server loads only in the project where you added it and stays private to you.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-046",
+    domain: "D2",
+    objectives: ["O35"],
+    scenario: "s2",
+    question:
+      "Last week your team moved its Jira MCP server to a new endpoint and updated the entry named jira in the committed .mcp.json. The project's .claude/settings.json pre-approves the mcp__jira tools. Everyone now gets data from the new instance except one developer, who set up Jira on their own machine months before the team shared it. They pulled the latest commit and restarted Claude Code, but claude mcp get jira still shows the old URL. What is the best fix?",
+    options: [
+      "Have the developer run claude mcp reset-project-choices and approve the project's servers again, so that the updated .mcp.json entry is loaded.",
+      "Rename the server in .mcp.json to jira-v2, so that it no longer collides with any other entry and every developer loads it under the new name.",
+      "Have the developer remove their own older entry with claude mcp remove jira --scope local, so that the definition from .mcp.json applies again.",
+      "Point the url in .mcp.json at a ${JIRA_URL:-...} reference with the new endpoint as the default, and ask that developer to set JIRA_URL as well.",
+    ],
+    correct: [2],
+    explanation:
+      "When one server name is defined in several scopes, Claude Code connects once and uses the whole entry from the scope with the highest precedence, and a local entry ranks above the project's .mcp.json. The developer's old personal entry therefore hides the team's update. Removing it lets the shared definition apply. Renaming the team's server would also avoid the clash, but it changes the configuration for everyone and breaks the pre-approved mcp__jira tool names.",
+    optionExplanations: [
+      "Approval is not the problem: the project server is shadowed by a local entry with the same name, and that entry still wins after approving again.",
+      "This sidesteps the clash, but it changes the shared configuration for one machine and breaks the pre-approved mcp__jira permission rules.",
+      "The local entry outranks .mcp.json; once it is removed, the developer gets the team's updated definition like everyone else.",
+      "The developer's local entry is used in full instead of the project entry, so a variable in .mcp.json never takes effect on that machine.",
+    ],
+    source: examGuideSource(
+      "2.4",
+      "MCP server scoping: project-level (.mcp.json) for shared team tooling vs user-level (~/.claude.json) for personal/experimental servers",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: MCP",
+        url: "https://code.claude.com/docs/en/mcp.md",
+        quote:
+          "When the same server is defined in more than one place, Claude Code connects to it once, using the definition from the highest-precedence source. The entire server entry from that source is used; fields are not merged across scopes.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-047",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s3",
+    question:
+      'Your research coordinator used to misroute 30% of requests between inspect_corpus_file, which works on files already in the corpus, and search_web. Three other agents call inspect_corpus_file by name. You rewrote both descriptions with input formats, example requests and boundaries, and misrouting fell to 12%. Almost every remaining error is a request containing the word "paper", such as "find recent papers on battery recycling", which goes to inspect_corpus_file with an invented document ID. What is the best next step?',
+    options: [
+      "Have inspect_corpus_file reject unknown document IDs with an error that tells the coordinator to use search_web for new material instead.",
+      "Rename inspect_corpus_file to read_stored_corpus_file, so that the tool name stresses even more that it only works on stored files.",
+      "Extend both descriptions with a list of trigger words for each tool, such as paper, article and study, and which of the two tools each word belongs to.",
+      "Look for wording in the coordinator's instructions that links papers to document analysis, and rephrase it so it no longer steers toward one tool.",
+    ],
+    correct: [3],
+    explanation:
+      "The new descriptions fixed most errors, and what remains depends on a single word, which points to wording outside the descriptions. An instruction in the system prompt that ties papers to analysis can pull such requests toward inspect_corpus_file however well the tools are described. Rejecting unknown IDs only recovers after a wasted call, renaming would break the three agents that call the tool by name, and trigger words work on the part that already works.",
+    optionExplanations: [
+      "This catches the mistake after a wasted call and an invented ID; the cause of the misrouting stays in place.",
+      "Three other agents call the tool by name, and a new name does not counter an instruction that pulls one word toward this tool.",
+      "Keyword lists make routing depend on words rather than intent and do not remove whatever is pulling paper requests toward analysis.",
+      "Errors that cluster around one word after a description rewrite point to the system prompt, whose wording can override good descriptions.",
+    ],
+    source: examGuideSource(
+      "2.1",
+      "Reviewing system prompts for keyword-sensitive instructions that might override well-written tool descriptions",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Tool use overview",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md",
+        quote: "This boundary is steerable through your system prompt.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-048",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s6",
+    question:
+      'Your invoice extraction agent calls lookup_vendor(name), described as "Finds a vendor by name." It returns up to five candidates ranked by name similarity, each with a tax_id and a country. In 6% of invoices the agent took the first candidate, and reviewers found the wrong vendor in most of these, usually a sister company with a similar name. Invoices show the vendor\'s tax ID in 97% of cases. Two other agents also use the tool. What is the most effective fix?',
+    options: [
+      "Describe that several candidates can come back, ranked only by name similarity, and that the one whose tax_id matches the invoice is the right one.",
+      "Change the tool to return only the highest-ranked candidate, so that the agent no longer has to choose between several vendors with similar names.",
+      "Have the tool merge candidates that share a parent company into one result, so that sister companies no longer show up as separate vendors.",
+      "Add a check after extraction that compares each vendor's country with the invoice address and runs the invoice again whenever the two differ.",
+    ],
+    correct: [0],
+    explanation:
+      "The tool behaves sensibly, but its description hides the edge case: several close matches come back, ranked by name alone. Describing that output and how to choose, by the tax ID that nearly every invoice shows, fixes the decision where it is made, and because the description travels with the tool, the other two agents benefit as well. Returning only the top candidate makes things worse, since it was wrong in most failures.",
+    optionExplanations: [
+      "The description explains the multi-candidate output and the deciding field, which fixes the choice for every agent that uses the tool.",
+      "The top-ranked candidate was the wrong one in most failures, so returning only that candidate would lock in the mistake.",
+      "Sister companies are separate vendors with their own tax IDs; merging them would book invoices to the wrong legal entity.",
+      "Sister companies often share a country, and the check only detects some errors after extraction instead of preventing them.",
+    ],
+    source: examGuideSource(
+      "2.1",
+      "The importance of including input formats, example queries, edge cases, and boundary explanations in tool descriptions",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote:
+          "A detailed plain text description of what the tool does, when it should be used, and how it behaves.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-049",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s5",
+    question:
+      'Your CI agent uses two MCP tools: review_code ("Reviews code changes.") returns findings on a pull request\'s diff, and review_changes ("Reviews the changes.") submits an approval on the pull request. Team policy has the agent approve dependency bumps once all checks pass. In 9 of 200 runs it approved feature pull requests when it meant to analyze them, and twice it analyzed a dependency bump without approving it. Which two changes address this most directly? (Select 2)',
+    options: [
+      "Remove review_changes from the CI agent, so that it can no longer approve any pull request by mistake while it is analyzing a diff.",
+      "Rename review_changes to approve_pull_request, so that the name itself says the tool submits an approval rather than producing a review.",
+      "Add a rule to the system prompt that the agent must always call review_code before review_changes on every pull request it handles.",
+      "Rewrite both descriptions: one returns findings and changes nothing, the other submits an approval and is used only after all checks pass.",
+      "Add a PostToolUse hook that withdraws an approval whenever the checks of that pull request have not passed yet at the time of the call.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "Two tools with near-identical names and descriptions invite misrouting in both directions, and here one of them changes the pull request. Renaming the approval tool and describing what each tool does, and when to use it, removes the overlap at its source. Removing the tool would break the policy for dependency bumps, an ordering rule does not tell the agent which tool approves, and a hook that undoes approvals acts after the wrong call.",
+    optionExplanations: [
+      "Team policy requires the agent to approve dependency bumps, so it still needs a tool that submits approvals.",
+      "A name that states the action separates approving from analyzing and makes accidental approvals much less likely.",
+      "An order of calls does not explain what either tool does, so the agent can still pick the wrong one for its intent.",
+      "Descriptions that state the effect and the condition for each tool give the agent a clear basis for choosing.",
+      "The hook reacts after an approval was already submitted and does nothing about analyses that should have been approvals.",
+    ],
+    source: examGuideSource(
+      "2.1",
+      "Renaming tools and updating descriptions to eliminate functional overlap",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote: "When it should be used (and when it shouldn't)",
+      },
+    ],
+  },
+  {
+    id: "core-d2-050",
+    domain: "D2",
+    objectives: ["O33"],
+    scenario: "s1",
+    question:
+      'To let it "answer anything", your support agent now has 14 tools: its 4 support tools, 4 marketing campaign tools, 3 HR tools and 3 inventory tools: check_stock, which only reads, plus adjust_stock and transfer_stock. Since then, wrong tool calls have risen from 2% to 11%, and twice the agent adjusted a stock count while handling a return. About 30% of customers ask whether an item is in stock. The team will not add agents or hops that add latency. Which two changes best fit the agent\'s role? (Select 2)',
+    options: [
+      "Keep all 14 tools and rewrite every description to say which kinds of customer request each tool is meant for and which it is not.",
+      "Keep all three inventory tools, since stock questions are frequent, and add a rule to the prompt that stock counts must never be changed.",
+      "Remove the marketing and HR tools from the support agent, since no support task needs them and each one adds to the choices it must make.",
+      "Move the 10 non-support tools into a helper agent that the support agent can call whenever a request goes beyond customer support.",
+      "Of the inventory tools, give the support agent only check_stock, because customers often need it and it cannot change any data.",
+    ],
+    correct: [2, 4],
+    explanation:
+      "Every extra tool is one more option to weigh, so selection gets worse as unrelated tools pile up, and tools from another role invite misuse such as changing stock counts during a return. The support agent should keep its own tools plus one narrow cross-role tool for a frequent need: the read-only check_stock. A helper agent adds the hop the team rules out, keeps capabilities the support role never needs within reach, and a prompt rule leaves the write tools available.",
+    optionExplanations: [
+      "Better descriptions help a little, but the agent still has to choose among 14 tools, most of which its role never needs.",
+      "Stock questions only need a lookup; keeping the write tools and relying on a prompt rule leaves the misuse possible.",
+      "Marketing and HR tools serve no support task, and removing them cuts the choices that drive the wrong calls.",
+      "A helper agent adds the hop the team rules out and keeps marketing, HR and stock-changing capabilities reachable from customer conversations.",
+      "A read-only lookup covers the frequent stock question without giving the agent any way to change stock counts.",
+    ],
+    source: examGuideSource(
+      "2.3",
+      "Scoped tool access: giving agents only the tools needed for their role, with limited cross-role tools for specific high-frequency needs",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote:
+          "Fewer, more capable tools reduce selection ambiguity and make your tool surface easier for Claude to navigate.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-051",
+    domain: "D2",
+    objectives: ["O33"],
+    scenario: "s6",
+    question:
+      "Your extraction pipeline has an extraction agent and a validation agent. The validation agent checks totals against line items and vendor data, then calls post_to_erp. To keep the setup simple, both agents get the same tool set. An audit finds that 3% of records in the ERP have totals that disagree with their line items. The traces of these records show no validation step, and each run ends with a post_to_erp call. What is the most effective change?",
+    options: [
+      "Give each agent only the tools of its role, so that posting stays with the validation agent, which runs the total and vendor checks.",
+      "Make post_to_erp check each record against the JSON schema before posting, so that malformed records are rejected whichever agent posts them.",
+      "Add a rule to the extraction agent's prompt that it may call post_to_erp only after the validation agent has approved the record.",
+      "Force the validation agent's first tool with tool_choice on every record, so that validation always runs before any record is posted.",
+    ],
+    correct: [0],
+    explanation:
+      "With identical tool sets, the extraction agent can post what it extracted and skip the checks that belong to validation, which is what the traces show. Giving each agent only the tools of its role restores the order by design. A prompt rule is only probabilistic, a schema check catches malformed records but not totals that disagree with their line items, and tool_choice for one agent cannot stop another agent from calling its tools.",
+    optionExplanations: [
+      "Without the posting tool, the extraction agent cannot post, so every record passes the validation agent's checks first.",
+      "A schema checks structure and types; a total that disagrees with its line items can still be perfectly valid against the schema.",
+      "A prompt rule is followed most of the time, not always, and the posting tool stays within the extraction agent's reach.",
+      "tool_choice shapes the validation agent's own calls and has no effect on when the extraction agent calls post_to_erp.",
+    ],
+    source: examGuideSource(
+      "2.3",
+      "Restricting each subagent's tool set to those relevant to its role, preventing cross-specialization misuse",
+    ),
+  },
+  {
+    id: "core-d2-052",
+    domain: "D2",
+    objectives: [],
+    scenario: "s6",
+    question:
+      'Your extraction agent saves each record with the MCP tool save_record. When a field fails the target system\'s checks, the tool returns isError with "Invalid record". Traces show the agent resubmitting the same record unchanged two or three times before giving up, in 8% of documents. In most of these cases a date was sent as 03/04/2026 where the system expects 2026-04-03, or a currency was given as "$". What should save_record return for such failures?',
+    options: [
+      "An error marked as transient and retryable, so that the agent waits a moment before it submits the same record to the target system again.",
+      "A successful result that stores the record with the failing fields left empty, so that the pipeline keeps moving and a person fills them in later.",
+      "A generic validation error with isRetryable set to false, so that the agent stops resubmitting the record and reports it as failed instead.",
+      "An error marked as a validation problem that names each failing field and the format expected, so that the agent can correct the record.",
+    ],
+    correct: [3],
+    explanation:
+      "A validation error means the input was wrong, so the useful reaction is to fix the input, not to repeat it. Naming the field and the expected format gives the agent what it needs to correct the record and submit it once more. Marking the error as not retryable also stops the wasted resubmissions, but without the details the agent can only give up on records it could easily fix.",
+    optionExplanations: [
+      "The same record will fail the same check after any wait, so this keeps the wasted resubmissions the traces show.",
+      "Storing incomplete records as success hides the failure and leaves gaps that someone has to find and fill later.",
+      "This stops the repeats, but the agent still does not know which field is wrong or how to fix it, so fixable records fail.",
+      "The failing field and the expected format let the agent correct the record instead of resubmitting it unchanged.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      "The distinction between transient errors (timeouts, service unavailability), validation errors (invalid input), business errors (policy violations), and permission errors",
+    ),
+    docs: [
+      {
+        label: "MCP specification: Tools",
+        url: "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md",
+        quote:
+          "Tool Execution Errors contain actionable feedback that language models can use to self-correct and retry with adjusted parameters:",
+      },
+      {
+        label: "Claude API docs: Handle tool calls",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
+        quote:
+          'Instead of generic errors such as "failed", include what went wrong and what Claude should try next',
+      },
+    ],
+  },
+  {
+    id: "core-d2-053",
+    domain: "D2",
+    objectives: [],
+    scenario: "s5",
+    question:
+      'Your CI test-generation agent writes new tests and checks them with the MCP tool run_tests. The tool returns isError with "Tests failed" both when a generated test\'s assertions fail and when the test database container has not started yet, which happens in about 1 in 15 jobs. Traces show that after container failures the agent rewrites tests that were correct, often weakening their assertions until they pass. How should run_tests report these two outcomes?',
+    options: [
+      "Return assertion failures as a normal result listing each failing test and its message, and a container that is not up as a retryable error.",
+      "Return both as errors, but add the exit code of the test runner, so that the agent can tell the two kinds of failure apart from the number.",
+      'Have the tool restart the container with no limit until it is up, and keep returning assertion failures with the same "Tests failed" message as today.',
+      "Return both as errors marked not retryable, so that the agent stops working on the job and a developer looks at every failed test run.",
+    ],
+    correct: [0],
+    explanation:
+      "A failing assertion is a successful run of the tool (general testing practice, by analogy to the guide's valid empty results): the tests ran and produced an answer the agent should act on, so it belongs in a normal result with the details. A container that has not started means the tests never ran, which is a temporary failure worth retrying and no evidence against the tests. Reporting both outcomes the same way is what leads the agent to fix tests that were correct.",
+    optionExplanations: [
+      "Test results with details let the agent fix real failures, and a retryable error for the container stops it from rewriting correct tests.",
+      "An exit code leaves the agent to decode the meaning, and a valid test result is still reported as a tool failure.",
+      "Restarting without a limit can hang the job, and the generic message still gives the agent no details on which assertions failed.",
+      "Stopping on every failure throws away the cases the agent could fix itself and sends a developer every container hiccup.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      'Why uniform error responses (generic "Operation failed") prevent the agent from making appropriate recovery decisions',
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Handle tool calls",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
+        quote: "is_error (optional): Set to true if the tool failed or the call was invalid.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-054",
+    domain: "D2",
+    objectives: ["O32"],
+    scenario: "s4",
+    question:
+      "An engineer asks your agent why last night's data import failed. The job wrote one log file of 380,000 lines, and after a failure it keeps running cleanup steps that log for another 20 minutes. The agent read the file with Read, got only the first part, which shows a normal start, and reported that nothing went wrong. The engineer wants the real cause without the agent filling its context with routine log lines. How should the agent approach the log?",
+    options: [
+      "Read the file again page by page from the start to the end, so that no error line anywhere in the log can be missed during the analysis.",
+      "Grep the log for patterns such as ERROR or Exception to find the relevant line numbers, then Read only the lines around those matches.",
+      "Grep the log for ERROR with 500 lines of context around each match, so that the agent sees the full story of every error at once.",
+      "Run tail -n 200 on the log through Bash, since an import that fails usually reports its cause in the final lines of its log file.",
+    ],
+    correct: [1],
+    explanation:
+      "Finding a failure in a huge log is a content search: Grep locates the error lines and their line numbers wherever they are, and Read with an offset and a limit then loads only the context around them. Paging through the whole file fills the context with routine lines, and here the last lines show only the cleanup that runs after a failure. Large context windows around every match bring the routine lines back in bulk.",
+    optionExplanations: [
+      "This finds the error eventually but fills the context with hundreds of thousands of routine lines, which the engineer wants to avoid.",
+      "A content search pinpoints the error lines, and reading only around them keeps the context small.",
+      "With 500 lines around every match, a log with many errors floods the context with routine lines again.",
+      "The job keeps logging cleanup steps after a failure, so the final lines are unlikely to show what went wrong.",
+    ],
+    source: examGuideSource(
+      "2.5",
+      "Grep for content search (searching file contents for patterns like function names, error messages, or import statements)",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Hooks reference",
+        url: "https://code.claude.com/docs/en/hooks.md",
+        quote: "Searches file contents with regular expressions.",
+      },
+      {
+        label: "Claude Code docs: Hooks reference",
+        url: "https://code.claude.com/docs/en/hooks.md",
+        quote: "Optional line number to start reading from",
+      },
+    ],
+  },
 ];

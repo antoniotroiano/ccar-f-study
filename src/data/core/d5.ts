@@ -982,4 +982,87 @@ export const D5_QUESTIONS: Question[] = [
       "How to handle conflicting statistics from credible sources: annotating conflicts with source attribution rather than arbitrarily selecting one value",
     ),
   },
+  {
+    id: "core-d5-034",
+    domain: "D5",
+    objectives: [],
+    scenario: "s6",
+    question:
+      'Your extraction coordinator sends each long contract to an extraction subagent. For a 60-page lease, the subagent extracted every field from pages 1 to 40, but OCR timed out twice on pages 41 to 60, which are low-resolution scans. It returned "extraction failed". The coordinator re-queued the whole contract three times with the same result and then sent it to manual review, where a reviewer re-keyed all 60 pages. How should the subagent report this failure?',
+    options: [
+      "Return the fields from pages 1 to 40 as a successful record and leave the other fields empty, so that the contract moves on without delay.",
+      "Return the fields from pages 1 to 40, note that OCR timed out twice on scanned pages 41 to 60, and suggest a sharper OCR pass.",
+      "Return a numeric error code such as EXT-17 that the coordinator maps to a description, so that each kind of failure has one consistent label.",
+      "Return the raw OCR output of all 60 pages, including the unreadable text, so that the coordinator can judge the quality of each page itself.",
+    ],
+    correct: [1],
+    explanation:
+      "The coordinator can only choose a sensible recovery if it knows what failed, what was tried and what already exists. With the finished fields, the affected pages, the two attempts and a possible next step, it can send just pages 41 to 60 to better OCR or to a reviewer instead of re-queuing the whole contract. A bare error code names the kind of failure but still throws away the partial work.",
+    optionExplanations: [
+      "Marking a partial record as success hides the 20 missing pages, so nobody knows that fields are absent until much later.",
+      "The partial results, the failed pages, the attempts and a suggested alternative let the coordinator recover only what is missing.",
+      "A code tells the coordinator what kind of failure occurred, but not which pages, what was tried or which fields are already done.",
+      "Raw OCR text pushes the subagent's work onto the coordinator and still does not say clearly what failed or what to try next.",
+    ],
+    source: examGuideSource(
+      "5.3",
+      "Returning structured error context including failure type, what was attempted, partial results, and potential alternatives to enable coordinator recovery",
+    ),
+  },
+  {
+    id: "core-d5-035",
+    domain: "D5",
+    objectives: ["O19"],
+    scenario: "s5",
+    question:
+      "Your CI review starts one Claude Code subagent per changed file and posts a combined comment. The review is advisory and must never block a merge. When a subagent fails, for example after hitting its turn limit on a 3,000-line generated file, the combined comment simply leaves that file out, and developers assume it was reviewed. In one week, 11 of 140 reviews skipped a file this way. Which two changes fit best? (Select 2)",
+    options: [
+      "Have each failing subagent report what stopped it, which file it was reviewing, and the checks it had finished before it stopped.",
+      "Fail the whole CI job whenever any subagent fails, so that no pull request can be merged until every file has been reviewed successfully.",
+      "Add a section to the combined comment that lists the files not reviewed and why, next to the findings for the files that were reviewed.",
+      "Have the coordinator rerun the entire review whenever a subagent fails, up to three times, so that the comment covers every file in the end.",
+      "Exclude generated files from the review with a path filter, so that subagents no longer hit their turn limit on very large files.",
+    ],
+    correct: [0, 2],
+    explanation:
+      "Hiding a failure and stopping everything are both wrong here: the review is advisory, and readers must know what it did not cover. Error context from the failing subagent tells the coordinator what happened and what was already checked, and a coverage note in the comment shows developers which files still need their attention. Excluding generated files removes one cause but not the silent gaps, and reruns repeat failures such as the turn limit.",
+    optionExplanations: [
+      "The coordinator learns what failed and what was already checked, so it can report the gap accurately instead of dropping the file.",
+      "Blocking merges contradicts the advisory role, and one failed file would stop the whole review instead of being reported as a gap.",
+      "Listing unreviewed files makes the gap visible, so developers no longer mistake a skipped file for a reviewed one.",
+      "Full reruns triple the cost and hit the same turn limit on the same file, so the gap usually remains.",
+      "This removes one cause of failure, but any other subagent failure would still leave a file out without anyone noticing.",
+    ],
+    source: examGuideSource(
+      "5.3",
+      "Why silently suppressing errors (returning empty results as success) or terminating entire workflows on single failures are both anti-patterns",
+    ),
+  },
+  {
+    id: "core-d5-036",
+    domain: "D5",
+    objectives: [],
+    scenario: "s1",
+    question:
+      'Your billing subagent hits a rate limit after 9 of 24 monthly invoices and reports only "billing history unavailable". Which addition best lets the support agent still answer the customer now?',
+    options: [
+      "The full HTTP response headers returned by the billing API.",
+      "A severity level from 1 to 5 for the failure.",
+      "The 9 invoices it fetched and the 15 months still missing.",
+      "How many retries it made before it gave up.",
+    ],
+    correct: [2],
+    explanation:
+      "A generic status hides what the support agent needs most to keep helping: what already arrived and what is missing. With the nine invoices and the list of missing months, the agent can answer from what it has and tell the customer what is still open. Raw headers and a severity level add detail without telling the agent what it can use, and a retry count says what was tried but not what was found.",
+    optionExplanations: [
+      "Raw headers are low-level detail the agent cannot turn into an answer for the customer.",
+      "A severity level is abstract and says nothing about which invoices are available.",
+      "The partial results and the gap let the agent answer now and say clearly what is still missing.",
+      "Knowing what was attempted helps a little, but without the partial results the agent still has nothing to answer from.",
+    ],
+    source: examGuideSource(
+      "5.3",
+      'Why generic error statuses ("search unavailable") hide valuable context from the coordinator',
+    ),
+  },
 ];
