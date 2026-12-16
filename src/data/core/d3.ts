@@ -1822,4 +1822,373 @@ export const D3_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d3-051",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "In your monorepo, packages/web/CLAUDE.md contains the line @docs/standards/accessibility.md, meant to pull in the accessibility standards that the accessibility team keeps in docs/standards/ at the repository root. Sessions start at the repository root. When they work in packages/web/, Claude ignores those standards, and /context all lists packages/web/CLAUDE.md but no accessibility file. The standards must stay a single file, and the backend packages must not load them. What should you change?",
+    options: [
+      "Move the import line into the root CLAUDE.md, so that the accessibility standards load in every session, wherever in the repository it starts.",
+      "Copy accessibility.md into packages/web/docs/standards/, so that the existing import line finds a file next to the package's own CLAUDE.md.",
+      "Change the line to @../../docs/standards/accessibility.md, since a relative import is resolved from the file that contains the import line.",
+      'Wrap the path in quotes, as in @"docs/standards/accessibility.md", so that Claude Code reads it as one complete path from the repository root.',
+    ],
+    correct: [2],
+    explanation:
+      "/context all shows the package's CLAUDE.md but no imported file, so the import itself fails. A relative import path is resolved from the file that contains it, not from the repository root, so @docs/standards/... points to packages/web/docs/standards/, which does not exist. A path up to the root loads the one standards file for the web package only. A copy next to the package would load too, but it breaks the single-file requirement. Note: the guide covers @import in package CLAUDE.md files; how relative paths resolve comes from the current docs.",
+    optionExplanations: [
+      "An import in the root CLAUDE.md loads in every session, so the backend packages would carry the accessibility standards too.",
+      "The copy would load, but it is a second file that drifts from the one the accessibility team maintains.",
+      "The path now leads from packages/web/ up to the root, so the import finds the one shared standards file.",
+      "According to the current docs, a path wrapped in quotes is not imported at all, and quotes do not change where a relative path starts.",
+    ],
+    source: examGuideSource(
+      "3.1",
+      "Using @import to selectively include relevant standards files in each package's CLAUDE.md based on maintainer domain knowledge",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Relative paths resolve relative to the file containing the import, not the working directory.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote: "A path wrapped in quotes isn't imported at all, with or without the backslashes.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-052",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "Last week the platform team added SQL injection checks to the project's /review skill in .claude/skills/review/, and teammates' reviews now flag unsafe queries. One developer's reviews still use the old format and never mention SQL. Months ago, that developer created ~/.claude/skills/review/ with a shorter output style, which they still want for quick reviews. The developer must get the team's checks, including later updates, and keep the short variant. What should they do?",
+    options: [
+      "Rename the personal skill, its folder and any name field, for example to review-brief, so that /review runs the team's skill and the short variant stays available.",
+      "Copy the new SQL injection checks into the personal skill, and repeat this whenever the platform team changes the project's /review skill.",
+      "Replace the project's .claude/skills/review/SKILL.md with the shorter variant plus the new checks, so that the team keeps a single review skill.",
+      "Add disable-model-invocation: true to the personal skill, so that the project's /review skill takes over whenever a review is requested.",
+    ],
+    correct: [0],
+    explanation:
+      "Only this developer misses the change, and only this developer has a personal skill with the same name. When a personal and a project skill share a name, the current docs say the personal one runs, so /review never reaches the team's version. The guide's practice is to give personal variants their own names: the team skill and its future updates then run under /review, and the short style stays available under the new name. Copying checks by hand keeps the same shadowing and drifts with every update.",
+    optionExplanations: [
+      "With its own name, the personal variant no longer hides the team's skill, and both stay available.",
+      "The personal skill keeps hiding the team's skill, and every later change must be copied by hand, which drifts.",
+      "Editing the shared skill changes the output for every teammate, which is what personal variants are meant to avoid.",
+      "This only stops Claude from loading the skill on its own; typing /review still runs the personal skill.",
+    ],
+    source: examGuideSource(
+      "3.2",
+      "Personal skill customization: creating personal variants in ~/.claude/skills/ with different names to avoid affecting teammates",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Skills",
+        url: "https://code.claude.com/docs/en/skills.md",
+        quote:
+          "Enterprise over personal, and personal over project. With deploy in both ~/.claude/skills/ and the project's .claude/skills/, /deploy runs the personal one",
+      },
+      {
+        label: "Claude Code docs: Skills",
+        url: "https://code.claude.com/docs/en/skills.md",
+        quote:
+          "Set to true to prevent Claude from automatically loading this skill. Use for workflows you want to trigger manually with /name.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-053",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "Your .claude/rules/sql.md has paths: [\"**/*.sql\"] and holds the team's SQL conventions: explicit column lists, no SELECT *, and an index for every new foreign key. Reports in the reports/ folders of your 12 services follow them. Schema changes, however, are Alembic migrations in each service's alembic/versions/ folder, which are Python files, and there Claude ignores the conventions. New services are added regularly, and other Python code must not load the rule. What should you change?",
+    options: [
+      'Change the pattern to "**/*.{sql,py}", so that the rule loads for every kind of file that can contain SQL statements.',
+      "Add a CLAUDE.md with the SQL conventions to each service's alembic/versions/ folder, so that migrations pick them up there.",
+      "Remove the paths field from the rule, so that the SQL conventions load in every session, whatever file Claude is editing.",
+      'Add "**/alembic/versions/*.py" to the rule\'s paths, so that it also loads for the migration files of every service.',
+    ],
+    correct: [3],
+    explanation:
+      "A path-scoped rule loads only when Claude works on a file that matches one of its patterns, and Alembic migrations are .py files, so **/*.sql never matches them. A second pattern for the migration folders covers every service, including new ones, while other Python code stays out. Copies of the conventions in each migrations folder would load too, but they drift apart and must be added for every new service. Widening the pattern to all .py files, or dropping paths, loads the rule where it does not belong.",
+    optionExplanations: [
+      "Every Python file would load the rule, which the stem rules out for code outside the migrations.",
+      "Twelve copies drift apart, and every new service needs another one; one glob pattern covers files spread across services.",
+      "Without paths the rule loads in every session, including all work that has nothing to do with SQL.",
+      "A rule can list several patterns; this one matches the migration files in every service and nothing else.",
+    ],
+    source: examGuideSource(
+      "3.3",
+      "Choosing path-specific rules over subdirectory CLAUDE.md files when conventions must apply to files spread across the codebase",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "You can specify multiple patterns and use brace expansion to match multiple extensions in one pattern:",
+      },
+    ],
+  },
+  {
+    id: "core-d3-054",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "Your team's rule that no code may log email addresses, card numbers or access tokens lives in a project skill, /secure-coding, which developers are asked to run before they open a pull request. Last month three merged changes logged customer emails; in two of them, nobody had run the skill during the session. The rule applies to every change in the repository, and code review remains the final check. Where should the rule live?",
+    options: [
+      "Keep the skill and sharpen its description, so that Claude loads it on its own whenever a change in the session involves logging.",
+      "In the project CLAUDE.md, which loads in every session, so that the rule is in context whenever Claude writes any code.",
+      "Keep the skill and add context: fork to it, so that its checks run in an isolated context with Claude's full attention.",
+      'In a .claude/rules/logging.md file with paths: ["**/logging/**"], so that the rule loads whenever logging code is edited.',
+    ],
+    correct: [1],
+    explanation:
+      "Skills load on demand, so a rule kept in a skill applies only in sessions where someone, or Claude, invokes it; two of the three leaks came from such sessions. A standard that applies to every change belongs in CLAUDE.md, which is always loaded. A sharper description still leaves loading to Claude's judgment, which is the tempting half-fix. Code review stays as the final check, so the stem does not call for a hook.",
+    optionExplanations: [
+      "Claude may load a skill when it seems relevant, but that stays a judgment call; sessions that skip it would still miss the rule.",
+      "A universal standard belongs in CLAUDE.md, which is in context in every session.",
+      "context: fork changes where the skill runs, not whether it runs; sessions without the skill still miss the rule.",
+      "The rule applies to every change, but this pattern loads it only for files under logging/ folders, so most changes would miss it.",
+    ],
+    source: examGuideSource(
+      "3.2",
+      "Choosing between skills (on-demand invocation for task-specific workflows) and CLAUDE.md (always-loaded universal standards)",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "For task-specific instructions that don't need to be in context all the time, use skills instead, which only load when you invoke them or when Claude determines they're relevant to your prompt.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-055",
+    domain: "D3",
+    objectives: ["O20"],
+    scenario: "s4",
+    question:
+      "A task in your developer tool replaces the in-house feature-flag client of a 600-file service with a vendor SDK. It runs in one session: find every place a flag is read, list which flags each of the 35 environment configs overrides, agree on a mapping to the vendor's flags with the engineer, then change the code. In past runs the context filled up before implementation began. Which TWO phases should go to the Explore subagent? (Select 2)",
+    options: [
+      "Agreeing with the engineer on how each old flag maps to a vendor flag, since these decisions are discussed one at a time.",
+      "Finding every place the service reads a flag, returned as file, line and flag name rather than the full matching code.",
+      "Changing the code at each call site, so that the edits happen in a separate context and the main session stays small.",
+      "Reading the one file that defines the flag client's interface, so that the main session never has to open it itself.",
+      "Going through the 35 environment configs and reporting the flags each one overrides, as a short table per environment.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "The Explore subagent suits verbose discovery: it searches and reads in its own context and returns a summary, so the main session keeps room for the design discussion and the implementation. The repository-wide search for flag reads and the sweep through 35 configs are exactly that kind of phase. The mapping needs the engineer in the main conversation, the edits need the agreed mapping and Explore makes no changes, and a single interface file is a small, targeted read with nothing to isolate.",
+    optionExplanations: [
+      "This is a back-and-forth with the engineer, and its decisions are needed later in the main session.",
+      "A broad search produces many matches; Explore keeps them out of the main context and returns a compact list.",
+      "Explore searches and reads without making changes, and the edits depend on the mapping agreed in the main session.",
+      "One short file adds little context; delegating it adds a round trip without saving anything worth mentioning.",
+      "Reading 35 config files is verbose discovery; only the resulting table needs to reach the main session.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "Using the Explore subagent for verbose discovery phases to prevent context window exhaustion during multi-phase tasks",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Subagents",
+        url: "https://code.claude.com/docs/en/sub-agents.md",
+        quote:
+          "Claude delegates to Explore when it needs to search or understand a codebase without making changes. This keeps exploration results out of your main conversation context.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-056",
+    domain: "D3",
+    objectives: ["O12"],
+    scenario: "s4",
+    question:
+      "Your team uses Claude Code to build internal developer tools, and you are planning the next five tasks. For which TWO is it best to have Claude ask you questions before any code is written, rather than starting from examples, tests or a direct request? (Select 2)",
+    options: [
+      "Adding offline mode to the internal mobile app; nobody on the team has built sync before, and two devices can edit the same record.",
+      "Converting 300 legacy config files to YAML; you know the exact target format, but two attempts so far formatted nested lists differently.",
+      "Fixing a crash in the CLI's argument parser; the stack trace points to one function, and a failing test already reproduces the crash.",
+      "Adding the team's first job queue for long-running builds, where workers can die mid-build and developers can cancel builds.",
+      "Adding retries to the deploy tool's API client; which errors to retry and how often are open, but the team's retry ADR defines both.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "The interview pattern helps when the open questions are design considerations nobody has thought through yet, typically in an unfamiliar domain: conflict handling for offline sync, or what happens to queued jobs when workers die or builds are cancelled. Claude's questions surface these before code bakes in a choice. Where the target is already known, other techniques fit better: concrete examples for a known format, a direct fix for a reproduced crash, and the written decision record for the retry rules.",
+    optionExplanations: [
+      "Conflicting edits raise design questions in an unfamiliar area; Claude's questions surface the options before any code is written.",
+      "The target format is known; two or three input/output examples fix inconsistent results more directly.",
+      "The scope is clear and a failing test exists; a direct fix is proportionate.",
+      "Dead workers and cancellations are failure modes the team has not handled before; an interview brings out the decisions they need.",
+      "The open points look like design questions, but the ADR already settles them; pointing Claude to it is enough.",
+    ],
+    source: examGuideSource(
+      "3.5",
+      "Using the interview pattern to surface design considerations (e.g., cache invalidation strategies, failure modes) before implementing solutions in unfamiliar domains",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote:
+          "When you don't know exactly what you want yet, you don't have to work it all out before you prompt. Ask Claude to interview you instead:",
+      },
+    ],
+  },
+  {
+    id: "core-d3-057",
+    domain: "D3",
+    objectives: ["O08"],
+    scenario: "s4",
+    question:
+      "In plan mode, Claude has proposed how to move the webhook handlers of 12 services to the new event schema, and you agree with the plan for all 12 services. How should the work continue?",
+    options: [
+      "Approve it, then have Claude re-plan each service before editing it.",
+      "Start a new session and describe the migration from scratch there.",
+      "Approve the plan, so Claude leaves plan mode and implements it.",
+      "Have the Explore subagent re-read every handler before any edit.",
+    ],
+    correct: [2],
+    explanation:
+      "Plan mode is for investigating and settling the approach; once the plan is agreed, the implementation is well understood and runs as direct execution. Approving the plan ends plan mode and lets Claude carry out exactly what was agreed. Re-planning each service repeats settled work, a new session throws the plan away, and a fresh exploration repeats discovery that the planning phase already did.",
+    optionExplanations: [
+      "The plan already covers all 12 services; planning each one again adds review rounds without new decisions.",
+      "A new session loses the agreed plan and the analysis behind it.",
+      "Approval switches from planning to execution, so the agreed plan is carried out.",
+      "The planning phase already explored the handlers; repeating it costs time without changing the plan.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "Combining plan mode for investigation with direct execution for implementation",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Permission modes",
+        url: "https://code.claude.com/docs/en/permission-modes.md",
+        quote:
+          "Approving a plan exits plan mode and switches the session to the permission mode each approve option describes, so Claude starts editing.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-058",
+    domain: "D3",
+    objectives: ["O13"],
+    scenario: "s5",
+    question:
+      "Your CI review job runs claude -p, and the team's review criteria and fixture list live in the project CLAUDE.md; reviewers rated its comments useful. Two weeks ago someone added --bare to the command because it starts faster. Since then, comments flag correct fixture use as wrong and miss the team's error-handling rules. The criteria must stay in the CLAUDE.md that local sessions use too, every run must apply them, and start time does not matter. What should you change?",
+    options: [
+      "Copy the review criteria and the fixture list into the prompt string of the CI job, so that the run sees them without loading any file.",
+      'Add "Read CLAUDE.md before you review" to the prompt, so that Claude opens the file before it writes its first comment.',
+      "Move the criteria into a project skill and invoke it from the prompt, so that the review loads them only when it needs them.",
+      "Remove --bare from the review command, so that claude -p loads the project CLAUDE.md at startup as an interactive session does.",
+    ],
+    correct: [3],
+    explanation:
+      "The comments got worse exactly when --bare was added. According to the current docs, bare mode skips the automatic loading of CLAUDE.md, skills and hooks, so the CI run lost the project context that CLAUDE.md is meant to provide. Without --bare, claude -p loads CLAUDE.md like an interactive session, and start time is not a concern here. An instruction to read the file is the tempting fix, but it leaves the loading to Claude in each run. Note: the docs recommend --bare for scripted calls and say it will become the default for -p; a bare run needs the context passed explicitly, for example with --append-system-prompt-file.",
+    optionExplanations: [
+      "A copy in the job drifts from the CLAUDE.md that local sessions use, which breaks the single-source requirement.",
+      "Claude may or may not open the file in a given run, so the criteria would not apply reliably.",
+      "Bare mode skips skills as well, and the criteria would no longer live in CLAUDE.md as required.",
+      "Without --bare, claude -p discovers and loads CLAUDE.md again, so every run gets the criteria.",
+    ],
+    source: examGuideSource(
+      "3.6",
+      "CLAUDE.md as the mechanism for providing project context (testing standards, fixture conventions, review criteria) to CI-invoked Claude Code",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Headless / programmatic usage",
+        url: "https://code.claude.com/docs/en/headless.md",
+        quote:
+          "Add --bare to reduce startup time by skipping auto-discovery of your hooks, skills, custom commands, subagents, MCP servers, auto memory, and CLAUDE.md.",
+      },
+      {
+        label: "Claude Code docs: Headless / programmatic usage",
+        url: "https://code.claude.com/docs/en/headless.md",
+        quote:
+          "Without it, claude -p discovers and loads them as an interactive session would, including anything configured in the working directory or ~/.claude.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-059",
+    domain: "D3",
+    objectives: ["O13"],
+    scenario: "s5",
+    question:
+      'Your CI review posts inline comments on every push to a pull request. On a typical pull request with four pushes, developers see about 70 comments, some 50 of them repeating earlier ones: fixed issues are raised again in new words, and comments a developer answered with "won\'t fix, intended" return on each push. Issues still open after a push must stay visible. What should you change?',
+    options: [
+      "On each run, give Claude the earlier findings with their status, fixed, won't fix or open, and have it comment only on what is new or still open.",
+      "Resume the previous review session on each push, so that Claude remembers which findings it has already reported on this pull request.",
+      "Review only the commits pushed since the last run, so that code that was already reviewed earlier is not commented on again.",
+      "Ask Claude to report only high-severity findings on follow-up pushes, so that the number of comments per pull request drops.",
+    ],
+    correct: [0],
+    explanation:
+      "Each run reviews the pull request without knowing what earlier runs reported or how developers answered, so it raises the same issues again. Giving it the earlier findings with their status lets it skip what is fixed or accepted and comment only on new or still open issues. A diff of only the new commits looks tempting, but issues from earlier pushes that are still open would then vanish, which the stem rules out.",
+    optionExplanations: [
+      "With the earlier findings and their status in context, the review can skip settled issues and keep open ones visible.",
+      "The session remembers its own comments, but not the developers' replies such as won't fix, which live in the pull request threads.",
+      "Open issues from earlier pushes would no longer be reported, although they must stay visible.",
+      "Fewer comments, but repeated high-severity findings still come back on every push.",
+    ],
+    source: examGuideSource(
+      "3.6",
+      "Including prior review findings in context when re-running reviews after new commits, instructing Claude to report only new or still-unaddressed issues to avoid duplicate comments",
+    ),
+  },
+  {
+    id: "core-d3-060",
+    domain: "D3",
+    objectives: ["O12"],
+    scenario: "s6",
+    question:
+      'Claude Code wrote the amount parser of your extraction system and then 40 tests for it, which all passed. In production, "1.234,56 €" became 1.23456, "(120.00)" lost its minus sign, and batches of 50,000 values took 9 seconds against a 2-second budget. The next component, a tax-rate parser, has a written spec covering its formats, edge cases and the same time budget. How should you build it?',
+    options: [
+      "Let Claude implement the parser first, then have it write tests for every branch of its code, so that coverage reaches 100% before release.",
+      "Have Claude first write tests from the spec, covering formats, edge cases and the time budget, then implement it and iterate on the failures.",
+      "Describe the formats and edge cases in a detailed prose prompt, and check the parser by hand against the spec after each round.",
+      "Have Claude interview you about tax-rate formats before it writes any code, so that it learns the considerations you already know.",
+    ],
+    correct: [1],
+    explanation:
+      "Tests written after the code tend to confirm what the code already does, which is how the amount parser passed 40 tests and still failed in production. Writing the tests first from the spec, including the edge cases and the time budget, gives Claude an independent target, and each round's failing tests show it exactly what to fix. The spec already settles the design questions, so an interview adds little, and prose plus manual checks leaves each round to interpretation.",
+    optionExplanations: [
+      "Tests derived from the implementation mirror its mistakes, so full coverage can still miss the spec's edge cases.",
+      "Tests from the spec define expected behaviour and performance up front, and their failures guide each round.",
+      "Prose is read inconsistently, and manual checks after each round are slow and easy to get wrong.",
+      "The interview pattern surfaces open design questions; here the written spec already answers them.",
+    ],
+    source: examGuideSource(
+      "3.5",
+      "Writing test suites covering expected behavior, edge cases, and performance requirements before implementation, then iterating by sharing test failures",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote:
+          "Does it know what done looks like? A goal condition, a spec file, or a failing test it has to turn green.",
+      },
+    ],
+  },
 ];

@@ -2652,4 +2652,130 @@ export const D1_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d1-078",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      'Last sprint your support agent\'s loop was changed to save tokens. Since then, the tool_result blocks in its traces hold strings such as "lookup_order: ok", and Claude calls lookup_order two or three times for the same order, and in 7% of conversations it quotes delivery dates that appear in no tool output. Token use per conversation has risen, not fallen. What should you change?',
+    options: [
+      "Add a rule to the system prompt that forbids calling the same tool twice for one order, so that the repeated lookups stop.",
+      "Cap each conversation at eight tool calls, so that repeated lookups can no longer drive token use per conversation any higher.",
+      "Replace the loop with a fixed sequence of get_customer followed by lookup_order, so that each tool runs exactly once.",
+      "Send back the fields the agent needs from each tool, such as status and delivery date, as the content of the tool result.",
+    ],
+    correct: [3],
+    explanation:
+      "Claude can only reason with what the loop sends back. A short status string tells it that a call worked but not what it found, so Claude calls the tool again or fills the gap with an invented date, and the extra calls cost more tokens than they save. Returning the relevant data as the tool result lets it use the information in its next step; keeping only the needed fields still keeps the context small. A rule against repeated calls treats the symptom and leaves Claude without the data.",
+    optionExplanations: [
+      "Claude would stop repeating calls but still lack the data, so it would guess even more often.",
+      "An arbitrary cap cuts off conversations without giving Claude the information it is missing.",
+      "A fixed sequence gives up model-driven tool choice and still sends back no data to reason with.",
+      "With the actual fields in the tool result, Claude can use them in its next step instead of asking again or guessing.",
+    ],
+    source: examGuideSource(
+      "1.1",
+      "Adding tool results to conversation context between iterations so the model can incorporate new information into its reasoning",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: How tool use works",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md",
+        quote:
+          "Claude never receives your implementation; it only receives the schema you provided and the result you returned.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-079",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      'Your support agent has a code check in front of process_refund that is meant to ensure identity verification comes first. An audit of last month found two problems: 11 refunds went to customers for whom get_customer had returned "verification failed", and store credits issued through issue_store_credit rose fourfold for unverified customers. The 80% first-contact resolution target must hold. Which TWO changes should you make? (Select 2)',
+    options: [
+      "Add a line to the system prompt telling the agent never to issue refunds or store credits before the customer has been verified.",
+      "Route every refund and every store credit to a human agent, so that no money moves until a person has checked the identity.",
+      "Let the check pass only after a successful verification result, so that a get_customer call that failed no longer counts.",
+      "Run get_customer again before every tool call in the conversation, so that each action works from a freshly confirmed identity.",
+      "Put the same verification check in front of issue_store_credit and any other tool that moves money or value to a customer.",
+    ],
+    correct: [2, 4],
+    explanation:
+      "Both findings are gaps in the code check, not in the prompt. The refunds after failed verifications show that the check accepts any get_customer call, whatever its result, and the rise in store credits shows that issue_store_credit is not covered at all. Passing only on a successful result, and checking every tool that moves value, enforces the prerequisite deterministically. Re-verifying before every call is the tempting over-correction: it adds friction for verified customers without closing either gap faster.",
+    optionExplanations: [
+      "A prompt rule lowers the rate but cannot guarantee the order; this is where programmatic enforcement is needed.",
+      "Routing all refunds to people closes the gap but sacrifices first-contact resolution, which the stem requires.",
+      "A failed verification no longer satisfies the check, so refunds go only to confirmed customers.",
+      "Repeated verification adds steps for verified customers and still leaves the store credit tool unchecked.",
+      "Store credits move value too; the same prerequisite closes the path around the refund check.",
+    ],
+    source: examGuideSource(
+      "1.4",
+      "Implementing programmatic prerequisites that block downstream tool calls until prerequisite steps have completed",
+    ),
+  },
+  {
+    id: "core-d1-080",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      "Your support agent calls get_customer, an MCP tool owned by the billing team, which returns the full card number and date of birth with every record. Compliance requires that neither value ever enters the model's context, while the agent must still see the card's last four digits to confirm a payment method with the customer. The billing team cannot change the tool this year. What should you do?",
+    options: [
+      "Add a rule to the system prompt that the agent must never repeat card numbers or dates of birth in any of its replies to customers.",
+      "Add a PreToolUse hook on get_customer that strips the card number and birth date fields from the request it sends.",
+      "Add a PostToolUse hook that cuts the card number down to its last four digits and drops the birth date before Claude sees the result.",
+      "Route customer lookups through a separate subagent that reads the full record and passes the main agent a short summary of it.",
+    ],
+    correct: [2],
+    explanation:
+      "The sensitive values arrive in the tool's result, so the guarantee has to act on that result before the model processes it. A PostToolUse hook transforms the output in code: the agent receives only the last four digits, and neither the full number nor the birth date reaches its context. A prompt rule leaves both values in the context and only limits what Claude repeats, and a subagent still holds the full record in its own context.",
+    optionExplanations: [
+      "The values would still be in the model's context; the rule only limits what Claude says.",
+      "The request carries only the lookup key; the sensitive fields come back in the result, after this hook has run.",
+      "The hook rewrites the result in code before the model sees it, keeping only what the agent needs.",
+      "The subagent still receives the full card number and birth date in its own context.",
+    ],
+    source: examGuideSource(
+      "1.5",
+      "Hook patterns (e.g., PostToolUse) that intercept tool results for transformation before the model processes them",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Agent SDK hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote:
+          "To replace the tool's output before Claude sees it, set updatedToolOutput, which works for built-in and MCP tools in both SDKs.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-081",
+    domain: "D1",
+    objectives: ["O07"],
+    scenario: "s1",
+    question:
+      "Your agent must cut the support platform's monthly model spend by 20% without lowering first-contact resolution. How should it break down this task?",
+    options: [
+      "First find which call types cost most per resolved ticket, start there, and revise the plan as results come in.",
+      "Apply one fixed checklist of savings to every component, in the same order each time.",
+      "Review each conversation on its own, then merge all results in one integration pass.",
+      "Move the call type that is easiest to change to a smaller model first, then measure and continue.",
+    ],
+    correct: [0],
+    explanation:
+      "Cutting spend across a whole platform is an open-ended task: nobody knows yet where the money goes or which changes affect resolution. Mapping the spend first, starting with the largest items and revising the plan as findings come in puts effort where it pays off. A fixed checklist spends equal effort everywhere, per-item passes with an integration pass suit predictable reviews, and starting with whatever is easiest to change may save little while still risking the resolution target.",
+    optionExplanations: [
+      "Finding the costly parts first, then prioritizing and adapting, fits a task whose structure is not known yet.",
+      "A fixed sequence ignores where the spend actually is and what each step reveals.",
+      "Per-item passes plus an integration pass suit predictable reviews, not finding where savings lie.",
+      "Ease of change says nothing about where the spend is; the first step may save little and still affect resolution.",
+    ],
+    source: examGuideSource(
+      "1.6",
+      "first mapping structure, identifying high-impact areas, then creating a prioritized plan that adapts as dependencies are discovered",
+    ),
+  },
 ];

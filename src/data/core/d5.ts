@@ -1065,4 +1065,33 @@ export const D5_QUESTIONS: Question[] = [
       'Why generic error statuses ("search unavailable") hide valuable context from the coordinator',
     ),
   },
+  {
+    id: "core-d5-037",
+    domain: "D5",
+    objectives: ["O18"],
+    scenario: "s5",
+    question:
+      "Your CI review runs one pass per changed file, then an integration pass that checks the files against each other. Each per-file pass returns its full reasoning, about 2,500 words. The integration pass also ranks all findings for the summary comment. On pull requests with more than 25 files, its input is cut to fit its context budget, and mismatches between files in the cut part go unreported. The integration pass must stay a single call. Which TWO changes to the per-file output help most? (Select 2)",
+    options: [
+      "Shorten each per-file result to a prose paragraph of about 200 words, so that the results of more files fit into the integration pass.",
+      "Return each issue as a compact record, with file, line, severity and one sentence, rather than the reasoning that led to it.",
+      "Order the per-file results by file size, largest first, so that the most complex files are read before the input is cut.",
+      "List each file's changed interfaces, such as renamed fields and new parameters, with the line where each change is made.",
+      "Drop all low-severity findings from the per-file results, so that only critical and high issues reach the integration pass.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "The integration pass has a limited budget, and most of what it receives is reasoning it does not need. When the upstream passes return structured data, findings with their locations plus the interface changes that the cross-file check compares, many more files fit and the facts arrive intact. A short prose paragraph is the tempting half-fix: it saves space but drops the locations and interface details the integration pass needs. Reordering changes what is cut, not whether, and severity says nothing about cross-file relevance.",
+    optionExplanations: [
+      "Shorter prose saves space but loses the exact locations and interface details the integration pass compares.",
+      "Structured findings carry the facts and locations without the reasoning chain, so far more files fit.",
+      "The input is still cut; a different set of files would simply go unchecked.",
+      "Interface changes with their locations are the key facts the cross-file check needs.",
+      "A change rated low within one file can still break another file, so cross-file mismatches would be lost.",
+    ],
+    source: examGuideSource(
+      "5.1",
+      "Modifying upstream agents to return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning chains when downstream agents have limited context budgets",
+    ),
+  },
 ];
