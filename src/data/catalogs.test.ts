@@ -8,7 +8,7 @@ import { DOMAIN_CATALOGS } from "./core-domains";
 import { EXAM_GUIDE_SAMPLES } from "./exam-guide-samples";
 import { TASK_STATEMENTS } from "./task-statements";
 
-const EXPECTED_CORE_QUESTIONS = 239;
+const EXPECTED_CORE_QUESTIONS = 254;
 const EXPECTED_SAMPLE_QUESTIONS = 12;
 const EXPECTED_TASK_STATEMENTS = 30;
 
@@ -61,7 +61,7 @@ describe("built-in catalogs", () => {
 });
 
 describe("core catalog", () => {
-  it("has 239 questions with unique ids", () => {
+  it("has 254 questions with unique ids", () => {
     expect(CORE_CATALOG.questions).toHaveLength(EXPECTED_CORE_QUESTIONS);
     expect(new Set(CORE_CATALOG.questions.map((question) => question.id)).size).toBe(
       EXPECTED_CORE_QUESTIONS,

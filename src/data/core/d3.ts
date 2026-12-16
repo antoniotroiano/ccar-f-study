@@ -1270,4 +1270,556 @@ export const D3_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d3-036",
+    domain: "D3",
+    objectives: ["O08"],
+    scenario: "s2",
+    question:
+      "You must add idempotency keys to the checkout service, which nobody on your current team has worked in. You don't yet know which calls are retried or where orders are written. Team policy for this service: no change may be made until a senior engineer has approved a written approach. Last month, a prompt that said \"investigate only, don't edit yet\" still led to edits in four files. How should you start?",
+    options: [
+      "Delegate the investigation to the Explore subagent, then let the main session add the keys wherever the subagent's summary says they are needed.",
+      'Use direct execution with a stronger line at the top of the prompt, such as "IMPORTANT: do not modify any file", so that Claude only reads code.',
+      "Work in plan mode, so that Claude reads the service and writes up where keys are needed and why, and approve once the senior engineer agrees.",
+      "Let Claude add the keys in direct execution on a separate branch, so that the senior engineer can approve working code instead of a written approach.",
+    ],
+    correct: [2],
+    explanation:
+      "Plan mode is meant for exploring unfamiliar code and designing an approach before anything changes, and the policy demands exactly that order. Last month's prompt shows that \"don't edit\" in a prompt is only a request. The Explore subagent keeps search output out of the main context, but nothing stops the main session from editing before anyone approves. Note: the current docs say plan mode blocks edits through Claude's file tools until you approve, while a shell command run during planning can still change files.",
+    optionExplanations: [
+      "Explore isolates the discovery output, but the main session then edits without an approved approach, which breaks the policy.",
+      "A prompt instruction is followed most of the time, not every time; the same kind of instruction already failed last month.",
+      "Plan mode lets Claude explore and propose before changing anything, so the senior engineer can approve the approach first.",
+      "Editing before approval breaks the policy, and if the engineer rejects the approach, the work has to be redone.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "Plan mode enables safe codebase exploration and design before committing to changes, preventing costly rework",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Permission modes",
+        url: "https://code.claude.com/docs/en/permission-modes.md",
+        quote:
+          "Edits through Claude's file tools are usually blocked until you approve the edit or the plan, but a shell command that runs during planning can change your files.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-037",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "In your monorepo, only the code under services/payments/ must use the Money type instead of floats and log through the audited logger. The payments team owns that directory through CODEOWNERS and wants to change these instructions without review by the platform team, which owns the root CLAUDE.md and the root .claude/ directory. Sessions working in other services should not carry these instructions. Where should the payments conventions live?",
+    options: [
+      "In a CLAUDE.md placed in services/payments/, which the payments team owns and which Claude picks up once it works on payments code.",
+      "In a payments.md under the root .claude/rules/ that matches services/payments/**/*, so that the conventions load only while Claude works on payments code.",
+      'In a section of the root CLAUDE.md headed "Only for services/payments/", so that Claude applies it whenever it works on payments code.',
+      "In each payments developer's ~/.claude/CLAUDE.md, so that the payments team can change the conventions without review by any other team.",
+    ],
+    correct: [0],
+    explanation:
+      "The guide's hierarchy has a directory level: a CLAUDE.md in a subdirectory carries instructions for that part of the codebase. Here it meets all three constraints: the file sits in the directory the payments team owns, it is shared through the repository, and it stays out of sessions in other services. A path-scoped rule would load at the right time too, but it lives under the root .claude/, where every change needs the platform team's review.",
+    optionExplanations: [
+      "A directory-level CLAUDE.md is shared through version control, owned by whoever owns the directory, and loads when Claude works with files there.",
+      "The rule would load at the right time, but it lives under the root .claude/, so every change needs the platform team's review.",
+      "The root CLAUDE.md loads in every session and is owned by the platform team, so it fails two of the constraints.",
+      "User-level files are not shared through version control, so other developers and automated runs working on payments code miss the conventions.",
+    ],
+    source: examGuideSource("3.1", "directory-level (subdirectory CLAUDE.md files)"),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Claude also discovers `CLAUDE.md` and `CLAUDE.local.md` files in subdirectories under your current working directory.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Instead of loading them at launch, Claude Code loads each one once Claude reads, writes, or edits another file in that subdirectory.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-038",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      'Your .claude/rules/migrations.md has paths: ["**/*.sql"] and tells Claude to wrap every change in a transaction and add a rollback section. Since it was added, pull requests show rollback sections in read-only reports under analytics/queries/ and in seed scripts under db/seeds/, and reviewers ask why reports now open transactions. All migrations live in db/migrations/ and its subfolders. What should you change?',
+    options: [
+      "Add a sentence to the rule saying that it applies to migrations only, so that Claude ignores it whenever the file it edits is a report or a seed script.",
+      "Move the rule into a CLAUDE.md in the db/ directory, so that it loads only when Claude works on database files instead of on every SQL file.",
+      'Change the pattern to "db/migrations/*.sql", so that the rule matches only the migration files that sit directly in the migrations folder.',
+      'Change the pattern to "db/migrations/**/*.sql", so that the rule loads for every migration, subfolders included, but not for reports or seeds.',
+    ],
+    correct: [3],
+    explanation:
+      "A path-scoped rule loads whenever Claude reads or edits a file that matches its pattern. **/*.sql matches every SQL file, so the migration conventions reach reports and seeds as well, and Claude applies them there. Narrowing the pattern to db/migrations/**/*.sql keeps the rule automatic for every migration, nested ones included, and out of all other SQL work. A sentence in the rule would still load it everywhere and leave the decision to Claude.",
+    optionExplanations: [
+      "The rule would still load for every SQL file, and whether Claude applies it is left to its judgment each time, which is what already fails.",
+      "db/seeds/ sits inside db/, so seed scripts would still receive the migration conventions.",
+      "A single * stays in one directory, so migrations in the subfolders of db/migrations/ would no longer get the conventions.",
+      "The pattern matches all migrations at any depth below db/migrations/ and nothing else, so reports and seeds stop receiving the rule.",
+    ],
+    source: examGuideSource(
+      "3.3",
+      ".claude/rules/ files with YAML frontmatter paths fields containing glob patterns for conditional rule activation",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Use glob patterns in the paths field to match files by extension, directory, or any combination:",
+      },
+    ],
+  },
+  {
+    id: "core-d3-039",
+    domain: "D3",
+    objectives: ["O12"],
+    scenario: "s6",
+    question:
+      'You are using Claude Code to build the date parser of your invoice extraction system. Ordinary dates come out right, but three inputs keep failing: "Q3 2025" becomes 2025-03-01, "12–14 March 2025" yields a single date, and "03/04/2025" from UK suppliers becomes 4 March. You know the exact output each should produce. Your last two messages described the problems in prose, and after each round the same inputs still failed. What should you do next?',
+    options: [
+      "Describe the three rules in more detail in one message, such as how quarters map to dates and which suppliers write the day first.",
+      "Have Claude add the three inputs with their required results to the parser's tests, then send it the failing test output after each change.",
+      "Ask Claude to interview you about date formats before it changes the parser again, so that it surfaces considerations you have not anticipated.",
+      "Paste two or three correctly parsed ordinary dates as examples, so that Claude sees the exact output format that the downstream pipeline expects.",
+    ],
+    correct: [1],
+    explanation:
+      "When specific edge cases keep failing, the most precise feedback is the input itself together with the exact output you expect. As test cases, they also make every round checkable: Claude runs them, reads which ones still fail and fixes those. More prose has already failed twice. Examples of ordinary dates show the output format, which is already correct, but say nothing about quarters, ranges or day-first dates.",
+    optionExplanations: [
+      "Prose has already been tried twice; more of it leaves the same room for interpretation as before.",
+      "Concrete inputs with expected outputs pin down each edge case, and as tests they show after every round which cases still fail.",
+      "The interview pattern surfaces considerations you have not thought of; here you already know the exact outputs you expect.",
+      "Examples of ordinary dates show a format Claude already gets right and say nothing about the three failing cases.",
+    ],
+    source: examGuideSource(
+      "3.5",
+      "Providing specific test cases with example input and expected output to fix edge case handling",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote:
+          "If you give it something that comes back pass or fail, Claude can close that loop itself.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-040",
+    domain: "D3",
+    objectives: ["O08"],
+    scenario: "s5",
+    question:
+      "A nightly CI job uses Claude Code to apply dependency updates and open pull requests. Most updates are patch or minor releases that change a version number and pass the existing tests. Next week a major release of your authentication library arrives: it drops the built-in session store, and its notes offer two replacements, a Redis adapter or signed cookies, with different hosting needs. The team wants a person to approve the approach for upgrades like this, but no extra steps for routine updates. Which TWO changes fit? (Select 2)",
+    options: [
+      "Send every update, patch releases included, through a planning step whose plan a person approves before the job applies any change.",
+      "Let the job apply patch and minor updates directly and open the pull request once the existing tests pass, without a planning step.",
+      "Let the job apply the major upgrade directly and rely on the test suite to show which of the two replacements works better.",
+      "For the major upgrade, run the job in plan mode to post the proposed approach for review, and let a follow-up run implement it after approval.",
+      "Let the job apply the major upgrade directly with the first replacement in the release notes, so that a pull request is ready for review.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "The choice depends on scope and on the approval requirement. Routine updates are well-understood changes with a clear scope, so direct execution backed by the existing tests is proportionate. The major upgrade forces a choice between two valid approaches with different infrastructure, which is what plan mode is for; posting the plan gives the team its approval, and a later run carries it out. Picking one option in direct execution skips that choice.",
+    optionExplanations: [
+      "Planning every patch release adds the extra step the team explicitly does not want for routine updates.",
+      "Version bumps that pass the existing tests are well-scoped changes, so direct execution fits.",
+      "Trying an approach directly skips the approval the team requires and risks redoing the work if the other replacement turns out better.",
+      "Plan mode fits changes with several valid approaches, and the posted plan lets a person approve it before a follow-up run changes anything.",
+      "The pull request arrives with the approach already chosen and built, so the person approves code instead of the approach and may have to reject it.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, architectural decisions, and multi-file modifications",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Common workflows",
+        url: "https://code.claude.com/docs/en/common-workflows.md",
+        quote: "For changes you want to review first, switch to plan mode.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-041",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s4",
+    question:
+      'Sessions in packages/legacy/ sometimes write Jest tests and sometimes Mocha tests. /memory lists the root CLAUDE.md, which says "use Jest", and packages/legacy/CLAUDE.md, which says "use Mocha". What fixes this?',
+    options: [
+      "Scope the root line: Jest everywhere except packages/legacy/, which uses Mocha.",
+      "Restart the sessions, since the deeper CLAUDE.md overrides the root one.",
+      "Mark the Mocha line in packages/legacy/CLAUDE.md as IMPORTANT.",
+      "Copy the Mocha line into the root CLAUDE.md, next to the Jest line.",
+    ],
+    correct: [0],
+    explanation:
+      "The deeper CLAUDE.md does not replace the root one: all files that load are joined into the context, so both instructions are present at once. When two instructions contradict each other, Claude may follow either. The fix is to remove the conflict, for example by scoping the root line so that both files agree. The guide names the levels of the hierarchy; how the files combine is described in the current docs.",
+    optionExplanations: [
+      "With the root line scoped, both files agree and nothing in the context contradicts the Mocha rule.",
+      "Loaded files are combined, not replaced, so a restart loads the same two contradicting lines again.",
+      "Emphasis does not remove the contradiction; the docs advise removing conflicting instructions instead.",
+      "Both lines would then sit in the root file, so every session in the repository would get the contradiction.",
+    ],
+    source: examGuideSource("3.1", "Diagnosing configuration hierarchy issues"),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "All discovered files are concatenated into context rather than overriding each other.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote: "if two instructions contradict each other, Claude may pick one arbitrarily.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-042",
+    domain: "D3",
+    objectives: ["O13"],
+    scenario: "s5",
+    question:
+      "Your CI job runs claude -p to implement small tickets, then resumes the same session with --resume and asks it to review its own diff before the pull request opens. The review prompt already lists the team's criteria, including null checks and error handling. Over two months this review approved 97% of the diffs, yet human reviewers later found missed null checks and unhandled error paths in 14 of them. One extra CLI call per ticket is acceptable, and the job must stay fully automated. What is the most effective change?",
+    options: [
+      "Keep resuming the session, but tell it to review like a strict senior engineer and to report at least three problems in every diff.",
+      "Run the review as a separate claude -p call in a new session that receives only the diff, the ticket and the team's review criteria.",
+      "Move the review criteria into the project CLAUDE.md, so that the resumed session applies the team's checklist more consistently in its review.",
+      "Add a human review of every pull request before the automated review runs, so that no diff depends on Claude reviewing its own work.",
+    ],
+    correct: [1],
+    explanation:
+      "The session that wrote the code reviews it with its own reasoning still in context, so it tends to confirm its choices; an independent instance that never saw that reasoning catches more. A separate claude -p call costs exactly the one extra call the stem allows and keeps the job automated. A stricter persona in the same session keeps the same blind spot, and a quota of findings adds noise instead of finding the missed issues.",
+    optionExplanations: [
+      "The reviewer still shares the author's context, and a fixed quota of findings produces filler issues rather than the missed ones.",
+      "A new session has not seen how the code was written, so it reviews the diff independently, at the cost of one extra call.",
+      "The criteria are already in the review prompt; the problem is that the reviewer is the same session that wrote the code.",
+      "A required human step breaks the requirement that the job stays fully automated.",
+    ],
+    source: examGuideSource(
+      "3.6",
+      "Session context isolation: why the same Claude session that generated code is less effective at reviewing its own changes compared to an independent review instance",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote: "A second session is also the easiest independent reviewer you can get.",
+      },
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote: "A reviewer that's asked to find problems will always find *something*.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-043",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      'Your .claude/rules/ui.md has paths: ["src/ui/**/*.ts"]. Claude applies it to hooks in src/ui/, but not to the .tsx components in src/ui/forms/. Other apps and the CSS files in src/ui/ have their own rules. Which paths value fits?',
+    options: [
+      '["src/ui/**/*"], so that every file in src/ui/ matches',
+      '["**/*.{ts,tsx}"], so that every component in the repo matches',
+      '["src/ui/**/*.{ts,tsx}"], so that both file types in src/ui/ match',
+      "No paths field, so that the rule loads in every session",
+    ],
+    correct: [2],
+    explanation:
+      "The current pattern matches only .ts files, so components in .tsx files never load the rule. Brace expansion adds the second extension in one pattern, and ** keeps nested folders such as src/ui/forms/ covered. src/ui/**/* would also pull in the CSS files, **/*.{ts,tsx} would reach the other apps, and removing paths would load the rule in every session.",
+    optionExplanations: [
+      "This matches every file type in src/ui/, including the CSS files that have their own rules.",
+      "This matches TypeScript files in every app, which brings these rules into apps that have their own.",
+      "Both extensions at any depth below src/ui/, and nothing else.",
+      "Without paths, the rule loads at launch in every session, including work on the other apps and the CSS files.",
+    ],
+    source: examGuideSource(
+      "3.3",
+      'Creating .claude/rules/ files with YAML frontmatter path scoping (e.g., paths: ["terraform/**/*"])',
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "You can specify multiple patterns and use brace expansion to match multiple extensions in one pattern:",
+      },
+    ],
+  },
+  {
+    id: "core-d3-044",
+    domain: "D3",
+    objectives: ["O12"],
+    scenario: "s4",
+    question:
+      "While working through a legacy codebase, Claude Code has found three problems: reports/export.py drops the last row of every CSV, cli/main.py has a typo in its help text, and api/cache.py builds cache keys without the user's locale. None of the fixes needs to touch another of these files, and each file has a different owner who reviews changes in their area. A colleague suggests handling all three in one detailed message to save time. How should you proceed?",
+    options: [
+      "Describe all three in one detailed message but ask for three separate commits, so that each owner can review only the commit for their file.",
+      "Have the Explore subagent map how the three modules depend on each other first, so that hidden interactions between the fixes come to light.",
+      "Start in plan mode for all three, so that Claude designs one combined approach that the three owners can approve together in one pass.",
+      "Fix them one at a time, each in its own message with its own check, and send each change to its owner as soon as it is done.",
+    ],
+    correct: [3],
+    explanation:
+      "One combined message pays off when fixes interact, because Claude can then account for how one change affects another. Here no fix touches another file and each owner reviews alone, so the problems are independent and each fix is easier to check on its own. Separate commits ease the review but still bundle three fixes into one round of work. Mapping dependencies or planning a combined approach adds effort where the stem already shows there is nothing to combine.",
+    optionExplanations: [
+      "Separate commits help the reviewers, but bundling independent fixes in one message gains nothing and makes each fix harder to verify on its own.",
+      "The fixes stay within their own files, so there are no interactions to find; this is discovery work the situation does not need.",
+      "Plan mode suits complex changes with design decisions, and a combined plan for three unrelated fixes works against separate reviews.",
+      "Independent problems are best fixed one after another, each verified and reviewed on its own.",
+    ],
+    source: examGuideSource(
+      "3.5",
+      "When to provide all issues in a single message (interacting problems) versus fixing them sequentially (independent problems)",
+    ),
+  },
+  {
+    id: "core-d3-045",
+    domain: "D3",
+    objectives: ["O20"],
+    scenario: "s4",
+    question:
+      'Your team\'s migration workflow hands the search for every call of the old PaymentClient to the Explore subagent, with the instruction "return all matches with their surrounding code, so nothing gets lost". The main session still reaches about 85% of its context before implementation starts, and design decisions from early in the session later survive only as vague summaries. Implementation needs every call site, but not the surrounding code. What should you change?',
+    options: [
+      "Ask the Explore subagent for a compact result: every call site as file and line, grouped by usage pattern, without the surrounding code.",
+      "Run the search in the main session with Grep instead, so that no detail gets lost on the way between the subagent and the main session.",
+      "Run /compact right after the search phase, so that the main session has room for implementation while the search results remain available.",
+      "Write the full search output to a file and import it into CLAUDE.md with @, so that every later session has the complete list as well.",
+    ],
+    correct: [0],
+    explanation:
+      "A subagent protects the main context only if it hands back a summary; told to return everything, it passes its verbose output straight into the main session. Asking for file and line per call site keeps what implementation needs and drops the rest. Searching in the main session makes the problem worse, /compact is the kind of summary that already blurred the design decisions, and an import loads the whole output into every session.",
+    optionExplanations: [
+      "Explore then isolates the verbose search and returns only what implementation needs, which keeps the main context free.",
+      "All search output would then land directly in the main context, which is the problem you want to solve.",
+      "Compaction is what already reduced the design decisions to vague summaries, and the search detail would be summarized the same way.",
+      "Imported files load into context together with the CLAUDE.md that references them, so every session would carry the full output.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "The Explore subagent for isolating verbose discovery output and returning summaries to preserve main conversation context",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Subagents",
+        url: "https://code.claude.com/docs/en/sub-agents.md",
+        quote: "This keeps exploration results out of your main conversation context.",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Imported files are expanded and loaded into context alongside the CLAUDE.md that references them.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-046",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "Your team is splitting up a 900-line root CLAUDE.md in a repository with 30 packages. Which TWO of these entries should become .claude/rules/ files with a paths pattern, rather than stay in the root CLAUDE.md, move into one directory's CLAUDE.md, or become a skill? (Select 2)",
+    options: [
+      "Conventions for the Dockerfiles that sit at the root of each of the 30 packages and must all follow the same base-image rules.",
+      "The build, test and lint commands that apply to every change in the repository, no matter which file is being edited.",
+      "Conventions for the generated client in packages/sdk/gen/, a single folder whose maintainers want the notes next to the code in a file they own.",
+      "Rules for the GraphQL schema files (*.graphql), which 22 of the packages each keep for the part of the schema they own.",
+      "The release checklist that a maintainer works through step by step about once a month when cutting a new version.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "Path-scoped rules fit conventions for a file type that appears in many directories: one glob pattern covers all packages, and the rule loads only when such a file is worked on. Commands needed for every change belong in the root CLAUDE.md. Conventions for one folder whose maintainers want their own file there fit a CLAUDE.md in that folder. A procedure used once a month fits a skill, which loads only when it is used.",
+    optionExplanations: [
+      "The Dockerfiles are spread across 30 directories, so one glob pattern covers them all and loads the rules only when one is edited.",
+      "These commands are needed in every session, so they belong in the always-loaded root CLAUDE.md.",
+      "The conventions apply to one folder whose maintainers want their own file there, which is what a directory-level CLAUDE.md offers.",
+      "Schema files spread across many packages are defined by file type, not by directory, so a glob pattern is the natural fit.",
+      "A step-by-step procedure used once a month fits a skill, which loads when it is needed rather than whenever a matching file is open.",
+    ],
+    source: examGuideSource(
+      "3.3",
+      "Choosing path-specific rules over subdirectory CLAUDE.md files when conventions must apply to files spread across the codebase",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "If an entry is a multi-step procedure or only matters for one part of the codebase, move it to a [skill](https://code.claude.com/docs/en/skills.md) or a [path-scoped rule](#organize-rules-with-claude/rules/) instead.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-047",
+    domain: "D3",
+    objectives: ["O12"],
+    scenario: "s6",
+    question:
+      "You use Claude Code to build parts of your document extraction system, and each of these tasks has already had one round of work. For which TWO is giving Claude two or three concrete input/output examples the most effective next step? (Select 2)",
+    options: [
+      "A retry policy for the OCR service, whose failure modes and rate limits nobody on the team has looked at yet.",
+      "Three bugs in the shared table parser, whose fixes all change how merged cells are split into columns.",
+      'Normalizing supplier names: for the same supplier, three runs returned "Müller GmbH", "Müller" and "Müller Gmbh." after your one-line rule.',
+      "Extracting invoice totals: three runs returned different totals for the same scanned invoice, whose total line is cut off in the scan.",
+      'Turning payment terms such as "net 30, 2% 10 days" into JSON: one run produced discountDays, another discount.days, a third dropped the discount.',
+    ],
+    correct: [2, 4],
+    explanation:
+      "Input/output examples work best when you know the result you want but a description in words is read differently from run to run, as with the supplier names and the payment terms. The differing totals have another cause: the value is missing from the source, so examples cannot supply it. Unknown failure modes call for the interview pattern, and interacting bugs for one detailed message that covers all of them.",
+    optionExplanations: [
+      "Nobody knows the failure modes yet, so having Claude ask questions first (the interview pattern) fits better than examples.",
+      "Fixes that interact are best described together in one detailed message, so that Claude can account for all of them at once.",
+      "You know the canonical name you want, and a few before-and-after pairs show the suffix handling more precisely than a one-line rule.",
+      "The runs differ because the total is missing from the scan, not because a description is ambiguous; examples cannot supply a value the source lacks.",
+      "The target structure is known but was read differently in each run; two or three complete input/output pairs pin down the fields and the discount.",
+    ],
+    source: examGuideSource(
+      "3.5",
+      "Providing 2-3 concrete input/output examples to clarify transformation requirements when natural language descriptions produce inconsistent results",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Examples are one of the most reliable ways to steer Claude's output format, tone, and structure.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-048",
+    domain: "D3",
+    objectives: ["O16"],
+    scenario: "s2",
+    question:
+      "You have two requirements. The team's commit-message conventions must apply for every developer and in CI runs, with nothing to copy by hand. Your personal preference for short answers, which you want in all four repositories you work in and the next one you clone, must never reach your teammates. Which TWO placements together meet both requirements? (Select 2)",
+    options: [
+      "The commit-message conventions in the CLAUDE.md at the repository root, committed so that everyone who clones the repository gets them.",
+      "The commit-message conventions in your own ~/.claude/CLAUDE.md, with a wiki page that asks every new member to copy them into theirs.",
+      "Your preference for short answers in your user-level ~/.claude/CLAUDE.md, which loads in all your projects and stays on your machine.",
+      "Your preference for short answers in a CLAUDE.local.md in this repository, which is kept out of version control through .gitignore.",
+      'The commit-message conventions in a committed .claude/rules/commits.md with paths: ["**/*.ts"], so that they load only while code changes.',
+    ],
+    correct: [0, 2],
+    explanation:
+      "Instructions reach the whole team when they live in a project-level file under version control, such as the root CLAUDE.md. Instructions in the user-level ~/.claude/CLAUDE.md apply to you in every project and are not shared. Copying from a wiki is the manual step the first requirement rules out, a CLAUDE.local.md covers only one repository, and a path pattern on TypeScript files ties commit rules to an unrelated file type.",
+    optionExplanations: [
+      "A committed project-level CLAUDE.md reaches everyone who clones the repository, with no setup on their side.",
+      "User-level files are not shared through version control, so others would have to copy them by hand, which the first requirement rules out.",
+      "The user-level file applies to all your projects and is never shared with teammates.",
+      "This keeps the preference private, but only in this one repository, not in the other repositories you work in. (CLAUDE.local.md is described in the current docs, not in the guide.)",
+      "A commit message can be written while no TypeScript file has been opened, so the rule may be missing exactly when it is needed.",
+    ],
+    source: examGuideSource("3.1", "That user-level settings apply only to that user"),
+    docs: [
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "Project architecture, coding standards, common workflows | Team members via source control",
+      },
+      {
+        label: "Claude Code docs: Memory",
+        url: "https://code.claude.com/docs/en/memory.md",
+        quote:
+          "User instructions | ~/.claude/CLAUDE.md, or CLAUDE.md in the directory you set as CLAUDE_CONFIG_DIR | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Only you (all projects)",
+      },
+    ],
+  },
+  {
+    id: "core-d3-049",
+    domain: "D3",
+    objectives: ["O08"],
+    scenario: "s4",
+    question:
+      "A ticket asks for live order-status updates in your web app. The change will probably touch only three files, but it could use WebSockets, server-sent events or polling: WebSockets need sticky sessions on the load balancer, server-sent events need a longer proxy timeout, and polling raises database load. Each infrastructure change takes the platform team about a week, so a wrong choice costs a sprint. A colleague says three files is too small for plan mode. How should you proceed?",
+    options: [
+      "Use direct execution with WebSockets and ask the platform team to set up sticky sessions now, so that the infrastructure is ready when the code is.",
+      "Use plan mode to compare the three options against your infrastructure and load, settle on one, then implement the chosen approach.",
+      "Delegate a codebase search to the Explore subagent first, then let the main session implement whichever option the subagent finds used most often.",
+      "Have Claude implement all three options behind a feature flag in direct execution, so that the platform team can choose after trying each one.",
+    ],
+    correct: [1],
+    explanation:
+      "Plan mode is not only for changes that touch many files; it is for tasks with several valid approaches and architectural consequences. Each option here needs a different infrastructure change that takes a week, so a wrong choice is exactly the costly rework that planning first avoids. Picking WebSockets without comparing commits the platform team to work that may be wasted, and building all three multiplies code that will mostly be thrown away.",
+    optionExplanations: [
+      "The choice is made without comparing the options, so a week of platform work may go into an approach that turns out wrong.",
+      "Plan mode fits a choice between approaches with different infrastructure needs, and settling it first avoids a wasted week of platform work.",
+      "Explore helps with verbose discovery, but how often a pattern appears in the code does not decide between infrastructure options.",
+      "Three implementations mean three times the work, and every option still needs its week of infrastructure change before it can be tried.",
+    ],
+    source: examGuideSource(
+      "3.4",
+      "choosing between integration approaches with different infrastructure requirements",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Permission modes",
+        url: "https://code.claude.com/docs/en/permission-modes.md",
+        quote: "Plan mode tells Claude to research and propose changes before starting the work.",
+      },
+    ],
+  },
+  {
+    id: "core-d3-050",
+    domain: "D3",
+    objectives: ["O13"],
+    scenario: "s5",
+    question:
+      "Your CI review runs claude -p with --output-format json. The posting script needs file, line and message for each finding, but they arrive as prose inside the result field. What is missing?",
+    options: [
+      "--output-format stream-json, so findings arrive as separate events",
+      "A prompt line asking for one JSON object per finding",
+      "A regex in the posting script that extracts file:line pairs from the text",
+      "--json-schema with file, line and message as required fields",
+    ],
+    correct: [3],
+    explanation:
+      "--output-format json alone wraps the run in JSON metadata, but Claude's answer is still free text in the result field. Adding --json-schema with the required fields makes Claude Code return the findings in that structure, in the structured_output field, which a script can rely on. A prompt line asks for JSON without enforcing it, stream-json streams events rather than enforcing a shape, and a regex over free text stays fragile.",
+    optionExplanations: [
+      "stream-json delivers the run as a stream of events; the answer inside is still unstructured.",
+      "An instruction in the prompt usually works but does not enforce the structure the script depends on.",
+      "A regex over free text breaks as soon as a finding is phrased differently; nothing enforces the structure.",
+      "With a schema, the findings come back in a defined structure in the structured_output field.",
+    ],
+    source: examGuideSource(
+      "3.6",
+      "--output-format json and --json-schema CLI flags for enforcing structured output in CI contexts",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Headless / programmatic usage",
+        url: "https://code.claude.com/docs/en/headless.md",
+        quote:
+          "To get output conforming to a specific schema, use --output-format json with --json-schema and a JSON Schema definition.",
+      },
+      {
+        label: "Claude Code docs: Headless / programmatic usage",
+        url: "https://code.claude.com/docs/en/headless.md",
+        quote:
+          "The response includes metadata about the request (session ID, usage, etc.) with the structured output in the `structured_output` field.",
+      },
+    ],
+  },
 ];
