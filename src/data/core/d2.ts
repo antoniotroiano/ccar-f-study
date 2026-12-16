@@ -1128,9 +1128,9 @@ export const D2_QUESTIONS: Question[] = [
       'Your team\'s deployment MCP server, used in Claude Code, returns errors as {"message": "..."} with a clear human-readable text. Session logs show two problems: Claude repeats calls that failed because a config key is not allowed, unchanged, up to six times; and it gives up at once when a deployment lock is briefly held by another job, although a second attempt a few seconds later would succeed. Which two fields should the server add to its errors? (Select 2)',
     options: [
       "A stack_trace field with the server's full exception trace, so that Claude can see exactly where in the server code the request failed.",
-      "An errorCategory field such as transient, validation or permission, so that Claude knows whether to fix its input or wait and try again.",
+      "A field that classifies the failure, for example as a temporary condition, invalid input or missing access, so that Claude knows whether to change its input or wait.",
       "A retry_after_seconds field set to 5 on every error, so that Claude always waits briefly before it calls the deployment tool again.",
-      "An isRetryable boolean, so that Claude can tell at once whether repeating the same call could succeed or will fail in the same way again.",
+      "A true/false field that says whether sending the same call again could succeed, so that Claude stops repeating calls that will fail the same way.",
       "A support_contact field naming the team that owns the server, so that Claude can tell the developer whom to ask when a call fails.",
     ],
     correct: [1, 3],
@@ -1629,7 +1629,7 @@ export const D2_QUESTIONS: Question[] = [
     objectives: ["O36"],
     scenario: "s3",
     question:
-      'Your research coordinator used to misroute 30% of requests between inspect_corpus_file, which works on files already in the corpus, and search_web. Three other agents call inspect_corpus_file by name. You rewrote both descriptions with input formats, example requests and boundaries, and misrouting fell to 12%. Almost every remaining error is a request containing the word "paper", such as "find recent papers on battery recycling", which goes to inspect_corpus_file with an invented document ID. What is the best next step?',
+      'Your research coordinator used to misroute 30% of requests between inspect_corpus_file, which works on files already in the corpus, and search_web. Three other agents call inspect_corpus_file by name. You rewrote both descriptions with input formats, example requests and boundaries, and misrouting fell to 12%. Almost every remaining error is a request containing the word "paper", such as "find recent papers on battery recycling", which goes to inspect_corpus_file with an invented document ID. When the same requests are sent with only the two tool descriptions and no system prompt, they route correctly. What is the best next step?',
     options: [
       "Have inspect_corpus_file reject unknown document IDs with an error that tells the coordinator to use search_web for new material instead.",
       "Rename inspect_corpus_file to read_stored_corpus_file, so that the tool name stresses even more that it only works on stored files.",
@@ -1642,20 +1642,13 @@ export const D2_QUESTIONS: Question[] = [
     optionExplanations: [
       "This catches the mistake after a wasted call and an invented ID; the cause of the misrouting stays in place.",
       "Three other agents call the tool by name, and a new name does not counter an instruction that pulls one word toward this tool.",
-      "Keyword lists make routing depend on words rather than intent and do not remove whatever is pulling paper requests toward analysis.",
+      "Keyword lists make routing depend on words rather than intent, and the test without the system prompt shows that the descriptions already route these requests correctly.",
       "Errors that cluster around one word after a description rewrite point to the system prompt, whose wording can override good descriptions.",
     ],
     source: examGuideSource(
       "2.1",
       "Reviewing system prompts for keyword-sensitive instructions that might override well-written tool descriptions",
     ),
-    docs: [
-      {
-        label: "Claude API docs: Tool use overview",
-        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md",
-        quote: "This boundary is steerable through your system prompt.",
-      },
-    ],
   },
   {
     id: "core-d2-048",
@@ -1695,23 +1688,21 @@ export const D2_QUESTIONS: Question[] = [
   {
     id: "core-d2-049",
     domain: "D2",
-    objectives: ["O36"],
+    objectives: [],
     scenario: "s5",
     question:
-      'Your CI agent uses two MCP tools: review_code ("Reviews code changes.") returns findings on a pull request\'s diff, and review_changes ("Reviews the changes.") submits an approval on the pull request. Team policy has the agent approve dependency bumps once all checks pass. In 9 of 200 runs it approved feature pull requests when it meant to analyze them, and twice it analyzed a dependency bump without approving it. Which two changes address this most directly? (Select 2)',
+      'Your CI agent uses two MCP tools: review_code ("Reviews code changes.") returns findings on a pull request\'s diff, and review_changes ("Reviews the changes.") submits an approval on the pull request. Team policy has the agent approve dependency bumps once all checks pass. Two release scripts call review_changes by name, so its name must stay. In 9 of 200 runs the agent approved feature pull requests when it meant to analyze them, and twice it analyzed a dependency bump without approving it. Which change addresses this most directly?',
     options: [
       "Remove review_changes from the CI agent, so that it can no longer approve any pull request by mistake while it is analyzing a diff.",
-      "Rename review_changes to approve_pull_request, so that the name itself says the tool submits an approval rather than producing a review.",
       "Add a rule to the system prompt that the agent must always call review_code before review_changes on every pull request it handles.",
       "Rewrite both descriptions: one returns findings and changes nothing, the other submits an approval and is used only after all checks pass.",
       "Add a PostToolUse hook that withdraws an approval whenever the checks of that pull request have not passed yet at the time of the call.",
     ],
-    correct: [1, 3],
+    correct: [2],
     explanation:
-      "Two tools with near-identical names and descriptions invite misrouting in both directions, and here one of them changes the pull request. Renaming the approval tool and describing what each tool does, and when to use it, removes the overlap at its source. Removing the tool would break the policy for dependency bumps, an ordering rule does not tell the agent which tool approves, and a hook that undoes approvals acts after the wrong call.",
+      "Two tools with near-identical descriptions invite misrouting in both directions, and here one of them changes the pull request. Since the name must stay, the descriptions have to carry the difference: one returns findings and changes nothing, the other submits an approval and is used only after all checks pass. Removing the tool breaks the policy for dependency bumps, an ordering rule does not say which tool approves, and a hook that undoes approvals acts after the wrong call.",
     optionExplanations: [
       "Team policy requires the agent to approve dependency bumps, so it still needs a tool that submits approvals.",
-      "A name that states the action separates approving from analyzing and makes accidental approvals much less likely.",
       "An order of calls does not explain what either tool does, so the agent can still pick the wrong one for its intent.",
       "Descriptions that state the effect and the condition for each tool give the agent a clear basis for choosing.",
       "The hook reacts after an approval was already submitted and does nothing about analyses that should have been approvals.",
@@ -1780,7 +1771,7 @@ export const D2_QUESTIONS: Question[] = [
     ],
     correct: [0],
     explanation:
-      "With identical tool sets, the extraction agent can post what it extracted and skip the checks that belong to validation, which is what the traces show. Giving each agent only the tools of its role restores the order by design. A prompt rule is only probabilistic, a schema check catches malformed records but not totals that disagree with their line items, and tool_choice for one agent cannot stop another agent from calling its tools.",
+      "With identical tool sets, the extraction agent can post what it extracted and skip the checks that belong to validation, which is what the traces show. Giving each agent only the tools of its role restores the order by design: the only agent that can post is the one that runs the checks. A prompt rule is only probabilistic, a schema check catches malformed records but not totals that disagree with their line items, and tool_choice for one agent cannot stop another agent from calling its tools.",
     optionExplanations: [
       "Without the posting tool, the extraction agent cannot post, so every record passes the validation agent's checks first.",
       "A schema checks structure and types; a total that disagrees with its line items can still be perfectly valid against the schema.",
@@ -1848,7 +1839,7 @@ export const D2_QUESTIONS: Question[] = [
     ],
     correct: [0],
     explanation:
-      "A failing assertion is a successful run of the tool (general testing practice, by analogy to the guide's valid empty results): the tests ran and produced an answer the agent should act on, so it belongs in a normal result with the details. A container that has not started means the tests never ran, which is a temporary failure worth retrying and no evidence against the tests. Reporting both outcomes the same way is what leads the agent to fix tests that were correct.",
+      "A failing assertion means the tool worked: the tests ran and produced an answer the agent should act on, so it belongs in a normal result with the details. A container that has not started means the tests never ran, which is a temporary failure worth retrying and no evidence against the tests. Reporting both outcomes the same way is what leads the agent to fix tests that were correct.",
     optionExplanations: [
       "Test results with details let the agent fix real failures, and a retryable error for the container stops it from rewriting correct tests.",
       "An exit code leaves the agent to decode the meaning, and a valid test result is still reported as a tool failure.",

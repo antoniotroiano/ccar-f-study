@@ -1693,7 +1693,7 @@ export const D1_QUESTIONS: Question[] = [
       "You are redesigning your support agent, which follows a hand-built decision tree: messages with refund keywords trigger get_customer, lookup_order and process_refund in that order, and anything that fits no branch goes to escalate_to_human. Logs show that 31% of tickets reach that fallback, many of them mixed requests the tools could resolve. The new loop must also know reliably when to hand a reply back to the customer. Which two design choices fit? (Select 2)",
     options: [
       "Keep the decision tree, and add branches for the mixed requests that appear most often in the fallback logs, so that fewer tickets reach escalation.",
-      "Give Claude the tools with clear descriptions, and let it choose each next call from the results so far and decide when the request is resolved.",
+      "Let Claude read each tool result and decide whether another tool is needed and which one, using the tool descriptions to tell them apart.",
       "Cap every ticket at six tool calls and send the reply at that point, since the longest ticket in last month's logs needed six calls.",
       'Send the reply once Claude\'s text contains a closing phrase such as "Is there anything else I can help with?", so that tickets close promptly.',
       "Keep running the tools Claude requests and calling it again, and send the reply only once Claude ends its turn without a tool request.",
@@ -1872,7 +1872,7 @@ export const D1_QUESTIONS: Question[] = [
     objectives: ["O10"],
     scenario: "s4",
     question:
-      'Engineers ask your exploration coordinator questions like "Where is the invoice PDF generated?", which it answers well. For "Map everywhere customer email addresses are stored or sent", the trace shows three task prompts: "emails in data models", "emails in API handlers" and "emails in background jobs". The privacy team later finds a message queue, an analytics export and two third-party webhooks that the report never mentions. Most requests are narrow, and their cost must not rise. What should you change?',
+      'Engineers ask your exploration coordinator questions like "Where is the invoice PDF generated?", which it answers well. For "Map everywhere customer email addresses are stored or sent", the trace shows the same three task prompts that the coordinator creates for every request: data models, API handlers and background jobs. The privacy team later finds a message queue, an analytics export and two third-party webhooks that the report never mentions. Most requests are narrow, and their cost must not rise. What should you change?',
     options: [
       "Split every request into eight subagent tasks that together cover all areas of the platform, so that broad requests can no longer miss an area.",
       "Add a refinement round in which the coordinator asks each of the three subagents to search its own area again in more depth.",
@@ -1896,35 +1896,41 @@ export const D1_QUESTIONS: Question[] = [
   {
     id: "core-d1-056",
     domain: "D1",
-    objectives: ["O03"],
+    objectives: [],
     scenario: "s3",
     question:
-      'Before delegating, your research coordinator spends 20 minutes with an analyst agreeing on scope: EU data only, studies from 2021 on, and not the OECD report the analyst already has. It then calls the search subagent with "Find the strongest sources for this research question." The results are mostly US studies from 2017 to 2020 and include the OECD report. Every question comes with a different scope, the coordinator\'s conversation is now 90,000 tokens, and searches must stay cheap. What should you change?',
+      "To cut latency, you gave your research coordinator the same web search and document tools its subagents use. Its system prompt still says to delegate all research. Traces now show the coordinator running about half of the searches itself. On broad topics its conversation grows past 140,000 tokens, it loses track of which subtopics are already covered, and two subagents are sometimes sent the same subtopic. Report quality matters more than the latency gain. What is the most effective change?",
     options: [
-      "Spawn the search subagent as a fork of the coordinator's conversation, so that it starts with everything the analyst and the coordinator agreed on.",
-      "Add the scope rules to the search subagent's system prompt in its AgentDefinition, so that every search applies them from the start.",
-      "Have the coordinator write the agreed scope into the task it sends, for example EU only, from 2021, and the OECD report excluded.",
-      "Let the search subagent ask the analyst directly whenever a task is unclear, so that it can settle the scope before it searches.",
+      "Let the coordinator's conversation be summarized automatically once it passes 100,000 tokens, so that it keeps enough room to track the covered subtopics.",
+      "Keep the tools, and add a shared progress file in which the coordinator and every subagent record each subtopic they have already searched.",
+      "Take the research tools away from the coordinator, so that it only splits the work, hands it out and combines the results it gets back.",
+      "Move the coordinator to a model with a larger context window, so that the search results of broad topics fit in without pushing out its plan.",
     ],
     correct: [2],
     explanation:
-      'A subagent starts with its own context and does not inherit the coordinator\'s conversation, so "this research question" reached it without any of the agreed limits. The coordinator has to state the scope in the task itself. A fork would carry the agreements, but also all 90,000 tokens into every search, which breaks the cost constraint. A fixed system prompt cannot hold a scope that changes with every question.',
+      "A coordinator's job is to break the topic down, delegate and combine the results. Each subagent works in its own context and returns only its final message, so raw search results never reach the coordinator. With the research tools, the coordinator does the work itself, its context fills with that raw material, and it loses the overview it needs to assign subtopics. A progress file tracks subtopics but leaves the coordinator's context full of raw results.",
     optionExplanations: [
-      "A fork inherits the scope, but each search would carry the coordinator's whole 90,000-token conversation.",
-      "The AgentDefinition is the same for every call, while the scope differs per question.",
-      "The task prompt is what the subagent receives, so the limits apply at the cost of a few lines.",
-      "Direct contact bypasses the coordinator, which then loses control of what was agreed, and every search waits for the analyst.",
+      "Summarizing older history can drop exactly the details of what is covered, and the raw search results keep arriving in the coordinator's context.",
+      "The file helps with tracking, but the coordinator still fills its own context with raw search results and keeps doing the subagents' work.",
+      "Without research tools the coordinator can only delegate, and the subagents' isolated contexts keep the raw material out of its conversation.",
+      "A larger window postpones the limit, but accuracy and recall drop as the context grows, so a crowded coordinator still loses track.",
     ],
     source: examGuideSource(
       "1.2",
-      "How subagents operate with isolated context—they do not inherit the coordinator's conversation history automatically",
+      "The role of the coordinator in task decomposition, delegation, result aggregation",
     ),
     docs: [
       {
         label: "Agent SDK docs: Subagents",
         url: "https://code.claude.com/docs/en/agent-sdk/subagents.md",
         quote:
-          "each subagent runs in its own conversation, which starts fresh unless the subagent is a fork.",
+          "intermediate tool calls and results stay inside the subagent; only its final message returns to the parent.",
+      },
+      {
+        label: "Claude API docs: Context windows",
+        url: "https://platform.claude.com/docs/en/build-with-claude/context-windows.md",
+        quote:
+          "As token count grows, accuracy and recall degrade, a phenomenon known as *context rot*.",
       },
     ],
   },
@@ -2122,23 +2128,23 @@ export const D1_QUESTIONS: Question[] = [
     objectives: [],
     scenario: "s1",
     question:
-      "Your support agent escalates mid-process when a case needs a supervisor, and supervisors see only the handoff note, never the conversation. Last month, 6% of escalated refund cases ended with the customer refunded twice, and in 40% of cases supervisors spent their first minutes re-interviewing the customer. Supervisors aim to close a case within three minutes. Which two additions to the handoff note address these problems? (Select 2)",
+      "Your support agent escalates mid-process when a case needs a supervisor, and supervisors see only the handoff note, never the conversation. Last month, 6% of escalated refund cases ended with the customer refunded twice, and in 40% of cases supervisors spent their first minutes working out how much was still owed and what to do next. Supervisors aim to close a case within three minutes. Which two additions to the handoff note address these problems? (Select 2)",
     options: [
       "The actions already completed, with amounts and transaction IDs, for example a partial refund of $40 on order 7731.",
       "The full conversation transcript pasted below the note, so that the supervisor has every detail of the exchange at hand.",
       "A prefilled refund form for the full order amount, so that the supervisor can pay the customer with a single click.",
-      "The agent's diagnosis of what went wrong in this case, together with the tool results that support that diagnosis.",
+      "The recommended next step with the amount still owed, for example a refund of the remaining $35 on order 7731.",
       "A request that the customer repeat their account details to the supervisor, so that identity is confirmed once more.",
     ],
     correct: [0, 3],
     explanation:
-      "A human who cannot see the transcript needs a structured summary that stands on its own. The duplicate refunds show that the note lacks what has already been done, with amounts and IDs; the re-interviews show that it lacks the root cause the agent worked out. A pasted transcript contains both, but the supervisor has to dig them out, which breaks the three-minute target and is exactly what a compiled summary avoids.",
+      "A human who cannot see the transcript needs a structured summary that stands on its own. The duplicate refunds show that the note lacks what has already been done, with amounts and IDs; the lost minutes show that it lacks the recommended next step with the amount still open. A pasted transcript contains both, but the supervisor has to dig them out, which breaks the three-minute target and is exactly what a compiled summary avoids.",
     optionExplanations: [
       "Completed actions with amounts and IDs tell the supervisor that part of the refund has already been paid, which prevents the second refund.",
       "The facts are in there somewhere, but the supervisor has to read the whole exchange to find them, which does not fit a three-minute case.",
       "A form for the full amount invites exactly the second payment that the double refunds show, since part may already be paid.",
-      "The diagnosis, backed by tool results, answers the question supervisors currently ask the customer again.",
-      "Repeating identity checks moves work to the customer and fixes neither the double refunds nor the missing diagnosis.",
+      "The recommended action with the open amount tells the supervisor what to do without reconstructing the case.",
+      "Repeating identity checks moves work to the customer and fixes neither the double refunds nor the missing next step.",
     ],
     source: examGuideSource(
       "1.4",
@@ -2265,13 +2271,13 @@ export const D1_QUESTIONS: Question[] = [
     ],
     correct: [1, 3],
     explanation:
-      "Hooks fit rules whose occasional failure is not acceptable, because a prompt rule skipped in 1 of 400 runs will eventually fail. A quoted credential is exposed the moment the comment is posted, and a push to the default branch skips the human decision every merge needs. A suggestion to delete a test sounds strict, but it is only a comment that a human can ignore. A summary line costs little when missed, and whether reasoning is good is a judgment a hook cannot check.",
+      "Hooks fit rules whose occasional failure is not acceptable, because a prompt rule skipped in 1 of 400 runs will eventually fail. A quoted credential is exposed the moment the comment is posted, and a push to the default branch skips the human decision every merge needs. A suggestion to delete a test sounds strict, but it is only a comment that a human can ignore. A summary line costs little when missed, and well-explained reasoning is a quality goal that does no harm when it falls short now and then, so neither needs a guarantee.",
     optionExplanations: [
       "A missing summary line makes one comment less tidy; prompt guidance is enough for that.",
       "A leaked credential cannot be taken back, so the rule needs a guarantee, not a high compliance rate.",
       "It sounds strict, but humans decide every merge, so a bad suggestion does no harm before a person reads it.",
       "A push to the default branch bypasses the human merge decision, so it must be blocked every time, not only usually.",
-      "Judging whether the reasoning is sound needs judgment, which a rule-based hook cannot provide; it stays in the prompt.",
+      "A thin explanation weakens one comment but harms nothing before a human reads it, so prompt guidance is enough; it needs no guarantee.",
     ],
     source: examGuideSource(
       "1.5",
@@ -2538,28 +2544,28 @@ export const D1_QUESTIONS: Question[] = [
   {
     id: "core-d1-075",
     domain: "D1",
-    objectives: ["O02"],
+    objectives: [],
     scenario: "s5",
     question:
-      "Your nightly CI job continues a long code-health review of the monorepo by resuming the previous night's session by its ID. On the new ephemeral runners, the resume fails because the session cannot be found. On the old persistent runner it worked, but reviews often cited functions that the day's 40 to 80 merged commits had changed or removed; those commits touch most modules the review covers. What should the nightly job do instead?",
+      "Your nightly CI job continues a long code-health review of the monorepo by resuming the previous night's session by its ID. The team has moved all CI to ephemeral runners, and there the resume fails because the session cannot be found. On the old persistent runner it worked well: the review builds on earlier findings, the day's three to five merged commits rarely touch the modules it covers, and engineers regularly resume the session to ask follow-up questions about the files and reasoning behind a finding, which a findings report would not carry. What should the nightly job do?",
     options: [
-      "Cache the session files between runs on the ephemeral runners, so that the resume works again as it did on the old runner.",
-      "Have each run write its findings to a report, and pass that report to the next night's run, which starts without old history.",
-      "Resume as before and pass the list of merged commits, so that Claude re-checks only the files that these commits touched.",
+      "Have each run write its findings to a report and pass it to the next night's run, which then starts without the earlier history.",
+      "Move the job back to a single persistent runner, so that the session files stay on the machine that created them.",
+      "Persist the session between runs, through a session store or by saving and restoring the session file, so that any runner can resume it.",
       "Use --continue instead of the session ID, so that the job always picks up the most recent review session on the runner.",
     ],
-    correct: [1],
+    correct: [2],
     explanation:
-      "Resuming pays off when the earlier context is still mostly valid. Here the daily commits touch most modules, so the old tool results are largely stale, which is what produced citations of changed functions. A structured summary carries the findings forward without the stale results and does not depend on session files surviving on a runner. Caching the files restores the old behaviour, stale citations included, and a targeted re-check still means re-reading most of the code.",
+      "Resuming fits when the earlier context is still mostly valid, as here: few commits touch the covered modules, and engineers rely on the full reasoning behind each finding. The resume fails only because session files are local to the machine that created them. A session store or a saved session file lets any ephemeral runner resume. A summary report would also work across runners, but it drops the reasoning engineers ask about.",
     optionExplanations: [
-      "The resume would work again, but the stale tool results that caused wrong citations would come back with it.",
-      "The findings carry over without stale tool results, and nothing depends on session files staying on a runner.",
-      "Targeted re-checks suit a few changes; here most modules changed, and the session is not even found on the new runners.",
-      "On an ephemeral runner there is no earlier session to continue, and on a persistent one the results would still be stale.",
+      "The docs note that passing results into a fresh session is often more robust than moving transcripts, but here the context is still valid and engineers rely on the reasoning behind each finding, which the report drops.",
+      "This would work, but the team has moved all CI to ephemeral runners, so it undoes that decision instead of solving the problem.",
+      "With the session stored outside the runner, the resume works on any machine and keeps the still-valid context.",
+      "On a fresh ephemeral runner there is no earlier session to continue, so --continue fails in the same way.",
     ],
     source: examGuideSource(
       "1.7",
-      "Why starting a new session with a structured summary is more reliable than resuming with stale tool results",
+      "Choosing between session resumption (when prior context is mostly valid)",
     ),
     docs: [
       {
@@ -2571,7 +2577,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Agent SDK docs: Sessions",
         url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
         quote:
-          "Capture the results you need (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt.",
+          "To resume a session on a different host (CI workers, ephemeral containers, serverless), pass a session store or move the session file.",
       },
     ],
   },
@@ -2761,16 +2767,16 @@ export const D1_QUESTIONS: Question[] = [
     options: [
       "First find which call types cost most per resolved ticket, start there, and revise the plan as results come in.",
       "Apply one fixed checklist of savings to every component, in the same order each time.",
-      "Review each conversation on its own, then merge all results in one integration pass.",
+      "Ask each team to estimate the savings in its own component, then implement the proposals with the largest estimates first and keep that order.",
       "Move the call type that is easiest to change to a smaller model first, then measure and continue.",
     ],
     correct: [0],
     explanation:
-      "Cutting spend across a whole platform is an open-ended task: nobody knows yet where the money goes or which changes affect resolution. Mapping the spend first, starting with the largest items and revising the plan as findings come in puts effort where it pays off. A fixed checklist spends equal effort everywhere, per-item passes with an integration pass suit predictable reviews, and starting with whatever is easiest to change may save little while still risking the resolution target.",
+      "Cutting spend across a whole platform is an open-ended task: nobody knows yet where the money goes or which changes affect resolution. Mapping the spend first, starting with the largest items and revising the plan as findings come in puts effort where it pays off. A fixed checklist spends equal effort everywhere, unchecked estimates rank by guesses and never adapt to what the first changes reveal, and starting with whatever is easiest to change may save little while still risking the resolution target.",
     optionExplanations: [
       "Finding the costly parts first, then prioritizing and adapting, fits a task whose structure is not known yet.",
       "A fixed sequence ignores where the spend actually is and what each step reveals.",
-      "Per-item passes plus an integration pass suit predictable reviews, not finding where savings lie.",
+      "It ranks by impact, but the estimates are unchecked and the plan never adapts to what the first changes reveal.",
       "Ease of change says nothing about where the spend is; the first step may save little and still affect resolution.",
     ],
     source: examGuideSource(

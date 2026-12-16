@@ -55,7 +55,7 @@ Markenversprechen über die vorhandenen App-Icons (`public/icons/`) hinaus.
 
 ## Evidence on Hand
 
-- 179 Kernfragen (`src/data/core/`) mit Quellenzitaten, Zweitprüfung durch KI (kein Check durch einen Menschen).
+- 300 Kernfragen (`src/data/core/`) mit Quellenzitaten, Zweitprüfung durch KI (kein Check durch einen Menschen).
 - Lernnotizen und Deep Dives für alle 30 Task Statements, Karteikarten, zwölf Exam-Guide-Beispielfragen.
 - Keine Nutzerzahlen, Rezensionen oder Testimonials vorhanden; keine erfinden.
 

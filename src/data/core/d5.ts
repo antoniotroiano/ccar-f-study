@@ -986,27 +986,27 @@ export const D5_QUESTIONS: Question[] = [
     id: "core-d5-034",
     domain: "D5",
     objectives: [],
-    scenario: "s6",
+    scenario: "s1",
     question:
-      'Your extraction coordinator sends each long contract to an extraction subagent. For a 60-page lease, the subagent extracted every field from pages 1 to 40, but OCR timed out twice on pages 41 to 60, which are low-resolution scans. It returned "extraction failed". The coordinator re-queued the whole contract three times with the same result and then sent it to manual review, where a reviewer re-keyed all 60 pages. How should the subagent report this failure?',
+      "Your support coordinator hands order questions to an order subagent. When lookup_order times out, the subagent answers from a nightly 02:00 snapshot and returns the result like any other. In 2% of conversations, customers were told an order had not shipped although it left the warehouse that morning; every such case followed a lookup_order timeout. Most questions concern older orders, for which the snapshot is accurate, and the order backend is already near capacity at peak hours. What should change?",
     options: [
-      "Return the fields from pages 1 to 40 as a successful record and leave the other fields empty, so that the contract moves on without delay.",
-      "Return the fields from pages 1 to 40, note that OCR timed out twice on scanned pages 41 to 60, and suggest a sharper OCR pass.",
-      "Return a numeric error code such as EXT-17 that the coordinator maps to a description, so that each kind of failure has one consistent label.",
-      "Return the raw OCR output of all 60 pages, including the unreadable text, so that the coordinator can judge the quality of each page itself.",
+      "Remove the snapshot fallback and return an error whenever lookup_order times out, so that the agent never answers from data that may be outdated.",
+      "Keep the fallback, but return such results marked as 02:00 snapshot data after a failed live lookup, so that the coordinator knows what it has.",
+      "Refresh the snapshot every hour instead of every night, so that an answer from the fallback is never more than an hour behind the live system.",
+      "Have a second subagent repeat each order lookup, and let the coordinator compare both answers before it replies to the customer.",
     ],
     correct: [1],
     explanation:
-      "The coordinator can only choose a sensible recovery if it knows what failed, what was tried and what already exists. With the finished fields, the affected pages, the two attempts and a possible next step, it can send just pages 41 to 60 to better OCR or to a reviewer instead of re-queuing the whole contract. A bare error code names the kind of failure but still throws away the partial work.",
+      "The subagent turns a failed live lookup into what looks like a normal answer, so the coordinator cannot tell current data from a copy that is hours old. That hides the failure just like returning an empty result as success. Keeping the snapshot but saying that the live lookup failed lets the coordinator use it for older orders and treat today's status as unconfirmed. Dropping the fallback throws away answers that are right for most questions.",
     optionExplanations: [
-      "Marking a partial record as success hides the 20 missing pages, so nobody knows that fields are absent until much later.",
-      "The partial results, the failed pages, the attempts and a suggested alternative let the coordinator recover only what is missing.",
-      "A code tells the coordinator what kind of failure occurred, but not which pages, what was tried or which fields are already done.",
-      "Raw OCR text pushes the subagent's work onto the coordinator and still does not say clearly what failed or what to try next.",
+      "The failure becomes visible, but the coordinator loses data that is accurate for most questions, so far fewer of them can be answered during a timeout.",
+      "The coordinator learns that the live lookup failed and how old the data is, so it can rely on the snapshot only where that is safe.",
+      "Hourly exports add load to a backend that is already near capacity, and a fallback result still looks exactly like a live one.",
+      "Each lookup doubles the load on the backend, and the second subagent runs into the same timeouts and the same snapshot.",
     ],
     source: examGuideSource(
       "5.3",
-      "Returning structured error context including failure type, what was attempted, partial results, and potential alternatives to enable coordinator recovery",
+      "Having subagents implement local recovery for transient failures and only propagate errors they cannot resolve, including what was attempted and partial results",
     ),
   },
   {
@@ -1046,16 +1046,16 @@ export const D5_QUESTIONS: Question[] = [
     question:
       'Your billing subagent hits a rate limit after 9 of 24 monthly invoices and reports only "billing history unavailable". Which addition best lets the support agent still answer the customer now?',
     options: [
-      "The full HTTP response headers returned by the billing API.",
-      "A severity level from 1 to 5 for the failure.",
+      "The 429 status and the Retry-After value of 60 seconds from the billing API.",
+      "A severity of 4 on a scale from 1 to 5 for this failure.",
       "The 9 invoices it fetched and the 15 months still missing.",
-      "How many retries it made before it gave up.",
+      "That it retried three times over 40 seconds before it gave up.",
     ],
     correct: [2],
     explanation:
-      "A generic status hides what the support agent needs most to keep helping: what already arrived and what is missing. With the nine invoices and the list of missing months, the agent can answer from what it has and tell the customer what is still open. Raw headers and a severity level add detail without telling the agent what it can use, and a retry count says what was tried but not what was found.",
+      "A generic status hides what the support agent needs most to keep helping: what already arrived and what is missing. With the nine invoices and the list of missing months, the agent can answer from what it has and tell the customer what is still open. A wait time and a severity level add detail without telling the agent what it can use, and a retry count says what was tried but not what was found.",
     optionExplanations: [
-      "Raw headers are low-level detail the agent cannot turn into an answer for the customer.",
+      "A wait time helps a later retry, but it gives the agent nothing to tell the customer now.",
       "A severity level is abstract and says nothing about which invoices are available.",
       "The partial results and the gap let the agent answer now and say clearly what is still missing.",
       "Knowing what was attempted helps a little, but without the partial results the agent still has nothing to answer from.",

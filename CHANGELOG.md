@@ -6,6 +6,38 @@ While the version starts with `0.`, the app is in its early phase: `minor` for n
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
 
+## 0.7.0 (2026-12-16)
+
+**New**
+
+- **121 more questions:** the core catalog grows from 179 to 300 questions. D1 47 → 81, D2 27 → 54, D3 35 → 60,
+  D4 37 → 60, D5 33 → 45, close to the weights of the Exam Guide. Every task statement now has at least 8 questions
+  (7 in D5), and every scenario at least 49. Select 2 questions: 57 of 300 (19 %, before 23 of 179, 13 %). The share
+  in the real exam is not published, so this is only a guide. The domain catalogs pick up the new questions on their own.
+- **Second AI review of the new questions:** all 121 new questions had a second AI review against the docs, which
+  also looked for two questions testing the same decision. No answer key was found wrong. One explanation (hooks and
+  judgment) and a few smaller texts were corrected, 16 questions got sharper options or a new angle, and 7 were
+  replaced because another question already tested the same decision. Every question now shows "Second AI review of
+  <date>: no objections". As before, this is not a check by a person.
+
+**Changed**
+
+- **Exam Guide v1.1:** the app now cites the Exam Guide v1.1 (valid from November 2026). Domains, weights, task
+  statements, scenarios and sample questions are the same as in v1.0; only registration, ID and support changed.
+- **Docs refreshed:** the cached product docs behind the source quotes were fetched again. Quotes that changed wording
+  were updated, a few questions got a new source, and explanations follow the current docs (plan mode, `/context`,
+  globs). Some flashcards, glossary terms and study notes were adjusted the same way.
+
+**Good to know after the update**
+
+- **No progress is lost.** Boxes, answers, exams and backups stay as they are; no question id changed and no storage
+  key is new.
+- **Some figures drop, because the new questions start without a box.** The share of safe questions, the "seen"
+  coverage of the ready indicator (goal 80 % of the catalog), the domain badges and the second level of the
+  syllabus badge (they ask for every question), and "complete" on the Notes page all count against 300 questions now. If
+  you had seen all 179, you are at about 60 % coverage. The heatmap colours, the domain lights and your mock exam
+  results do not change, because they are worked out from the answers you gave.
+
 ## 0.6.0 (2026-12-15)
 
 **New**

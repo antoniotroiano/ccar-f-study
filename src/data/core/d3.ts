@@ -1757,7 +1757,7 @@ export const D3_QUESTIONS: Question[] = [
     options: [
       "Use direct execution with WebSockets and ask the platform team to set up sticky sessions now, so that the infrastructure is ready when the code is.",
       "Use plan mode to compare the three options against your infrastructure and load, settle on one, then implement the chosen approach.",
-      "Delegate a codebase search to the Explore subagent first, then let the main session implement whichever option the subagent finds used most often.",
+      "Use direct execution with server-sent events, since a three-file change is well-scoped and the proxy timeout is the smallest infrastructure change.",
       "Have Claude implement all three options behind a feature flag in direct execution, so that the platform team can choose after trying each one.",
     ],
     correct: [1],
@@ -1766,7 +1766,7 @@ export const D3_QUESTIONS: Question[] = [
     optionExplanations: [
       "The choice is made without comparing the options, so a week of platform work may go into an approach that turns out wrong.",
       "Plan mode fits a choice between approaches with different infrastructure needs, and settling it first avoids a wasted week of platform work.",
-      "Explore helps with verbose discovery, but how often a pattern appears in the code does not decide between infrastructure options.",
+      "File count alone does not make a change well-scoped; the choice between approaches with different infrastructure needs is what calls for plan mode.",
       "Three implementations mean three times the work, and every option still needs its week of infrastructure change before it can be tried.",
     ],
     source: examGuideSource(
@@ -1784,24 +1784,24 @@ export const D3_QUESTIONS: Question[] = [
   {
     id: "core-d3-050",
     domain: "D3",
-    objectives: ["O13"],
+    objectives: [],
     scenario: "s5",
     question:
-      "Your CI review runs claude -p with --output-format json. The posting script needs file, line and message for each finding, but they arrive as prose inside the result field. What is missing?",
+      "Your CI review runs claude -p with --output-format json and a --json-schema requiring file, line and message. Some runs crash the posting script: the response has no structured_output field. What should the script do?",
     options: [
-      "--output-format stream-json, so findings arrive as separate events",
-      "A prompt line asking for one JSON object per finding",
-      "A regex in the posting script that extracts file:line pairs from the text",
-      "--json-schema with file, line and message as required fields",
+      "Check that structured_output is present, and fail the job visibly if not",
+      "Fall back to extracting file:line pairs from the result text with a regex",
+      "Switch to --output-format stream-json and collect findings from its events",
+      "Drop --json-schema and ask for one JSON object per finding in the prompt",
     ],
-    correct: [3],
+    correct: [0],
     explanation:
-      "--output-format json alone wraps the run in JSON metadata, but Claude's answer is still free text in the result field. Adding --json-schema with the required fields makes Claude Code return the findings in that structure, in the structured_output field, which a script can rely on. A prompt line asks for JSON without enforcing it, stream-json streams events rather than enforcing a shape, and a regex over free text stays fragile.",
+      "If a run ends without valid structured output, for example because Claude declined the request, the response has no structured_output field, so the script has to check for it before posting. Failing visibly keeps the missing review from going unnoticed. A regex fallback brings back the fragile parsing the schema replaced, stream-json enforces no shape, and a prompt request enforces nothing.",
     optionExplanations: [
-      "stream-json delivers the run as a stream of events; the answer inside is still unstructured.",
-      "An instruction in the prompt usually works but does not enforce the structure the script depends on.",
-      "A regex over free text breaks as soon as a finding is phrased differently; nothing enforces the structure.",
-      "With a schema, the findings come back in a defined structure in the structured_output field.",
+      "The docs say to check that structured_output is present before using it; a visible failure shows that this run produced no findings.",
+      "A regex over free text breaks as soon as a finding is phrased differently, the fragility the schema was added to remove.",
+      "stream-json delivers the run as a stream of events; it does not enforce a shape on the answer.",
+      "A prompt request usually works but enforces nothing, so missing or malformed findings remain possible.",
     ],
     source: examGuideSource(
       "3.6",
@@ -1817,8 +1817,7 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Headless / programmatic usage",
         url: "https://code.claude.com/docs/en/headless.md",
-        quote:
-          "The response includes metadata about the request (session ID, usage, etc.) with the structured output in the `structured_output` field.",
+        quote: "Before your script uses `structured_output`, check that the field is present.",
       },
     ],
   },
@@ -2061,19 +2060,19 @@ export const D3_QUESTIONS: Question[] = [
     question:
       "In plan mode, Claude has proposed how to move the webhook handlers of 12 services to the new event schema, and you agree with the plan for all 12 services. How should the work continue?",
     options: [
-      "Approve it, then have Claude re-plan each service before editing it.",
-      "Start a new session and describe the migration from scratch there.",
+      "Keep plan mode on and have Claude ask before it starts each service.",
+      "Copy the plan into the project CLAUDE.md for a fresh session to run.",
       "Approve the plan, so Claude leaves plan mode and implements it.",
-      "Have the Explore subagent re-read every handler before any edit.",
+      "Have the Explore subagent apply the plan, to keep edits out of context.",
     ],
     correct: [2],
     explanation:
-      "Plan mode is for investigating and settling the approach; once the plan is agreed, the implementation is well understood and runs as direct execution. Approving the plan ends plan mode and lets Claude carry out exactly what was agreed. Re-planning each service repeats settled work, a new session throws the plan away, and a fresh exploration repeats discovery that the planning phase already did.",
+      "Plan mode is for investigating and settling the approach; once the plan is agreed, the implementation is well understood and runs as direct execution. Approving the plan ends plan mode and lets Claude carry out exactly what was agreed. Staying in plan mode only delays the edits, a plan copied into CLAUDE.md would load in every later session, and Explore is not built to make changes.",
     optionExplanations: [
-      "The plan already covers all 12 services; planning each one again adds review rounds without new decisions.",
-      "A new session loses the agreed plan and the analysis behind it.",
+      "Plan mode usually blocks edits through the file tools until a plan is approved, so staying in it delays the work without adding a decision.",
+      "CLAUDE.md loads in every later session, so a one-off plan would stay in the team's context long after the migration.",
       "Approval switches from planning to execution, so the agreed plan is carried out.",
-      "The planning phase already explored the handlers; repeating it costs time without changing the plan.",
+      "Explore searches and reads without making changes and has no Edit or Write tool, so it cannot apply the plan.",
     ],
     source: examGuideSource(
       "3.4",
@@ -2138,7 +2137,7 @@ export const D3_QUESTIONS: Question[] = [
       'Your CI review posts inline comments on every push to a pull request. On a typical pull request with four pushes, developers see about 70 comments, some 50 of them repeating earlier ones: fixed issues are raised again in new words, and comments a developer answered with "won\'t fix, intended" return on each push. Issues still open after a push must stay visible. What should you change?',
     options: [
       "On each run, give Claude the earlier findings with their status, fixed, won't fix or open, and have it comment only on what is new or still open.",
-      "Resume the previous review session on each push, so that Claude remembers which findings it has already reported on this pull request.",
+      "Resume the previous review session on each push, since it already holds every finding it posted and can skip repeats on its own.",
       "Review only the commits pushed since the last run, so that code that was already reviewed earlier is not commented on again.",
       "Ask Claude to report only high-severity findings on follow-up pushes, so that the number of comments per pull request drops.",
     ],
@@ -2164,19 +2163,19 @@ export const D3_QUESTIONS: Question[] = [
     question:
       'Claude Code wrote the amount parser of your extraction system and then 40 tests for it, which all passed. In production, "1.234,56 €" became 1.23456, "(120.00)" lost its minus sign, and batches of 50,000 values took 9 seconds against a 2-second budget. The next component, a tax-rate parser, has a written spec covering its formats, edge cases and the same time budget. How should you build it?',
     options: [
-      "Let Claude implement the parser first, then have it write tests for every branch of its code, so that coverage reaches 100% before release.",
+      "Let Claude implement the parser, then have a separate session write tests from the code, so that the tests do not share the author's reasoning.",
       "Have Claude first write tests from the spec, covering formats, edge cases and the time budget, then implement it and iterate on the failures.",
       "Describe the formats and edge cases in a detailed prose prompt, and check the parser by hand against the spec after each round.",
-      "Have Claude interview you about tax-rate formats before it writes any code, so that it learns the considerations you already know.",
+      "Have Claude write the tests and the parser in one step from the spec, then fix the code until all of its tests pass.",
     ],
     correct: [1],
     explanation:
-      "Tests written after the code tend to confirm what the code already does, which is how the amount parser passed 40 tests and still failed in production. Writing the tests first from the spec, including the edge cases and the time budget, gives Claude an independent target, and each round's failing tests show it exactly what to fix. The spec already settles the design questions, so an interview adds little, and prose plus manual checks leaves each round to interpretation.",
+      "Tests written after the code tend to confirm what the code already does, which is how the amount parser passed 40 tests and still failed in production. Writing the tests first from the spec, including the edge cases and the time budget, gives Claude an independent target, and each round's failing tests show it exactly what to fix. Tests written in the same step as the code share its assumptions, and prose plus manual checks leaves each round to interpretation.",
     optionExplanations: [
-      "Tests derived from the implementation mirror its mistakes, so full coverage can still miss the spec's edge cases.",
+      "An independent session still derives its tests from the implementation, so they mirror its mistakes; only tests written from the spec give an independent target.",
       "Tests from the spec define expected behaviour and performance up front, and their failures guide each round.",
       "Prose is read inconsistently, and manual checks after each round are slow and easy to get wrong.",
-      "The interview pattern surfaces open design questions; here the written spec already answers them.",
+      "Tests written together with the code tend to share its assumptions; writing them first from the spec gives an independent target.",
     ],
     source: examGuideSource(
       "3.5",

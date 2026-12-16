@@ -346,7 +346,7 @@ Figtree ist geometrisch, offen und rund. Sie trägt große, dünne Titel genauso
   Quellenzeilen. **Subhead** (600, 1,25 rem): Überschriften in Karten und Kennzahl-Bereichen.
 - **Figure-Hero** (800, 3,25 rem, ab 960 px 4,25 rem) nur für die zwei Kennzahlen im Home-Panel.
 - **Figure** (700, 2,5 rem, Tabellenziffern) mit **Nenner** (400, 1 rem, Nebentext): Kennzahlen als
-  "**42** / 179".
+  "**42** / 300".
 - **Numeral** (`numeral`: D dünn 200, Ziffer 800, `clamp(4.5rem, 22vw, 7rem)`, Zeilenhöhe 0,85; `numeral-wide` 9 rem
   ab 960 px) für das große Domänenzeichen im Kopf der Notes-Seite (in der Domänenfarbe) und die Prozentzahl im Kopf
   einer Ergebnisseite (in Tinte). Daneben **Figure-small** (800, 1,75 rem) für die Kennzahl "n / m complete" bzw.
@@ -448,7 +448,7 @@ Ein gefüllter Button pro Bereich, alles andere ist Umriss oder Text.
 
 ### Kennzahlen und Fortschritt
 
-- Zahl groß und fett, Nenner klein und grau ("**42** / 179").
+- Zahl groß und fett, Nenner klein und grau ("**42** / 300").
 - Fortschrittsbalken 6 px, voll rund, Spur in Haarlinienfarbe, Füllung in Tinte oder Domänenfarbe. Ein Balken gehört
   immer zu genau einer benannten Zahl.
 - Bereitschaft: Zahl plus der Satz, dass es eine Schätzung ist und kein Versprechen.
