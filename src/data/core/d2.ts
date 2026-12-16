@@ -946,4 +946,527 @@ export const D2_QUESTIONS: Question[] = [
       "The difference between retryable and non-retryable errors, and how returning structured metadata prevents wasted retry attempts",
     ),
   },
+  {
+    id: "core-d2-028",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s5",
+    question:
+      'Your CI review job flags pull requests that lower line coverage below 80% or by more than 2 points. Its MCP tool get_coverage is described as "Returns coverage for a module." and returns JSON such as {"line_rate": 0.83, "delta": -0.4}, where delta is in percentage points. In 30% of runs the review reports "coverage 0.83% is below 80%", and some reviews call a 0.4-point drop a 40% loss. The coverage dashboard also reads this JSON, so its format must stay unchanged. What is the best fix?',
+    options: [
+      "Change the server so that it returns whole percentages for both fields, so that the values match the thresholds that the review prompt uses.",
+      "Extend the tool description to name each returned field and its unit: line_rate as a fraction from 0 to 1, delta in percentage points.",
+      "Add a second Claude call that checks every coverage statement in the review against the raw tool output before the comment is posted.",
+      "Rename the tool to get_coverage_ratio, so that its name tells the agent that the values it returns are ratios rather than percentages.",
+    ],
+    correct: [1],
+    explanation:
+      "A tool description should explain what the tool returns, not only what it does. Here the agent sees two numbers in different units with no explanation, so it guesses and guesses wrong. Documenting each field and its unit fixes the cause where the agent reads it, and the JSON stays as it is for the dashboard. Changing the output is ruled out by that constraint, and a new name can only describe one of the two units.",
+    optionExplanations: [
+      "This would fix the agent's reading, but the stem says the dashboard reads the same JSON and the format must not change.",
+      "Descriptions should cover what the tool returns; naming each field and its unit removes both misreadings without touching the JSON.",
+      "A checking call adds cost and latency to every review and treats the symptom, while the undocumented output stays the cause.",
+      "A name can hint at ratios, but delta is in percentage points, so the name would mislead about the second field and still explain neither.",
+    ],
+    source: examGuideSource(
+      "2.1",
+      "Writing tool descriptions that clearly differentiate each tool's purpose, expected inputs, outputs, and when to use it versus similar alternatives",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote:
+          "A detailed plain text description of what the tool does, when it should be used, and how it behaves.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-029",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s6",
+    question:
+      'Your invoice extraction agent converts foreign amounts with the tool convert_currency(amount, from, to, date), described as "Converts an amount between currencies." Traces show two failure patterns. In 14% of calls the backend rejects from values such as "€" or "$". And an audit found that 9% of converted amounts used the rate of the payment due date, while finance policy requires the rate of the invoice issue date. The team wants calls to succeed on the first attempt. Which two changes address these failures most directly? (Select 2)',
+    options: [
+      "Add a JSON schema pattern of three capital letters to from and to, so that the backend rejects symbols before the conversion is attempted.",
+      "State in the description that from and to take ISO 4217 codes such as EUR, and that a dollar sign is resolved from the vendor's country.",
+      "Add an example of the returned object to the description, showing the converted amount, the rate used and the source of the rate.",
+      "Add a step before the agent that replaces every currency symbol in the invoice text with a code, using a fixed table of symbols and codes.",
+      "State in the description that date means the invoice issue date, because the rate of that day is the one the conversion must use.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "A description should say what each parameter means and what format it expects. The two failures map to exactly these gaps: the currency parameters do not say that codes are expected or how to resolve an ambiguous symbol, and the date parameter does not say which date it means. A schema pattern only turns the first failure into a rejected call and a second attempt, and a fixed symbol table cannot tell which dollar is meant.",
+    optionExplanations: [
+      "The pattern catches symbols earlier, but the call still fails and needs another attempt, and the agent still does not know which code to use.",
+      "Documenting the expected codes, with a rule for the ambiguous dollar sign, lets the agent send valid values on the first call.",
+      "Describing the output is good practice, but both failures happen in the inputs, before any result comes back.",
+      "A fixed table cannot decide whether a dollar sign means US, Canadian or Australian dollars, and the date problem remains.",
+      "Saying which date the parameter means stops the agent from choosing the due date.",
+    ],
+    source: examGuideSource(
+      "2.1",
+      "The importance of including input formats, example queries, edge cases, and boundary explanations in tool descriptions",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote: "What each parameter means and how it affects the tool's behavior",
+      },
+    ],
+  },
+  {
+    id: "core-d2-030",
+    domain: "D2",
+    objectives: ["O36"],
+    scenario: "s1",
+    question:
+      'Your support agent uses check_warranty(serial_number), described as "Checks warranty status for a serial number." It returns {"status": "not_found"} both for invalid serials and for devices sold through retail partners, whose warranties are only in partner_warranty_lookup. In 9% of warranty conversations the agent tells customers that no warranty exists; all of these devices were partner sales, and the agent never called partner_warranty_lookup. The same MCP server also serves the returns agent and the sales agent. What is the best fix?',
+    options: [
+      "Describe in check_warranty that it covers direct sales only, and that partner-sold devices return not_found there and are found with partner_warranty_lookup.",
+      "Add a rule to the support agent's system prompt saying that every not_found from check_warranty must be followed by partner_warranty_lookup.",
+      "Make check_warranty return isError for every not_found, so that the agent treats the result as a failure and does not report it as fact.",
+      "Rename partner_warranty_lookup to fallback_warranty_lookup, so that the agent sees it as the natural next step after a failed warranty check.",
+    ],
+    correct: [0],
+    explanation:
+      "The description leaves out an important limitation: what the tool does not cover and which tool does. Stating that limitation and the follow-up tool in the description fixes the gap where every agent reads it, which matters because three agents share the server. A prompt rule reaches only the support agent. Marking every not_found as an error misreports genuinely invalid serials and still does not say where to look, and a new name alone does not explain when the fallback applies.",
+    optionExplanations: [
+      "Documenting the tool's limitation and the tool that covers the rest gives all three agents the boundary they are missing.",
+      "This helps the support agent, but the returns and sales agents use the same tools and would keep making the mistake.",
+      "An invalid serial is a valid empty result, not a failure, and the error still does not tell the agent which tool to try.",
+      "A name suggests an order but does not say which devices the first tool misses, so the agent still cannot tell when to switch.",
+    ],
+    source: examGuideSource("2.1", "edge cases, and boundary explanations in tool descriptions"),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote:
+          "Any important caveats or limitations, such as what information the tool does not return if the tool name is unclear.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-031",
+    domain: "D2",
+    objectives: [],
+    scenario: "s3",
+    question:
+      "Your document analysis subagent sends each PDF to a parsing service. During the service's rolling deploys, about 1 in 10 calls returns HTTP 503 for a few seconds, and the same call works shortly afterwards. Today each failure goes straight to the coordinator, which re-plans the subtask and starts the subagent again, so runs take 35% longer than planned. A few documents are password-protected and fail every time. How should failures be handled?",
+    options: [
+      "Have the subagent retry every failed document until it parses, however long that takes, so that the coordinator always receives a complete analysis.",
+      "Keep reporting each failure to the coordinator, but let it re-send only the failed document instead of re-planning and restarting the subtask.",
+      "Switch the subagent to a second parsing service whenever the first one returns an error, so that no failure ever needs to reach the coordinator.",
+      "Let the subagent absorb short outages with a few spaced retries, and pass up only documents that stay unreadable, with its finished analyses and retry history.",
+    ],
+    correct: [3],
+    explanation:
+      "Brief outages are best absorbed where they occur: a few spaced retries in the subagent resolve them without involving the coordinator. Documents that still fail go up together with the finished analyses and what was tried, so the coordinator can decide whether to proceed without them or ask for another copy. Retrying without a limit hangs on the password-protected files, and a second service cannot open them either.",
+    optionExplanations: [
+      "Retrying is right for the 503s, but without a limit the subagent never finishes on the password-protected documents.",
+      "This makes the coordinator's reaction cheaper, but it still handles outages that the subagent could resolve with a short retry.",
+      "A second service adds cost and complexity, and the password-protected documents fail there too, so some failures must still be reported.",
+      "Local retries absorb the brief outages, and the coordinator gets only the cases it must decide, with enough context to decide them.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      "Implementing local error recovery within subagents for transient failures, propagating to the coordinator only errors that cannot be resolved locally along with partial results and what was attempted",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Handle tool calls",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
+        quote:
+          "Claude might then call the tool again with a new tool_use block, so limit how many retries your loop allows.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-032",
+    domain: "D2",
+    objectives: [],
+    scenario: "s5",
+    question:
+      "Your CI review's MCP tool fetch_pr_diff fails when the Git host times out. The review agent should see the failure and decide what to do. How should the server report it?",
+    options: [
+      "As a JSON-RPC protocol error with an error code.",
+      "As a successful result containing an empty diff.",
+      "As a tool result with isError true and the cause.",
+      "As a success result whose text says it failed.",
+    ],
+    correct: [2],
+    explanation:
+      "MCP separates protocol errors, such as an unknown tool or a malformed request, from tool execution errors such as an API failure. Execution errors belong in the tool result with isError set to true, so the model sees the cause and can react. A protocol error may never reach the model, an empty diff looks like a pull request without changes, and a success result without the flag hides the failure in plain text.",
+    optionExplanations: [
+      "The spec lists API failures under tool execution errors; protocol errors are less likely to lead to recovery, and clients may not pass them on.",
+      "An empty diff reads as a successful call on a pull request with no changes, so the review would pass silently.",
+      "An execution error in the result, flagged with isError, is the channel the model is meant to see and act on.",
+      "Without the isError flag the result looks like a successful call, so the failure is easy to miss or misread.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      "The MCP isError flag pattern for communicating tool failures back to the agent",
+    ),
+    docs: [
+      {
+        label: "MCP specification: Tools",
+        url: "https://modelcontextprotocol.io/specification/2026-07-28/server/tools.md",
+        quote:
+          "Clients SHOULD provide tool execution errors to language models to enable self-correction.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-033",
+    domain: "D2",
+    objectives: [],
+    scenario: "s2",
+    question:
+      'Your team\'s deployment MCP server, used in Claude Code, returns errors as {"message": "..."} with a clear human-readable text. Session logs show two problems: Claude repeats calls that failed because a config key is not allowed, unchanged, up to six times; and it gives up at once when a deployment lock is briefly held by another job, although a second attempt a few seconds later would succeed. Which two fields should the server add to its errors? (Select 2)',
+    options: [
+      "A stack_trace field with the server's full exception trace, so that Claude can see exactly where in the server code the request failed.",
+      "An errorCategory field such as transient, validation or permission, so that Claude knows whether to fix its input or wait and try again.",
+      "A retry_after_seconds field set to 5 on every error, so that Claude always waits briefly before it calls the deployment tool again.",
+      "An isRetryable boolean, so that Claude can tell at once whether repeating the same call could succeed or will fail in the same way again.",
+      "A support_contact field naming the team that owns the server, so that Claude can tell the developer whom to ask when a call fails.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "The message already explains the error to a human, but Claude needs metadata to choose a recovery. A category says what kind of problem it is: an invalid config key calls for different input, a held lock is transient. A retryable flag says whether the same call can succeed later. Together they stop the pointless repeats and allow the useful retry. A wait time on every error would encourage retries of validation errors too.",
+    optionExplanations: [
+      "A stack trace exposes server internals and does not tell Claude whether or how to recover.",
+      "The category tells Claude whether to change its input, as for the config key, or to wait, as for the lock.",
+      "A wait time is useful for transient errors, but on every error it suggests that the invalid config key is worth retrying too.",
+      "The flag tells Claude whether a repeat can succeed, which stops the six unchanged attempts and allows the retry on the lock.",
+      "A contact helps a person follow up, but it tells Claude neither whether to retry nor whether to change its input.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      "Returning structured error metadata including errorCategory (transient/validation/permission), isRetryable boolean, and human-readable descriptions",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Handle tool calls",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
+        quote: "This gives Claude the context it needs to recover or adapt without guessing.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-034",
+    domain: "D2",
+    objectives: [],
+    scenario: "s5",
+    question:
+      'Your CI review agent posts its findings through an MCP tool post_review_comment. In exactly 3 of your 40 repositories, all owned by the security team, the review reads the pull request without trouble, but the tool returns "Request failed" and the server log shows HTTP 403. The agent then retries six times and fails the job, which blocks merges there. The security team will not grant the bot more access. The pipeline can show findings in the job summary instead. What should the tool return in these repositories?',
+    options: [
+      "An error marked as a permission problem and not retryable, with a short reason, so that the agent stops and puts its findings in the job summary.",
+      "An error marked as transient and retryable with a longer backoff, so that the agent waits until the permission problem has been resolved.",
+      "A successful result without posting anything, so that the job passes in these repositories and no longer blocks the merges.",
+      "The original message, while the pipeline skips the review job for these three repositories, so that no failed calls happen there.",
+    ],
+    correct: [0],
+    explanation:
+      "A permission error will not go away by retrying, and the agent can only choose another path if it knows that this is the cause. Marking the error as a permission problem that is not retryable, with a reason, lets the agent stop at once and use the job summary the pipeline offers. Treating it as transient repeats the wasted attempts, a fake success hides that the findings were never posted, and skipping the job loses the review.",
+    optionExplanations: [
+      "A clear category and a not-retryable flag tell the agent that only a different path will work, and the job summary is available.",
+      "The token's rights will not change during the job, so waiting longer only delays the same failure.",
+      "Reporting success for a comment that was never posted hides the problem, and the findings are lost.",
+      "This stops the failed calls, but the security team's repositories then get no review at all, although the summary would work.",
+    ],
+    source: examGuideSource(
+      "2.2",
+      "The distinction between transient errors (timeouts, service unavailability), validation errors (invalid input), business errors (policy violations), and permission errors",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Handle tool calls",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
+        quote:
+          'Write instructive error messages. Instead of generic errors such as "failed", include what went wrong and what Claude should try next',
+      },
+    ],
+  },
+  {
+    id: "core-d2-035",
+    domain: "D2",
+    objectives: ["O37"],
+    scenario: "s1",
+    question:
+      'Your support chat agent looks up orders, then answers customers in text. To stop answers without lookups, a colleague proposes tool_choice "any". What is the main problem?',
+    options: [
+      "It always calls the first tool in the list.",
+      "No response could be a plain text answer.",
+      "It disables parallel calls to several tools.",
+      "It only works when one tool is defined.",
+    ],
+    correct: [1],
+    explanation:
+      'With tool_choice "any", every response must call one of the provided tools, and responding without a tool is not allowed. A chat agent that must end its turn with a text answer to the customer could then never deliver that answer. "any" lets the model choose which tool to call, so it does not pick the first one, and it is meant for setups with several tools.',
+    optionExplanations: [
+      '"any" leaves the choice of tool to the model; forcing one named tool is a different setting.',
+      "Every response must contain a tool call, so the agent could never send its final text answer.",
+      'This is not what "any" does; it controls whether a tool must be called, not how many.',
+      '"any" is designed for a choice among several tools; with one tool, you would force it by name.',
+    ],
+    source: examGuideSource(
+      "2.3",
+      'tool_choice configuration options: "auto", "any", and forced tool selection',
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote:
+          "tells Claude that it must use one of the provided tools, but doesn't force a particular tool.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-036",
+    domain: "D2",
+    objectives: ["O37"],
+    scenario: "s6",
+    question:
+      'Your extraction pipeline must first call classify_document, then exactly one of extract_invoice, extract_receipt or extract_contract, and never answer in plain text. The loop currently sends tool_choice {"type": "tool", "name": "classify_document"} with every request. Traces now show classify_document called again and again until the turn limit, with no extraction. The model supports forced tool use. Which two settings meet the requirements? (Select 2)',
+    options: [
+      "Force classify_document with tool_choice on the first request only, so that every document starts with a classification.",
+      'Set tool_choice to "any" on the first request as well, so that the model has to begin each document with a tool call.',
+      "Force extract_invoice with tool_choice on the follow-up requests, since invoices make up the largest share of the documents.",
+      'Set tool_choice to "any" on the follow-up requests, so that the model must call a tool but chooses the extractor that fits.',
+      'Use "auto" on all requests and add a system prompt rule that the model must classify first and then always call one extractor.',
+    ],
+    correct: [0, 3],
+    explanation:
+      'Forcing a named tool on every request means the model can never call anything else, which explains the loop. The fix is to force classify_document only on the first request and switch the follow-up requests to "any", which still rules out a text answer but lets the model pick the extractor that matches the classification. "any" on the first request does not guarantee that classification comes first, and forcing one extractor breaks receipts and contracts.',
+    optionExplanations: [
+      "Forcing the named tool once guarantees the first step without locking every later request to it.",
+      '"any" lets the model start with an extractor, so classification first would no longer be guaranteed.',
+      "Forcing one extractor sends receipts and contracts through the invoice schema; the right extractor depends on the document.",
+      '"any" keeps the no-text guarantee for the remaining steps while the model picks the extractor.',
+      "A prompt rule is followed most of the time, not always, so neither the order nor the no-text requirement is guaranteed.",
+    ],
+    source: examGuideSource(
+      "2.3",
+      "Using tool_choice forced selection to ensure a specific tool is called first (e.g., forcing extract_metadata before enrichment tools), then processing subsequent steps in follow-up turns",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Define tools",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
+        quote: "forces Claude to always use a particular tool.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-037",
+    domain: "D2",
+    objectives: ["O33"],
+    scenario: "s2",
+    question:
+      "Your team added a docs-writer subagent in .claude/agents/ whose frontmatter sets only name and description. It should read code and update Markdown files. Over two weeks it ran npm install twice, switched Git branches once and ran a database migration script. Developers use Bash heavily in their main sessions and want the subagent to keep editing docs. Which change prevents this most reliably?",
+    options: [
+      "Rewrite the subagent's description so that Claude delegates only documentation tasks to it and keeps coding tasks in the main session.",
+      "Add a paragraph to the subagent's prompt that forbids shell commands and source-code edits and limits it to Markdown files.",
+      "Add a PreToolUse hook to the project settings that blocks every Bash call, so that no agent in the project can run shell commands.",
+      "Add a tools field to its frontmatter that lists only the tools it needs, such as Read, Grep, Glob and Edit, leaving out Bash.",
+    ],
+    correct: [3],
+    explanation:
+      "A subagent without a tools field inherits every tool available to subagents, which is how a docs writer came to run npm install and switch branches. Listing only the tools its role needs removes Bash from the subagent while the main sessions keep it. A prompt rule is a request the model may not follow, a description controls when Claude delegates rather than what the subagent can do, and a project-wide hook would take Bash away from the developers as well.",
+    optionExplanations: [
+      "The description decides which tasks go to the subagent, not which tools it can use once it runs.",
+      "A prompt instruction makes the misuse less likely, but the tools stay available and can still be called.",
+      "A project-wide block would also stop the developers' own Bash use, which the stem says must stay.",
+      "An explicit tool list removes Bash from this subagent only and is enforced by Claude Code, not requested in a prompt.",
+    ],
+    source: examGuideSource(
+      "2.3",
+      "Why agents with tools outside their specialization tend to misuse them",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Subagents",
+        url: "https://code.claude.com/docs/en/sub-agents.md",
+        quote: "Inherits every tool available to subagents if omitted.",
+      },
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote:
+          "Now it's a reviewer that can't edit anything, and that limit is enforced by Claude Code rather than requested in a prompt.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-038",
+    domain: "D2",
+    objectives: ["O32"],
+    scenario: "s2",
+    question:
+      "A developer asks Claude Code to raise one retry limit in a 2,400-line settings module. The change is a single line, but the resulting diff shows the whole file rewritten: comments are gone, quote styles changed, and two rarely used functions near the end are missing. Code review now takes longer than the change itself. The line to change appears only once in the file. How should Claude make changes like this?",
+    options: [
+      "Read the whole file first, change the line in its copy, and write the complete content back, so that nothing else can be lost.",
+      "Use Edit with the unique line as the text to replace, so that only that line changes and the rest of the file stays as it is.",
+      "Keep using Write, but add an instruction to the prompt that Claude must preserve every comment and all formatting exactly.",
+      "Split the settings module into smaller files first, so that each later rewrite with Write affects only a few hundred lines.",
+    ],
+    correct: [1],
+    explanation:
+      "Write creates or overwrites a whole file, so using it for a one-line change risks exactly what the diff shows: lost and reformatted content. Edit is meant for targeted changes and replaces only the matched text; since the line is unique, it applies cleanly. Read followed by Write is the fallback when Edit cannot find a unique match, which is not the case here, and it still rewrites the entire file.",
+    optionExplanations: [
+      "Read plus Write is the fallback for a non-unique match; here the line is unique, and a full rewrite still risks the same losses.",
+      "Edit changes only the matched text, which suits a single unique line and keeps the rest of the file untouched.",
+      "The instruction asks for care, but Write still replaces the whole file, so any slip in the rewritten content is lost again.",
+      "Splitting the module is a large refactor that treats the symptom; the cause is using a full overwrite for a small change.",
+    ],
+    source: examGuideSource(
+      "2.5",
+      "Read/Write for full file operations; Edit for targeted modifications using unique text matching",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Hooks reference",
+        url: "https://code.claude.com/docs/en/hooks.md",
+        quote: "Creates or overwrites a file.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-039",
+    domain: "D2",
+    objectives: ["O32"],
+    scenario: "s5",
+    question:
+      "Before deleting the module legacy/payments, the CI agent must list every file named *.payments.test.ts and find every file that imports from legacy/payments. Which two tool uses fit? (Select 2)",
+    options: [
+      "Glob with **/*.payments.test.ts for the test files.",
+      "Grep for the word payments to find the test files.",
+      "Glob with **/legacy/payments/** to find the importers.",
+      "Grep for imports from legacy/payments to find the importers.",
+      "Read every file under src/ to find both groups.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "The two tasks need different tools. Finding files by a naming pattern is a path match, which is what Glob does. Finding the files that import a module is a search of file contents, which is what Grep does. Searching contents for payments returns every file that mentions the word, a path pattern on the module folder returns the module's own files rather than its importers, and reading everything wastes context.",
+    optionExplanations: [
+      "A path pattern finds every test file with that name, in any directory.",
+      "A content search returns every file that mentions payments, not the files with that name pattern.",
+      "This pattern lists the module's own files, not the files elsewhere that import it.",
+      "Imports are file content, so a content search finds every importer.",
+      "Reading every file finds both groups only at a large cost in context and time.",
+    ],
+    source: examGuideSource("2.5", "Selecting Glob for finding files matching naming patterns"),
+    docs: [
+      {
+        label: "Agent SDK docs: Agent loop",
+        url: "https://code.claude.com/docs/en/agent-sdk/agent-loop.md",
+        quote: "Find files by pattern, search content with regex",
+      },
+    ],
+  },
+  {
+    id: "core-d2-040",
+    domain: "D2",
+    objectives: ["O32"],
+    scenario: "s2",
+    question:
+      'Claude Code must change the timeout of the "orders" job in a 6,000-line pipeline file. Edit fails with "Found 4 matches of the string to replace": four jobs contain the identical line "timeout: 30". Each job starts with a unique name line two lines above its timeout, and orders is the third job. The session has used most of its context, so loading the whole file would crowd out the task. What should Claude do next?',
+    options: [
+      "Read the whole file, change the timeout in the orders block of that copy, and write the complete updated content back with Write.",
+      "Use Write to add a unique comment above the orders timeout first, and then call Edit on the timeout line just below that comment.",
+      "Repeat Edit with a text to replace that also includes the orders job's name line and the lines up to the timeout, so that it matches once.",
+      "Ask the developer to make the change by hand, since Edit cannot change a file in which the line to replace occurs more than once.",
+    ],
+    correct: [2],
+    explanation:
+      "Edit replaces text that matches exactly once, so the fix is to make the match unique. The job's name line sits just two lines above the timeout, so including it in the text to replace gives a unique match without loading the file. Read followed by Write is the fallback when no unique anchor is available, but here it would pull 6,000 lines into an almost full context. Write with only a comment would replace the whole file.",
+    optionExplanations: [
+      "Read plus Write is the fallback for matches that cannot be made unique; here it would load the whole file into a context that has little room left.",
+      "Write replaces the entire file with the content it is given, so writing a comment would wipe out the pipeline definition.",
+      "A slightly longer text to replace that includes the unique name line makes the match unique and changes only the orders timeout.",
+      "Edit only needs the text to be unique; a longer text to replace makes it so, and the task does not need to go back to the developer.",
+    ],
+    source: examGuideSource("2.5", "Edit for targeted modifications using unique text matching"),
+    docs: [
+      {
+        label: "Claude Code docs: Hooks reference",
+        url: "https://code.claude.com/docs/en/hooks.md",
+        quote: "Replaces a string in an existing file.",
+      },
+    ],
+  },
+  {
+    id: "core-d2-041",
+    domain: "D2",
+    objectives: ["O17"],
+    scenario: "s5",
+    question:
+      "Your CI review agent checks pull requests that change 3 to 6 files of 150 to 400 lines each. Traces show it makes 25 to 40 Grep calls with a few context lines on those same changed files, rebuilding them piece by piece, and its comments often miss that a changed function is still called elsewhere with the old argument order. Which two changes to its approach address both problems? (Select 2)",
+    options: [
+      "Read each changed file in full once, so that the agent sees the complete code of the change in a single step.",
+      "Raise the number of context lines in each Grep call to 200, so that every match shows most of the surrounding file.",
+      "Grep the rest of the codebase for the names of changed functions, so that callers outside the diff are found.",
+      "Glob every file in the directories the pull request touches and read them all before the review begins.",
+      "Write each Grep result to a scratch file first, so that the agent can look up earlier matches without searching again.",
+    ],
+    correct: [0, 2],
+    explanation:
+      "Each tool has its place: Read loads a whole file, and a handful of mid-sized changed files are best read in full rather than rebuilt from fragments. Grep is for finding content across the codebase, such as every caller of a changed function, which is the gap behind the missed call sites. Wider context lines are still piecemeal reading, reading whole directories wastes context on unrelated files, and scratch files only store the same fragments.",
+    optionExplanations: [
+      "A single full read replaces dozens of fragmentary searches on files the agent needs completely anyway.",
+      "More context lines still rebuild the files from overlapping pieces, and callers outside the diff are still not found.",
+      "Searching for the changed names across the codebase finds the callers that the reviews currently miss.",
+      "Reading whole directories fills the context with files unrelated to the change, and callers elsewhere stay unchecked.",
+      "Saving fragments reduces repeat searches but keeps the piecemeal reading and does nothing about the missed callers.",
+    ],
+    source: examGuideSource(
+      "2.5",
+      "Selecting Grep for searching code content across a codebase (e.g., finding all callers of a function, locating error messages)",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Agent loop",
+        url: "https://code.claude.com/docs/en/agent-sdk/agent-loop.md",
+        quote: "Find files by pattern, search content with regex",
+      },
+    ],
+  },
+  {
+    id: "core-d2-042",
+    domain: "D2",
+    objectives: ["O32"],
+    scenario: "s2",
+    question:
+      "A developer asks Claude Code to rename the function calc_shipping to calculate_shipping_cost everywhere. Claude used Glob for files with shipping in their names, updated the 3 files it found, and reported success. The test run then fails with 9 import errors in modules such as checkout/totals.py and api/quotes.py. The codebase also has a separate function calc_shipping_zone that must not change. How should Claude find what to update?",
+    options: [
+      "Glob again with a broader pattern such as **/*ship*, so that files with related names are included in the rename as well.",
+      "Read every Python file in the repository, so that each use of the function is seen in context before anything is changed.",
+      "Grep the code for calc_shipping as a whole word, then update each matching file, so that only real uses of the function change.",
+      "Run a sed command through Bash that replaces calc_shipping with the new name in every Python file of the repository.",
+    ],
+    correct: [2],
+    explanation:
+      "Finding every caller of a function is a search of file contents, not of file names, which is why Glob missed the importing modules. Grep for the name as a whole word lists every file that uses it and leaves calc_shipping_zone out. A broader name pattern still depends on file names, reading every file wastes context and time, and a blind text replacement would also rename calc_shipping_zone, because the old name is part of it.",
+    optionExplanations: [
+      "File names still decide what is found, and modules like checkout/totals.py would still be missed.",
+      "This finds the uses eventually but spends far more context and time than a targeted content search.",
+      "A whole-word content search finds every real use, including the imports, and skips calc_shipping_zone.",
+      "A plain text replacement also matches the start of calc_shipping_zone and renames a function that must stay.",
+    ],
+    source: examGuideSource(
+      "2.5",
+      "Grep for content search (searching file contents for patterns like function names, error messages, or import statements)",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Agent loop",
+        url: "https://code.claude.com/docs/en/agent-sdk/agent-loop.md",
+        quote: "Find files by pattern, search content with regex",
+      },
+    ],
+  },
 ];

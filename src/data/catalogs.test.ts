@@ -8,7 +8,7 @@ import { DOMAIN_CATALOGS } from "./core-domains";
 import { EXAM_GUIDE_SAMPLES } from "./exam-guide-samples";
 import { TASK_STATEMENTS } from "./task-statements";
 
-const EXPECTED_CORE_QUESTIONS = 179;
+const EXPECTED_CORE_QUESTIONS = 194;
 const EXPECTED_SAMPLE_QUESTIONS = 12;
 const EXPECTED_TASK_STATEMENTS = 30;
 
@@ -29,9 +29,13 @@ describe("built-in catalogs", () => {
   it.each(BUILT_IN_CATALOGS.map((catalog) => [catalog.id, catalog] as const))(
     "%s keeps the question ids and progressId of the old app",
     (id, catalog) => {
-      expect(catalog.questions.map((question) => question.id)).toEqual(
-        legacyCatalogs[id]?.questionIds,
-      );
+      // New questions may be added (0.7.0 grows the catalog), but every old id stays, in its old order.
+      const legacyQuestionIds = legacyCatalogs[id]?.questionIds ?? [];
+      const legacySet = new Set(legacyQuestionIds);
+      const keptIds = catalog.questions
+        .map((question) => question.id)
+        .filter((questionId) => legacySet.has(questionId));
+      expect(keptIds).toEqual(legacyQuestionIds);
       expect(catalog.progressId).toBe(legacyCatalogs[id]?.progressId);
     },
   );
@@ -57,7 +61,7 @@ describe("built-in catalogs", () => {
 });
 
 describe("core catalog", () => {
-  it("has 179 questions with unique ids", () => {
+  it("has 194 questions with unique ids", () => {
     expect(CORE_CATALOG.questions).toHaveLength(EXPECTED_CORE_QUESTIONS);
     expect(new Set(CORE_CATALOG.questions.map((question) => question.id)).size).toBe(
       EXPECTED_CORE_QUESTIONS,
