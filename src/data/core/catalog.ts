@@ -22,7 +22,7 @@ export const CORE_CATALOG_INFO: Omit<Catalog, "questions"> = {
   title: "CCAR-F Core Catalog",
   description: `Exam-style questions based on the official Exam Guide ${EXAM_GUIDE_VERSION}. Drafted by AI, source quotes checked by script, second AI review against the docs, not checked by a person.`,
   createdAt: "2026-10-20",
-  sourcesCheckedAt: "2026-10-20",
+  sourcesCheckedAt: "2026-12-16",
   basedOn: `Claude Certified Architect – Foundations Exam Guide ${EXAM_GUIDE_VERSION} (${EXAM_GUIDE_EFFECTIVE})`,
   scenarios: [
     {

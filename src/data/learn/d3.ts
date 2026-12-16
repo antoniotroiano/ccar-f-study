@@ -1,11 +1,11 @@
-/* Study notes, domain D3. Own short summaries written from the official docs (cached 20 Oct 2026), with a link for every topic.
+/* Study notes, domain D3. Own short summaries written from the official docs (cached 16 Dec 2026), with a link for every topic.
    They are not copies of the Exam Guide or of the docs. Check every claim against the linked page.
    Per topic: points, optional "current" (where the docs differ from the Exam Guide), traps (a wrong answer that sounds right, and why it is wrong).
    Practice ids are stored in the browser (ccarf.practice.v1): never change an id once published. */
 import type { DomainNotes } from "../../types";
 
 export const LEARN_D3: DomainNotes = {
-  checked: "2026-10-20",
+  checked: "2026-12-16",
   topics: [
     {
       id: "3.1",
@@ -14,7 +14,7 @@ export const LEARN_D3: DomainNotes = {
         "Claude Code loads CLAUDE.md files from the current directory and every directory above it. Subdirectory files load when Claude works with files in that subdirectory.",
         "Where a file lives decides who gets it. ~/.claude/CLAUDE.md is personal and applies to all your projects, only for you. Project instructions in the repository reach the team through version control.",
         "A new teammate who does not get an instruction often has it in their user-level file instead of the project one.",
-        "@path/to/file imports another file. Imports are loaded at launch together with the file that references them. This keeps CLAUDE.md modular, for example by importing the standards of one package.",
+        "@path/to/file imports another file. Imported files are loaded into context alongside the CLAUDE.md that references them. This keeps CLAUDE.md modular, for example by importing the standards of one package.",
         "Split a large file into topic files under .claude/rules/. Rules without a paths field load at launch like CLAUDE.md.",
         "CLAUDE.md is context, not enforcement. To block an action no matter what Claude decides, use a PreToolUse hook.",
       ],
@@ -47,7 +47,7 @@ export const LEARN_D3: DomainNotes = {
         },
       ],
       current:
-        "The Exam Guide names the /memory command for checking which files were loaded. The docs say /context shows which CLAUDE.md and rules files loaded at launch, and use /memory for browsing memory files and the auto memory switch.",
+        "The Exam Guide names the /memory command for checking which files were loaded. The docs say /context all lists the CLAUDE.md files that loaded at launch under Memory files, and use /memory for opening memory files and the auto memory switch.",
     },
     {
       id: "3.2",
@@ -57,7 +57,7 @@ export const LEARN_D3: DomainNotes = {
         "Skills are loaded on demand for a task-specific workflow. CLAUDE.md is always in context, so keep only universal standards there.",
         "context: fork runs the skill in a forked subagent. Use it for verbose or exploratory work, so the output stays out of your main conversation. That subagent does not see your conversation history, so the skill text must stand on its own.",
         "argument-hint shows what arguments to give when you invoke the skill.",
-        "allowed-tools lists tools Claude can use without asking during the turn that invokes the skill.",
+        "allowed-tools lists tools Claude can use without asking once the skill is invoked. In the main conversation the grant clears when you send a message after that turn ends.",
         "To customise a team skill for yourself, make a personal one under another name. When names clash, the personal skill wins over the project one.",
       ],
       docs: [
@@ -127,9 +127,9 @@ export const LEARN_D3: DomainNotes = {
       id: "3.4",
       title: "Plan mode or direct execution",
       points: [
-        "Plan mode lets Claude read files and propose a plan without making edits until you approve. It separates exploring from doing.",
-        "Use it when you are unsure about the approach, when the change touches several files, or when you do not know the code well: restructuring services, a library migration across many files, choosing between integration approaches.",
-        "Skip it when the scope is clear and the fix is small. A good test from the docs: if you could describe the diff in one sentence, skip the plan.",
+        "Plan mode lets Claude read files, explore and propose a plan. Edits through its file tools are usually blocked until you approve. It separates exploring from doing.",
+        "Use it for complex tasks with several valid approaches, architecture decisions or changes across many files: restructuring services, a library migration across many files, choosing between integration approaches.",
+        "Skip it when the scope is clear and the fix is small, such as one validation check in one function.",
         "A common combination: plan mode to investigate and agree on an approach, then direct execution to carry it out.",
         "The Explore subagent does verbose discovery work in its own context and returns a summary, so the exploration does not fill your main conversation.",
       ],
@@ -162,11 +162,11 @@ export const LEARN_D3: DomainNotes = {
         },
         {
           wrong: "Stay in plan mode while implementing.",
-          why: "Plan mode makes no edits. After approving the plan, switch to executing it.",
+          why: "Plan mode holds back file edits until you approve. Approving the plan exits plan mode, and Claude starts editing.",
         },
       ],
       current:
-        "The docs add that the built-in Explore and Plan subagents start without your CLAUDE.md files, to keep research fast and cheap.",
+        "The docs add that the built-in Explore and Plan subagents start without your CLAUDE.md files, to keep research fast and cheap. The Exam Guide calls plan mode safe exploration. The docs say file-tool edits are usually blocked until you approve, but a shell command run during planning can change files. Non-interactive runs with -p keep the blocks.",
     },
     {
       id: "3.5",
@@ -174,8 +174,8 @@ export const LEARN_D3: DomainNotes = {
       points: [
         "When a prose description is understood inconsistently, show two or three concrete input and output examples. The docs call examples one of the most reliable ways to steer the output.",
         "Give Claude a check it can run, such as tests or a build. Write the tests first, then iterate by sharing the failures.",
-        "For something new or large, let Claude interview you first. It asks about technical choices, edge cases and trade-offs you may not have thought of.",
-        "Name specific files, constraints and example patterns. Claude can infer intent but cannot read your mind.",
+        "When you do not know exactly what you want yet, let Claude interview you first. It asks about the parts you have not pinned down and surfaces points you may not have anticipated.",
+        "Name specific files, constraints and example patterns. A specific prompt gives Claude information it cannot find in the code.",
         "Several problems that affect each other belong in one detailed message. Independent problems can be fixed one after the other.",
       ],
       docs: [
@@ -211,7 +211,7 @@ export const LEARN_D3: DomainNotes = {
         "-p (or --print) runs Claude Code non-interactively. Without it a pipeline can hang waiting for input.",
         "--output-format json together with --json-schema gives output that matches a schema. A pipeline can then post the findings as inline comments.",
         "CLAUDE.md in the repository is how CI-run Claude gets project context: testing standards, fixtures, review criteria.",
-        "A fresh instance reviews better than the session that wrote the code. The docs note that a fresh context helps because Claude will not be biased toward code it just wrote.",
+        "A fresh instance reviews better than the session that wrote the code. The docs note that a fresh reviewer helps because it has not seen your reasoning or watched the code being written.",
         "When you review again after new commits, include the earlier findings and ask for only new or still-open issues, to avoid duplicate comments.",
         "Give existing test files as context, so generated tests do not repeat scenarios already covered.",
         "In print mode, a call that needs approval is denied unless something approves it. Limits such as maximum turns and maximum spend exist for print mode.",
@@ -300,9 +300,9 @@ export const LEARN_D3: DomainNotes = {
         [
           "Fits",
           "Uncertain approach, many files, unfamiliar code, architecture choices",
-          "Clear scope, small fix, a diff you can describe in one sentence",
+          "Clear scope, small fix, a well-understood change",
         ],
-        ["Result", "A plan to approve before any edit", "The change itself"],
+        ["Result", "A plan to approve before Claude starts editing", "The change itself"],
       ],
     },
     {

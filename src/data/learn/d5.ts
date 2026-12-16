@@ -1,11 +1,11 @@
-/* Study notes, domain D5. Own short summaries written from the official docs (cached 20 Oct 2026), with a link for every topic.
+/* Study notes, domain D5. Own short summaries written from the official docs (cached 16 Dec 2026), with a link for every topic.
    They are not copies of the Exam Guide or of the docs. Check every claim against the linked page.
    Per topic: points, optional "current" (where the docs differ from the Exam Guide), traps (a wrong answer that sounds right, and why it is wrong).
    Practice ids are stored in the browser (ccarf.practice.v1): never change an id once published. */
 import type { DomainNotes } from "../../types";
 
 export const LEARN_D5: DomainNotes = {
-  checked: "2026-10-20",
+  checked: "2026-12-16",
   topics: [
     {
       id: "5.1",
@@ -126,7 +126,7 @@ export const LEARN_D5: DomainNotes = {
         },
       ],
       current:
-        "The docs say instructive error messages let Claude retry, try another tool or explain the failure. The structured error context for coordinators is the Exam Guide's design pattern, not a documented field.",
+        "The docs say instructive error messages give Claude the context it needs to recover or adapt without guessing. The structured error context for coordinators is the Exam Guide's design pattern, not a documented field.",
     },
     {
       id: "5.4",
@@ -172,7 +172,7 @@ export const LEARN_D5: DomainNotes = {
         },
       ],
       current:
-        "Scratchpad files, state manifests and /compact are covered in the docs only in general terms. The manifest-based crash recovery is the Exam Guide's design pattern.",
+        "Scratchpad files, state manifests and /compact are covered in the docs only in general terms. The manifest-based crash recovery is the Exam Guide's design pattern. The Claude Code best practices now list managing the context aggressively and using subagents to protect it as old advice, because most current models have a 1M-token window and compact on their own. They still recommend /clear between tasks and subagents for keeping noisy output out of the main conversation.",
     },
     {
       id: "5.5",

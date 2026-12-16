@@ -1,11 +1,11 @@
-/* Study notes, domain D4. Own short summaries written from the official docs (cached 20 Oct 2026), with a link for every topic.
+/* Study notes, domain D4. Own short summaries written from the official docs (cached 16 Dec 2026), with a link for every topic.
    They are not copies of the Exam Guide or of the docs. Check every claim against the linked page.
    Per topic: points, optional "current" (where the docs differ from the Exam Guide), traps (a wrong answer that sounds right, and why it is wrong).
    Practice ids are stored in the browser (ccarf.practice.v1): never change an id once published. */
 import type { DomainNotes } from "../../types";
 
 export const LEARN_D4: DomainNotes = {
-  checked: "2026-10-20",
+  checked: "2026-12-16",
   topics: [
     {
       id: "4.1",
@@ -201,7 +201,7 @@ export const LEARN_D4: DomainNotes = {
       title: "Multi-instance and multi-pass review",
       points: [
         "A model that wrote something keeps the reasoning that led to it, so it is less likely to question its own decisions in the same session.",
-        "A separate reviewer instance without that reasoning is better at catching subtle problems than telling the same session to review itself. The docs describe a reviewer in a fresh subagent context that sees only the diff and your criteria.",
+        "A separate reviewer instance without that reasoning is better at catching subtle problems than telling the same session to review itself. The docs say a fresh reviewer helps because it has not seen your reasoning, and their /code-review reviews the diff in a fresh subagent that has not seen your conversation.",
         "For a large change, review each file on its own for local problems, then do a separate pass for how the files interact. One giant pass dilutes attention and can produce contradictory findings.",
         "Ask the reviewer to report a confidence with each finding. You can then send low-confidence ones to a human and handle high-confidence ones automatically.",
         "Tell the reviewer what matters, for example only gaps that affect correctness or the stated requirements, so it does not flood you with optional remarks.",

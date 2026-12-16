@@ -1,11 +1,11 @@
-/* Study notes, domain D1. Own short summaries written from the official docs (cached 20 Oct 2026), with a link for every topic.
+/* Study notes, domain D1. Own short summaries written from the official docs (cached 16 Dec 2026), with a link for every topic.
    They are not copies of the Exam Guide or of the docs. Check every claim against the linked page.
    Per topic: points, optional "current" (where the docs differ from the Exam Guide), traps (a wrong answer that sounds right, and why it is wrong).
    Practice ids are stored in the browser (ccarf.practice.v1): never change an id once published. */
 import type { DomainNotes } from "../../types";
 
 export const LEARN_D1: DomainNotes = {
-  checked: "2026-10-20",
+  checked: "2026-12-16",
   topics: [
     {
       id: "1.1",
@@ -204,7 +204,7 @@ export const LEARN_D1: DomainNotes = {
         },
       ],
       current:
-        "The docs list more hook events than the exam text uses. A PreToolUse hook can allow, deny, ask or defer, and can change the tool input. For results, updatedToolOutput replaces what Claude sees, for any tool.",
+        "The docs list more hook events than the exam text uses. A PreToolUse hook can allow, deny, ask or defer, and can change the tool input. For results, updatedToolOutput replaces what Claude sees, for built-in and MCP tools.",
     },
     {
       id: "1.6",

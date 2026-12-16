@@ -1,6 +1,6 @@
 import type { TopicExtras } from "../../types";
 
-const CHECKED = "2026-10-20";
+const CHECKED = "2026-12-16";
 
 export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
   "3.1": {
@@ -18,13 +18,13 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "Where a file lives decides who gets it",
           paragraphs: [
             "The docs list the locations from the broadest scope to the most specific. Managed policy: an organization-wide file at a fixed system path, managed by IT or DevOps, for company standards and security policies, shared with all users in the organization. User instructions: ~/.claude/CLAUDE.md, personal preferences for all your projects, shared with nobody. Project instructions: ./CLAUDE.md or ./.claude/CLAUDE.md, shared with the team through version control. Local instructions: ./CLAUDE.local.md, personal preferences for one project, to be added to .gitignore.",
-            "The practical test is who needs the rule. A team convention belongs in the project file, because a teammate never receives your user-level file. A symptom the docs hint at: a new teammate who does not get an instruction often had it only in their own user file. A sandbox URL or personal test data belongs in CLAUDE.local.md. Managed policy files cannot be excluded by individual settings, so organization rules always apply.",
+            "The practical test is who needs the rule. A team convention belongs in the project file, because a teammate never receives your user-level file. A symptom the docs hint at: a new teammate who does not get an instruction often had it only in their own user file. A sandbox URL or personal test data belongs in CLAUDE.local.md. Managed policy files cannot be excluded with the claudeMdExcludes setting, though a session started with CLAUDE.md loading turned off skips them too.",
           ],
         },
         {
           heading: "How the files are loaded",
           paragraphs: [
-            "Claude Code loads CLAUDE.md and CLAUDE.local.md from your working directory and every directory above it. Started in foo/bar/, it loads foo/bar/CLAUDE.md and foo/CLAUDE.md. All files are concatenated into context instead of overriding each other. They are ordered from the filesystem root down to the working directory, so instructions closer to where you launched are read last. Inside one directory, CLAUDE.local.md comes after CLAUDE.md.",
+            "Claude Code loads CLAUDE.md and CLAUDE.local.md from your working directory and the directories above it, but skips the filesystem root itself. Started in shop/api/, it loads shop/CLAUDE.md, then shop/api/CLAUDE.md, then shop/api/CLAUDE.local.md. All files are concatenated into context instead of overriding each other. They are ordered from the highest directory down to the working directory, so instructions closer to where you launched are read last. Inside one directory, CLAUDE.local.md comes after CLAUDE.md.",
             "Files in subdirectories below the working directory are not loaded at launch. Claude Code loads each one when Claude reads, writes or edits a file in that subdirectory. That is why a nested CLAUDE.md does not show up in the list of memory files at launch. In a large monorepo, the claudeMdExcludes setting skips ancestor files that are not relevant to you. It matches absolute paths with glob patterns and can be set at any settings layer.",
             "By default the --add-dir flag does not load CLAUDE.md files from the extra directory. Setting the environment variable CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 makes it load them.",
           ],
@@ -32,9 +32,9 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "Keeping files modular: imports and rules",
           paragraphs: [
-            "A CLAUDE.md can import other files with @path/to/file. Imports are expanded and loaded into context at launch together with the file that references them. Relative paths resolve relative to the file that contains the import, not the working directory. Imports can import further files up to a depth of four hops. Import parsing skips code spans and fenced code blocks, so wrapping a path in backticks mentions it without importing it.",
+            "A CLAUDE.md can import other files with @path/to/file. Imports are expanded and loaded into context alongside the CLAUDE.md that references them. Relative paths resolve relative to the file that contains the import, not the working directory. Imports can import further files up to a depth of four hops. Import parsing skips code spans and fenced code blocks, so wrapping a path in backticks mentions it without importing it.",
             "For larger projects, put topic files under .claude/rules/. All .md files there are found recursively. A rule without a paths field loads at launch like CLAUDE.md. A rule with paths in its frontmatter, for example src/api/**/*.ts, loads only when Claude works with a matching file. That is the way to keep instructions that matter for part of the codebase out of the context the rest of the time.",
-            "A point that is easy to get wrong: imports help with organization but do not reduce context, because imported files also load at launch. Path-scoped rules do reduce it. The docs recommend under 200 lines per CLAUDE.md, because longer files use more context and reduce adherence. Block-level HTML comments are stripped before the content reaches Claude, so you can leave notes for maintainers without spending context.",
+            "A point that is easy to get wrong: imports help with organization but do not reduce context, because imported files load together with the CLAUDE.md that imports them. Path-scoped rules do reduce it. The docs recommend under 200 lines per CLAUDE.md, because longer files use more context and reduce adherence. Block-level HTML comments are stripped before the content reaches Claude, so you can leave notes for maintainers without spending context.",
           ],
         },
         {
@@ -47,7 +47,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "Debugging an instruction that is ignored",
           paragraphs: [
-            'The docs suggest this order. Run /context and check the list of memory files to see whether the file loaded at launch. If it is missing there, Claude cannot see it. Remember that a nested file will not be listed at launch. Check that the file is in a location that loads for your session. Make the instruction more specific: "Use 2-space indentation" works better than "format code nicely". Look for conflicting instructions across files, because Claude may pick one arbitrarily. Use /memory to open and edit the files, and the InstructionsLoaded hook to log which files load, when and why.',
+            'The docs suggest this order. Run /context all and check the list under Memory files to see whether the file loaded at launch. If it is missing there, Claude cannot see it. Remember that a nested file will not be listed at launch. Check that the file is in a location that loads for your session. Make the instruction more specific: "Use 2-space indentation" works better than "format code nicely". Look for conflicting instructions across files, because Claude may pick one arbitrarily. Use /memory to open and edit the files, and the InstructionsLoaded hook to log which files load, when and why.',
           ],
         },
         {
@@ -86,17 +86,17 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
       steps: [
         {
           action:
-            "Create a folder with a git repository, a src/ subfolder and a CLAUDE.md in the root with two project rules. Start Claude Code there and run /context.",
+            "Create a folder with a git repository, a src/ subfolder and a CLAUDE.md in the root with two project rules. Start Claude Code there and run /context all.",
           why: "You see what loads at launch and where it is listed.",
           expected: "The root CLAUDE.md appears under the memory files.",
           hint: "If it is missing, check the file name and that you started Claude Code in the folder, not above it.",
         },
         {
           action:
-            "Add src/CLAUDE.md with one rule. Run /context again, then ask Claude to read a file in src/ and run /context a third time.",
+            "Add src/CLAUDE.md with one rule. Run /context all again, then ask Claude to read a file in src/ and watch the terminal.",
           why: "Files in subdirectories load on demand, not at launch.",
           expected:
-            "The nested file is not listed at first and appears after Claude touched a file in src/.",
+            "The nested file is not listed under Memory files. After Claude reads a file in src/, a Loaded line with its path appears in the terminal.",
           hint: "Create the nested file from your shell, not by asking Claude, so it is not loaded as a side effect.",
         },
         {
@@ -154,7 +154,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "Frontmatter that the exam asks about",
           paragraphs: [
             "context: fork runs the skill in a new subagent. The subagent receives the skill content as its prompt, and it does not see your conversation history, so the instructions must stand on their own. A skill that only contains guidelines such as use these API conventions has no task, and the subagent returns without a useful result. The result comes back to your main conversation as a summary, which is why this is the tool for verbose or exploratory work. The agent field picks the subagent type, for example Explore, and defaults to general-purpose. Note that the built-in Explore and Plan agents start without CLAUDE.md.",
-            "allowed-tools lists tools Claude can use without asking during the turn that invokes the skill. The docs are explicit that it does not restrict anything: every tool stays callable, and your permission settings still govern the unlisted ones. The grant clears when you send your next message. To remove tools while a skill is active, use disallowed-tools.",
+            "allowed-tools lists tools Claude can use without asking during the turn that invokes the skill. The docs are explicit that it does not restrict anything: every tool stays callable, and your permission settings still govern the unlisted ones. In the main conversation the grant clears when you send a message after that turn ends. To remove tools while a skill is active, use disallowed-tools.",
             "disable-model-invocation: true stops Claude from running the skill on its own. Use it for workflows with side effects, such as deploy or commit, where you want to choose the timing. user-invocable: false does the opposite: only Claude can invoke it, which suits background knowledge. argument-hint shows the expected arguments in autocomplete, and the arguments themselves arrive through $ARGUMENTS or positional forms such as $0.",
             "Two more fields are worth knowing. paths limits automatic loading to matching files, with the same glob format as path-specific rules (see 3.3). hooks registers hooks when the skill is invoked.",
           ],
@@ -256,8 +256,8 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "Writing the glob",
           paragraphs: [
-            "The paths field accepts a YAML list or a comma-separated string. The docs give these patterns: **/*.ts matches all TypeScript files in any directory, src/**/* matches all files under src/, *.md matches markdown files in the project root, and src/components/*.tsx matches components in one directory.",
-            "That table shows the difference between * and **. A single star stays within one directory level, and a double star crosses directories. A rule scoped to terraform/* therefore does not match terraform/modules/network/vpc.tf, and terraform/**/* does. Use **/*.test.tsx to cover test files that sit in many places in the tree.",
+            "The paths field accepts a YAML list or a comma-separated string. The docs give these patterns: **/*.ts matches all TypeScript files in any directory, src/**/* matches all files under src/, *.md matches markdown files anywhere, /*.md only those directly in the base directory, and src/components/*.tsx matches components directly in that directory, not in subfolders.",
+            "That table shows the difference between * and **. In a pattern with a directory, a single star matches only direct children of that directory, and a double star crosses directories. A rule scoped to terraform/* therefore does not match terraform/modules/network/vpc.tf, and terraform/**/* does. Use **/*.test.tsx to cover test files that sit in many places in the tree.",
             "You can list several patterns and use brace expansion, for example src/**/*.{ts,tsx}. Each brace group multiplies the number of patterns, and a rule's whole paths list shares a budget of 1,000 expanded patterns.",
             "Two failure modes are quiet. If the YAML between the frontmatter markers does not parse, Claude Code ignores the frontmatter and loads the rule as if it had no paths, so it loads for everything. A pattern with an unreadable bracket matches nothing. Run claude --debug to see the parse error. paths is the only field Claude Code reads from a rule. Other fields are ignored without an error.",
           ],
@@ -291,7 +291,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "A worked failure",
           paragraphs: [
             "A team moves its Terraform conventions out of the root CLAUDE.md into .claude/rules/terraform.md with paths: terraform/*. Editing terraform/main.tf follows the rules. Editing terraform/modules/network/vpc.tf does not. Nothing is wrong with the rule loading. The pattern only matches files directly inside terraform/.",
-            "Changing it to terraform/**/* matches the whole tree. To check, ask Claude to read a deeply nested file and look at /context, or log loading with the InstructionsLoaded hook.",
+            "Changing it to terraform/**/* matches the whole tree. To check, ask Claude to read a deeply nested file and look at /context all, or log loading with the InstructionsLoaded hook.",
           ],
         },
         {
@@ -321,7 +321,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         },
         {
           action:
-            'Create .claude/rules/api.md with paths ["src/api/**/*.ts"] and a rule such as "Every handler validates its input". Start Claude Code, run /context, then ask it to read an API file and run /context again.',
+            'Create .claude/rules/api.md with paths ["src/api/**/*.ts"] and a rule such as "Every handler validates its input". Start Claude Code, run /context all, then ask it to read an API file and run /context all again.',
           why: "A path-scoped rule is not in context at launch.",
           expected:
             "The rule is missing at launch and appears after Claude touches a matching file.",
@@ -348,7 +348,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           why: "A parse error makes the rule load unconditionally, which is easy to miss.",
           expected:
             "The debug output shows the parse error, and the rule is in context at launch, as if it had no paths.",
-          hint: "Compare the /context output before and after fixing the file.",
+          hint: "Compare the /context all output before and after fixing the file.",
         },
       ],
     },
@@ -360,21 +360,21 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "What you need to know",
           paragraphs: [
-            "In plan mode Claude reads files and answers questions without making changes. It proposes a plan, and nothing is edited until you approve. You enter it with Shift+Tab until the status bar shows plan mode on, or by starting a session with claude --permission-mode plan. The best-practices page describes this as the way to separate exploration from execution, because letting Claude jump straight to coding can produce code that solves the wrong problem.",
+            "In plan mode Claude reads files, runs shell commands to explore, and writes a plan. Edits through Claude's file tools are usually blocked until you approve the edit or the plan, but a shell command that runs during planning can change your files. Non-interactive runs with -p keep the blocks. You enter it with Shift+Tab until the status bar shows plan mode on, by prefixing a prompt with /plan, or by starting a session with claude --permission-mode plan. The Exam Guide describes it as safe exploration and design before committing to changes, which prevents costly rework.",
             "The decision between plan mode and direct execution comes from the scope of the task and your knowledge of the code. The exam asks for that judgment in scenarios, not for a rule that always applies.",
           ],
         },
         {
-          heading: "The four phases",
+          heading: "From plan to implementation",
           paragraphs: [
-            "The recommended workflow has four phases. Explore: in plan mode Claude reads the relevant code. Plan: you ask for a detailed implementation plan, and you can open it in your editor with Ctrl+G to change it. Implement: you approve the plan or leave plan mode with Shift+Tab, and Claude codes and verifies against the plan. Commit: Claude commits with a message and can open a PR.",
-            "Plan mode is the first half only. A frequent wrong answer is to stay in plan mode while implementing. Plan mode makes no edits, so the implementation phase happens after you switch out of it.",
+            "When the plan is ready, Claude asks how to proceed. You can approve and let Claude work in auto mode (or auto-accept edits), approve and review each edit yourself, or keep planning and say what to change. Press Ctrl+G to open the plan in your editor and change it first. Approving a plan exits plan mode and switches to the permission mode you chose, so Claude starts editing.",
+            "Plan mode is the first half only. A frequent wrong answer is to stay in plan mode while implementing. Plan mode holds back file edits, so the implementation happens after you approve the plan and leave plan mode.",
           ],
         },
         {
           heading: "When to plan and when not to",
           paragraphs: [
-            "The docs say planning is most useful when you are uncertain about the approach, when the change modifies multiple files, or when you are unfamiliar with the code. They also say that for a clear scope and a small fix, such as a typo, a log line or a renamed variable, you should ask Claude to do it directly. The test they give: if you could describe the diff in one sentence, skip the plan.",
+            "The Exam Guide says plan mode is designed for complex tasks: large-scale changes, several valid approaches, architectural decisions and changes across many files. Direct execution fits simple, well-scoped changes, such as adding one validation check to one function.",
             "Apply it to the scenarios. Restructuring a monolith into services, migrating a library across many files, or choosing between integration approaches with different infrastructure needs are plan-first tasks: the right approach is not known and a wrong start is expensive. A bug with a clear stack trace and one obvious fix, or a validation check added to one function, is direct. A task can also be mixed: investigate in plan mode, agree on the approach, then execute directly. Plan mode has an overhead, and that is the reason not to use it by default.",
           ],
         },
@@ -382,8 +382,8 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "Keeping exploration out of the main context",
           paragraphs: [
             "Exploring a large codebase fills your context with file reads. The docs advise delegating the exploration to a subagent so that only findings come back. Subagents run in separate context windows and report back summaries.",
-            "The built-in Explore subagent is a fast, read-only agent for searching and analysing a codebase. It takes a thoroughness level of quick, medium or very thorough. A built-in Plan subagent does the research when you are in plan mode, in a separate context, so the main conversation stays read-only. Write and Edit are denied for it. Both Explore and Plan start without your CLAUDE.md files and the git status snapshot to keep research fast and cheap. That matters if a project rule is needed for the research, because you then have to put it into the prompt.",
-            "The best-practices page lists the infinite exploration as an anti-pattern: asking to investigate something without scope makes Claude read hundreds of files and fill the context. The fixes are a narrow scope or a subagent.",
+            "The built-in Explore subagent is a fast agent for searching and analysing a codebase. It can use Bash, but not Edit, Write or NotebookEdit. It takes a thoroughness level of quick, medium or very thorough. A built-in Plan subagent is a planning agent Claude can use in plan mode to design an implementation. It excludes the same editing tools. Both Explore and Plan start without your CLAUDE.md files and the git status snapshot to keep research fast and cheap. That matters if a project rule is needed for the research, because you then have to put it into the prompt.",
+            "An investigate request without scope makes Claude read far more files than needed. The fixes are a narrow scope or a subagent, which keeps long output such as a wide search out of your main conversation.",
           ],
         },
         {
@@ -400,7 +400,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "A worked failure",
           paragraphs: [
             "A developer asks Claude to migrate an app from one HTTP library to another. Claude starts editing files at once. Twenty files in, it becomes clear that two modules use interceptors that the new library handles differently, and the half-done change has to be reverted.",
-            "A better start is plan mode: read the call sites, list what differs between the libraries, and propose an order of changes with a risk list. After approval, switch out of plan mode and carry out the steps, checking against the plan. For the same developer's next task, a typo in an error message, the plan would be overhead, and a direct request is correct.",
+            "A better start is plan mode: read the call sites, list what differs between the libraries, and propose an order of changes with a risk list. Approving the plan exits plan mode, and Claude carries out the steps, checking against the plan. For the same developer's next task, a typo in an error message, the plan would be overhead, and a direct request is correct.",
           ],
         },
         {
@@ -425,14 +425,14 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
             "Pick two tasks in a small repository: a one-line fix you can describe in a sentence, and a change over several files, such as renaming a concept used in many places. Write down your expected outcome for each.",
           why: "You decide beforehand what kind of task each one is.",
           expected: "A short note with the two tasks and a guess about which one needs a plan.",
-          hint: "Use the one-sentence diff test for the first guess.",
+          hint: "Judge by scope: how many files change, and whether the approach is clear.",
         },
         {
           action:
             "Start with claude --permission-mode plan. Ask for the multi-file change. Let Claude explore and write a plan. Check that no file changed, and open the plan in your editor with Ctrl+G.",
-          why: "Plan mode makes no edits until you approve.",
+          why: "Plan mode holds back file-tool edits until you approve.",
           expected: "A plan that lists files and steps, and a clean git status.",
-          hint: "If a file changed, check the status bar to see which mode you were in.",
+          hint: "If a file changed, check the status bar to see which mode you were in. A shell command run during planning can also change files.",
         },
         {
           action:
@@ -480,22 +480,22 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "A check Claude can run",
           paragraphs: [
-            "The best-practices page opens with this point: give Claude a way to verify its work, such as tests, a build or a screenshot to compare. Claude stops when the work looks done, and without a check, looks done is the only signal. With a check that returns pass or fail, Claude runs it, reads the result and iterates until it passes. The page lists a test suite, a build exit code, a linter, or a script that compares output with a fixture as checks.",
-            "In practice you provide the test cases in the prompt, for example valid and invalid addresses for a validation function, and ask Claude to run the tests after implementing. If tests fail, share the failure output and iterate. The docs also ask for root causes: give the error, ask for a fix and a verified build, and say not to suppress the error.",
-            "How strongly the check gates the end depends on the setup. One prompt can say run the check and iterate. A goal condition keeps a session going until it resolves. A Stop hook runs a script and blocks the turn from ending until it passes, which is the deterministic version. A fresh subagent can also try to refute the result, so the agent doing the work is not the one grading it. The docs recommend asking for evidence, such as test output, instead of a claim of success.",
+            "The best-practices page says to give Claude a check to run: something that comes back pass or fail, such as tests, a build or a screenshot next to the mockup. Claude stops when the work looks done, and without a check, looks done is the only signal. With a check that returns pass or fail, Claude runs it, reads the result and iterates until it passes. The page lists a test suite, a build exit code, a linter, or a script that compares output with a fixture as checks.",
+            "In practice you provide the test cases in the prompt, for example valid and invalid addresses for a validation function, and ask Claude to run the tests after implementing. If tests fail, share the failure output and iterate.",
+            "How strongly the check gates the end depends on the setup. One prompt can say run the check and iterate. A goal condition keeps a session going until it resolves. A Stop hook runs a script and sends Claude back to work until it passes. Claude Code enforces it, with exceptions such as a cap of eight blocks in a row. A reviewer that did not write the code, such as /code-review in a fresh subagent, can also check the result. The docs recommend asking for evidence, such as test output, instead of a claim of success.",
           ],
         },
         {
           heading: "An interview for large or unfamiliar work",
           paragraphs: [
-            "For a bigger feature, the docs suggest starting with a minimal prompt and asking Claude to interview you with the AskUserQuestion tool. It asks about technical implementation, UI and UX, edge cases and trade-offs that you may not have considered. The result is a written spec. The docs then suggest starting a fresh session to execute it, so the new session has clean context focused on implementation.",
-            "The best specs are self-contained. They name the files and interfaces involved, say what is out of scope, and end with an end-to-end verification step. Time spent on precision here pays back more than time spent watching the implementation. The interview is the right choice when you do not yet know what you want in detail, which is different from a check, which needs a known goal.",
+            "When you do not know exactly what you want yet, the docs suggest asking Claude to interview you. It asks multiple-choice questions about the parts you have not pinned down, such as edge cases and what is out of scope, until the answers add up to a written spec. The docs then suggest starting a fresh session to build from it, so the build begins with a clean context and a written definition of done.",
+            "The spec is also what a reviewer checks the work against later. The interview is the right choice when you do not yet know what you want in detail, which is different from a check, which needs a known goal.",
           ],
         },
         {
           heading: "Specific context in the prompt",
           paragraphs: [
-            "Claude can infer intent, but it cannot read your mind. The docs show four ways to be specific. Scope the task: name the file, the scenario and your testing preferences. Point to sources, such as the git history for a question about why an API looks odd. Reference existing patterns, such as an existing widget to copy the structure from. Describe the symptom, the likely location and what fixed means, ideally with a failing test that reproduces the problem first.",
+            "A specific prompt gives Claude information it cannot find in the code. The docs suggest naming the file, describing the symptom and saying what fixed looks like, ideally with a failing test that reproduces the problem first. Reference existing patterns, such as an existing widget to copy the structure from, and say which of two reasonable approaches you prefer. If you already have what Claude needs, hand it over: a file with @, a screenshot, or command output piped in.",
             "The docs add that vague prompts have their place when you are exploring and can afford to course-correct.",
           ],
         },
@@ -503,7 +503,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
           heading: "Several problems at once, or one after another",
           paragraphs: [
             "When fixes interact, for example a formatting rule that changes how a validation message is built, give them together in one message. If you send them separately, each fix can undo the previous one. Problems that are independent can be handled in turn. The study note states this rule, and it is an exam favourite, but the cached docs do not state it in these words.",
-            "Correct early. The docs say to stop Claude with Esc as soon as it goes off track. If you have corrected the same issue more than twice in a session, the context is cluttered with failed approaches. Run /clear and start again with a better prompt that includes what you learned.",
+            "Correct early. The docs say to stop Claude with Esc as soon as it goes off track. If you have corrected the same thing twice and it is still wrong, the conversation already holds two failed attempts for Claude to re-read. Run /clear and start again with a better prompt that includes what you learned.",
           ],
         },
         {
@@ -513,7 +513,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
             "Examples that are all alike, or only the easy case.",
             "Implementing first and finding the edge cases in production.",
             "Fixing interacting problems in separate rounds.",
-            "Correcting the same mistake a fourth time in a cluttered session.",
+            "Correcting the same mistake a third time in a cluttered session.",
           ],
         },
         {
@@ -568,7 +568,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
             "Start a new session for a larger task, for example adding import from a second source. Use the interview prompt: a brief description, then ask Claude to interview you and write SPEC.md.",
           why: "An interview exposes edge cases and decisions before you build.",
           expected:
-            "A spec with files, out-of-scope items and a final verification step, and at least one question that you had not thought about.",
+            "A spec with your decisions and out-of-scope items, and at least one question that you had not thought about.",
           hint: "Note which question changed your plan. That is the value of the interview.",
         },
         {
@@ -589,7 +589,7 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "What you need to know",
           paragraphs: [
-            "Claude Code can run without a person at the keyboard. The -p (or --print) flag runs it non-interactively, and the docs name CI pipelines, pre-commit hooks and scripts as the use. Claude Code exits with code 0 on success and non-zero when the run fails, so a script can branch on the exit status. A pipeline that starts claude without -p waits for interactive input and the job hangs.",
+            "Claude Code can run without a person at the keyboard. The -p (or --print) flag runs it non-interactively, and the docs name CI jobs, git hooks and shell loops as the use. Claude Code exits with code 0 on success and non-zero when the run fails, so a script can branch on the exit status. A pipeline that starts claude without -p waits for interactive input and the job hangs.",
             "Around that core sit four things the exam tests: structured output, project context, permissions in a run with no human, and review design.",
           ],
         },
@@ -618,8 +618,8 @@ export const LEARN_EXTRA_D3: Record<string, TopicExtras> = {
         {
           heading: "Designing the review",
           paragraphs: [
-            "The best-practices page says a fresh context improves code review, because Claude will not be biased toward code it just wrote. It also describes a review in a fresh subagent that sees only the diff and your criteria, not the reasoning behind the change. So the review should be a separate instance from the one that wrote the code.",
-            "The same page warns that a reviewer asked to find gaps will usually report some, even when the work is sound, and that chasing every finding leads to over-engineering. Tell the reviewer to report only findings that affect correctness or the stated requirements.",
+            "The best-practices page says a fresh reviewer helps because it has not seen your reasoning. /code-review reviews the diff in a fresh subagent that has not seen your conversation, and a second session can review code it did not watch being written. So the review should be a separate instance from the one that wrote the code.",
+            "The same page warns that a reviewer asked to find problems will always find something, and that fixing every finding leads to extra abstraction layers and tests for cases that cannot happen. Tell the reviewer to report only gaps that affect correctness and to skip style.",
             "For a pull request that gets new commits, a second run could repeat the first run's comments. A sensible design passes the earlier findings and asks for only new or unresolved issues. The cached docs do not describe this pattern, so treat it as design practice from the exam notes. Likewise, giving existing test files to a test-generation run so that it does not repeat covered scenarios is practice, not a documented feature.",
             "In GitHub Actions, a workflow that provides a prompt input runs in automation mode without waiting for a mention. Results go to the run log unless the prompt directs Claude to post, and it needs a tool that can post. A run is checked for who triggered it: the user needs write access, and bot actors are rejected unless you list them in allowed_bots.",
           ],

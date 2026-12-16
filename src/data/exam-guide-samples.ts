@@ -19,7 +19,7 @@ export const EXAM_GUIDE_SAMPLES: Catalog = {
   fixedRound: true,
   description: `The 12 official sample questions from section 9 of the Exam Guide ${EXAM_GUIDE_VERSION}, with the guide's own explanations.`,
   createdAt: "2026-10-20",
-  sourcesCheckedAt: "2026-10-20",
+  sourcesCheckedAt: "2026-12-16",
   basedOn: `Claude Certified Architect – Foundations Exam Guide ${EXAM_GUIDE_VERSION} (${EXAM_GUIDE_EFFECTIVE}), section 9`,
   scenarios: [
     {

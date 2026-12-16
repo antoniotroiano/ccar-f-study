@@ -1,6 +1,6 @@
 import type { TopicExtras } from "../../types";
 
-const CHECKED = "2026-10-20";
+const CHECKED = "2026-12-16";
 
 export const LEARN_EXTRA_D5: Record<string, TopicExtras> = {
   "5.1": {
@@ -255,7 +255,7 @@ export const LEARN_EXTRA_D5: Record<string, TopicExtras> = {
           heading: "How tool errors reach the model",
           paragraphs: [
             "When a client-side tool fails, you return a tool_result with is_error set to true and the message in the content. In the Agent SDK the field is isError, and a handler that throws an uncaught exception does not stop the loop: the SDK turns the exception into an error result with the raw message and the loop continues. If you catch the error yourself and return isError, Claude sees the message you compose. You can add context the raw exception lacks, such as which request failed or what to try instead.",
-            'The docs advise instructive error messages. Instead of "failed", say what went wrong and what Claude should try next, for example "Rate limit exceeded. Retry after 60 seconds." That gives Claude what it needs to retry, try a different tool or explain the failure. Server tools such as web search are different: Claude handles their errors transparently, and the docs list codes such as too_many_requests, max_uses_exceeded and unavailable.',
+            'The docs advise instructive error messages. Instead of "failed", say what went wrong and what Claude should try next, for example "Rate limit exceeded. Retry after 60 seconds." That gives Claude the context it needs to recover or adapt without guessing. Server tools such as web search are different: you do not send is_error results for them. The API returns the error inside the tool\'s result block, and Claude usually continues with another approach or an explanation for the user.',
           ],
         },
         {
@@ -362,7 +362,7 @@ export const LEARN_EXTRA_D5: Record<string, TopicExtras> = {
         {
           heading: "What you need to know",
           paragraphs: [
-            "The context window holds every message, every file that was read and every command output. The Claude Code docs call it the most important resource to manage: it fills fast, and performance degrades as it fills. The model may start to forget earlier instructions or make more mistakes. In a large codebase this shows up as vague answers. Instead of naming the class it found two hours ago, the model talks about typical patterns.",
+            "The context window holds every message, every file that was read and every command output. The Claude Code docs say running out of it is now rare, because most current models have a 1M-token window and compact on their own, but a focused context still gets better answers and costs less. The platform docs add that accuracy and recall degrade as the token count grows (context rot). In a large codebase this shows up as vague answers. Instead of naming the class it found two hours ago, the model talks about typical patterns.",
             "The topic is therefore not about fitting more in. It is about deciding what stays in the main conversation, what lives in a file, and what is done somewhere else and comes back as a summary.",
           ],
         },
@@ -383,8 +383,8 @@ export const LEARN_EXTRA_D5: Record<string, TopicExtras> = {
         {
           heading: "Compact, clear, or start fresh",
           paragraphs: [
-            "Claude Code compacts history automatically near the limit and keeps code patterns, file states and key decisions. You can steer it: /compact with an instruction such as focusing on the API changes, or a line in CLAUDE.md that says what to always preserve, for example the list of modified files and the test commands. /rewind with Summarize from here or Summarize up to here condenses only part of the conversation.",
-            "/clear resets everything and is for unrelated tasks. The docs add a second use: if you corrected Claude more than twice on the same issue, the context is cluttered with failed attempts, and a clean session with a better prompt usually does better. The prompting docs even suggest that, after a context reset, starting a new window and having the model read progress files and the git log can work better than compaction, because it can find state on the filesystem. Be explicit about where to look.",
+            "Claude Code compacts the conversation automatically before the context window fills. You can steer it: /compact with a focus such as keeping the API changes and the test commands, or a section in CLAUDE.md that says what to preserve when summarizing. The /rewind menu can also summarize only the part of the conversation that has gone stale.",
+            "/clear resets everything and is for unrelated tasks. The docs add a second use: if you corrected Claude twice on the same issue and it is still wrong, the context is cluttered with failed attempts, and a clean session with a better prompt usually does better. The prompting docs even suggest that, after a context reset, starting a new window and having the model read progress files and the git log can work better than compaction, because it can find state on the filesystem. Be explicit about where to look.",
           ],
         },
         {

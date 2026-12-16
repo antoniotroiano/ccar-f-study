@@ -1,11 +1,11 @@
-/* Study notes, domain D2. Own short summaries written from the official docs (cached 20 Oct 2026), with a link for every topic.
+/* Study notes, domain D2. Own short summaries written from the official docs (cached 16 Dec 2026), with a link for every topic.
    They are not copies of the Exam Guide or of the docs. Check every claim against the linked page.
    Per topic: points, optional "current" (where the docs differ from the Exam Guide), traps (a wrong answer that sounds right, and why it is wrong).
    Practice ids are stored in the browser (ccarf.practice.v1): never change an id once published. */
 import type { DomainNotes } from "../../types";
 
 export const LEARN_D2: DomainNotes = {
-  checked: "2026-10-20",
+  checked: "2026-12-16",
   topics: [
     {
       id: "2.1",
@@ -193,12 +193,16 @@ export const LEARN_D2: DomainNotes = {
         "If Edit cannot find a unique match, fall back to reading the whole file and writing it back.",
         "Build understanding step by step: Grep to find entry points, Read to follow imports and trace the flow. Do not read every file up front.",
         "To trace a function used through wrapper modules, first list the names a module exports, then search for each name.",
-        "The Claude Code docs back the idea of narrow exploration: scope investigations or use subagents so the exploration does not fill your main context.",
+        "The Claude Code docs suggest delegating the exploration of a large codebase to a subagent, so only its findings come back to your main conversation.",
       ],
       docs: [
         {
           label: "Claude Code: best practices",
           url: "https://code.claude.com/docs/en/best-practices.md",
+        },
+        {
+          label: "Claude Code: common workflows",
+          url: "https://code.claude.com/docs/en/common-workflows.md",
         },
       ],
       traps: [

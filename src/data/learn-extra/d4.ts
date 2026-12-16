@@ -1,6 +1,6 @@
 import type { TopicExtras } from "../../types";
 
-const CHECKED = "2026-10-20";
+const CHECKED = "2026-12-16";
 
 export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
   "4.1": {
@@ -11,7 +11,7 @@ export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
           heading: "What you need to know",
           paragraphs: [
             "A prompt that asks for a review, an extraction or a classification leaves a lot open: what counts, what does not, how serious it is. Whatever you leave open, the model fills with its own guess, and the guess can differ from run to run. Explicit criteria close those gaps. They name the categories to report, the ones to skip and how to rate what is found.",
-            'The prompting docs say it plainly: Claude responds well to clear, explicit instructions, and the more precisely you explain what you want, the better the result. They describe Claude as a brilliant but new employee who lacks context on your norms. Their "golden rule" is a good test for any criteria: show the prompt to a colleague with minimal context and ask them to follow it. If they would be confused, so will Claude.',
+            'The prompting docs say it plainly: Claude responds well to clear, explicit instructions, and the more precisely you explain what you want, the better the result. They describe Claude as a brilliant but new employee who lacks context on your norms. Their "key test" works for any criteria: show the prompt to a colleague with minimal context and ask them to follow it. If they would be confused, so will Claude.',
           ],
         },
         {
@@ -227,22 +227,22 @@ export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
           heading: "What you need to know",
           paragraphs: [
             "When a program has to read the model's answer, free text is a problem: you must parse it, and the format changes from run to run. The reliable way to get data in a fixed shape is to define a JSON schema and let the model fill it. With the Messages API you do this through a tool: the schema is the tool's input_schema, and the data you want is the input of the tool call. With the Agent SDK you pass the schema in the output format option and read the validated result from a structured_output field.",
-            "The prompting docs name this route when they discuss moving away from prefilled responses: structured outputs are designed to constrain Claude's responses to a given schema, and for classification you can use a tool with an enum field that holds your valid labels. Prefilling the reply with an opening brace is not a way to get JSON any more: on the newer models a prefilled last assistant turn returns a 400 error.",
+            "The prompting docs name this route when they discuss moving away from prefilled responses: structured outputs are designed to make Claude's responses follow a given schema, and for classification you can use a tool with an enum field that holds your valid labels. Prefilling the reply with an opening brace is not a way to get JSON any more: on the newer models a prefilled last assistant turn returns a 400 error.",
           ],
         },
         {
           heading: "What a schema guarantees, and what it does not",
           paragraphs: [
-            'Without strict mode, a tool input is only likely to match your schema. The strict tool use docs list the kinds of failure: a wrong type (the string "2" instead of the number 2) or an omitted required field. Setting strict: true on the tool definition constrains the model\'s token sampling to schema-valid output, so the input follows the schema and the tool name is always valid.',
-            "That is a guarantee about structure. It says nothing about meaning. A number can be in the right field and still be wrong, line items can fail to add up to the total, and a date can be perfectly formatted and invented. Check meaning in your own code (for example sums against totals) or with a validation loop (4.4). The SDK adds one more rule of its own: a result counts as successful only when its subtype is success and a structured_output value is present. Other outcomes, such as error_max_structured_output_retries, are failures you must handle.",
+            'Without strict mode, a tool input is only likely to match your schema. The strict tool use docs list the kinds of failure: a wrong type (the string "2" instead of the number 2) or an omitted required field. Setting strict: true on the tool definition guarantees that the input follows the schema and that the tool name is always valid.',
+            "That is a guarantee about structure. It says nothing about meaning. A number can be in the right field and still be wrong, line items can fail to add up to the total, and a date can be perfectly formatted and invented. Check meaning in your own code (for example sums against totals) or with a validation loop (4.4). The SDK adds one more rule of its own: a result counts as successful only when its subtype is success, is_error is not true and a structured_output value is present. Other outcomes, such as error_max_structured_output_retries, are failures you must handle.",
           ],
         },
         {
           heading: "Choosing tool_choice",
           paragraphs: [
             "The tool_choice parameter has four settings. auto lets Claude decide whether to call a tool, and it is the default when tools are given. any means Claude must use one of the tools but picks which. tool forces one named tool. none prevents tool use.",
-            "The decision follows the situation. If a prose answer is acceptable, auto is fine. If every response must be structured and the document type is unknown (an invoice, a credit note, a delivery note, each with its own schema), any guarantees a call and leaves the choice of schema to the model. If one particular extraction must run first, force that tool. If a conversation needs both chat turns and structured steps, require a tool only on the step that needs it and leave the chat turns on auto. Note that with any or tool the API prefills the assistant message, so the model writes no explanation before the tool call.",
-            "Check your model, because this is where the docs differ from the exam. The define-tools page says Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Mythos 5.1 return a 400 error for any and tool, and manual extended thinking does not allow them either. For those models the docs recommend auto together with strict tool use, or structured outputs when you need a fixed JSON shape. Where forced tool use is supported, combining any with strict: true guarantees both that a tool is called and that its input follows the schema.",
+            "The decision follows the situation. If a prose answer is acceptable, auto is fine. If every response must be structured and the document type is unknown (an invoice, a credit note, a delivery note, each with its own schema), any guarantees a call and leaves the choice of schema to the model. If one particular extraction must run first, force that tool. If a conversation needs both chat turns and structured steps, require a tool only on the step that needs it and leave the chat turns on auto. Note that with any or tool the API makes Claude's response start with a tool call, so the model writes no explanation before it.",
+            "Check your model, because this is where the docs differ from the exam. The define-tools page says Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1 and Claude Mythos 5.1 return a 400 error for any and tool, and manual extended thinking does not allow them either. For those models the docs recommend auto together with strict tool use, or structured outputs when you need a fixed JSON shape. Where forced tool use is supported, combining any with strict: true guarantees both that a tool is called and that its input follows the schema.",
           ],
         },
         {
@@ -470,7 +470,7 @@ export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
         {
           heading: "How a batch is built and read",
           paragraphs: [
-            "Each request in a batch has a custom_id (1 to 64 characters: letters, digits, hyphens and underscores, unique within the batch) and the same params you would send to the Messages API. A batch is limited to 100,000 requests or 256 MB, whichever comes first. Almost any Messages request can be batched, including vision, tool use, system messages, multi-turn conversations and extended thinking. A few parameters (stream, speed and max_tokens set to 0) are not supported.",
+            "Each request in a batch has a custom_id (1 to 64 characters: letters, digits, hyphens and underscores, unique within the batch) and the same params you would send to the Messages API. A batch is limited to 100,000 requests or 256 MB, whichever comes first. Almost any Messages request can be batched, including vision, tool use, system messages, multi-turn conversations and extended thinking. A few parameters (stream, speed, fallbacks and max_tokens set to 0) are not supported, and async tools are not available in batches.",
             "When processing has ended, every request has one of four results: succeeded, errored, canceled or expired. You are not billed for errored, canceled or expired requests. The docs state the point about order twice: results are not guaranteed to come back in the order of the requests, so use meaningful custom_id values to match results to requests. Results are available for 29 days after the batch was created.",
           ],
         },
@@ -577,20 +577,20 @@ export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
           heading: "What you need to know",
           paragraphs: [
             "When an instance writes something, its context still holds the reasoning that led to it: the assumptions, the options it rejected, the decisions it already made. Asked to review the result in the same session, it starts from that reasoning, so it is less likely to question the decisions that produced it. A second instance, started fresh, sees only what you give it.",
-            "The Claude Code docs say it directly: a fresh context improves code review because Claude will not be biased toward code it just wrote. They describe a reviewer running in a fresh subagent context that sees only the diff and the criteria you give it, not the reasoning that produced the change, and so evaluates the result on its own terms.",
+            "The Claude Code docs say it directly: a fresh reviewer helps because it has not seen your reasoning. Their /code-review reviews the diff in a fresh subagent that has not seen your conversation, and they list a reviewer that has not seen how the code was written as one of the cases where subagents pay off.",
           ],
         },
         {
           heading: "Independent review in practice",
           paragraphs: [
-            "The docs show two ways. In the Writer/Reviewer pattern, session A implements and session B, a fresh session, reviews the implementation; the findings go back to session A to be addressed. In the adversarial review step, you tell Claude to use a subagent to review the diff against a plan, with a prompt that names the work, the plan to check it against and what counts as a finding. Because the reviewer is a subagent, the implementing session receives the gaps directly and can fix them and run the review again. The bundled /code-review skill does the same for a correctness check of the current diff.",
-            "The same principle exists for other work: one Claude writes tests and another writes code to pass them. The common point is separation. Whoever grades should not be the one who produced the work.",
+            "The docs show two ways. With a second session, one session writes the code, another reviews it without having watched it being written, and you paste the findings back into the first. With a subagent, you tell Claude to review the diff against a spec, with a prompt that names the work, the spec to check it against and what counts as a finding. Because the reviewer is a subagent, the gaps come back into the implementing session, where Claude can fix them. The /code-review command does the same for the current diff.",
+            "The common point is separation. Whoever grades should not be the one who produced the work.",
           ],
         },
         {
           heading: "Why more thinking does not replace a second instance",
           paragraphs: [
-            "It is tempting to ask the same session to review its own code more carefully, or to switch on extended thinking and let it check itself. Both keep the reasoning that produced the code in the context. More effort in the same context deepens the same line of thought. It does not give the fresh view that a separate instance has. The docs' reasoning is about bias toward code the session just wrote; the exam applies it to self-review and to extended thinking. The cached docs do not discuss extended thinking in this connection, so treat that application as exam material.",
+            "It is tempting to ask the same session to review its own code more carefully, or to switch on extended thinking and let it check itself. Both keep the reasoning that produced the code in the context. More effort in the same context deepens the same line of thought. It does not give the fresh view that a separate instance has. The docs' reasoning is about a reviewer that has not seen your reasoning; the exam applies it to self-review and to extended thinking. The cached docs do not discuss extended thinking in this connection, so treat that application as exam material.",
           ],
         },
         {
@@ -603,7 +603,7 @@ export const LEARN_EXTRA_D4: Record<string, TopicExtras> = {
         {
           heading: "Telling the reviewer what matters",
           paragraphs: [
-            "The docs warn about a side effect. A reviewer that is asked to find gaps will usually report some, even when the work is sound, because that is what it was asked to do. Chasing every finding leads to over-engineering: extra abstraction layers, defensive code and tests for cases that cannot happen. So the review prompt should say what counts: only gaps that affect correctness or the stated requirements, and treat the rest as optional. The docs' sample prompt ends with the line: report gaps, not style preferences.",
+            "The docs warn about a side effect. A reviewer that is asked to find problems will always find something, even when the work is sound, because that is what it was asked to do. Fixing every finding leads to over-engineering: extra abstraction layers and tests for cases that cannot happen. So the review prompt should say what counts: only gaps that affect correctness or the stated requirements, and treat the rest as optional. The docs' sample prompt ends with the line: report gaps that affect correctness and skip style.",
             "This links to explicit criteria (4.1). A review prompt with categories, exclusions and severity is a better reviewer than a review prompt that only says to review. Asking the reviewer for a confidence value per finding lets you route: low-confidence findings go to a person and high-confidence findings are handled automatically. A confidence value is only useful when you have checked that it matches the real hit rate, for example against labeled examples.",
           ],
         },

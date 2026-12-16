@@ -1,6 +1,6 @@
 import type { TopicExtras } from "../../types";
 
-const CHECKED = "2026-10-20";
+const CHECKED = "2026-12-16";
 
 export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
   "1.1": {
@@ -26,7 +26,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
           heading: "Deciding when the loop is done",
           paragraphs: [
             'The loop is driven by stop_reason, not by what the text says. A response can contain text and a tool request at the same time, so "the reply has text" is not a stop signal, and neither is a phrase such as "I am done". Reading the assistant\'s prose to guess completion is the pattern the docs steer you away from: if you write a regex to recover a decision from model output, that decision should have been a tool call.',
-            "Limits are a second, separate mechanism. The Agent SDK lets you cap the loop with max_turns (it counts tool-use turns only) and with a spend limit, max_budget_usd. When one is hit, the SDK ends with a result message whose subtype is error_max_turns or error_max_budget_usd, and there is no result text. The docs describe a budget as a good default for production agents. The trade-off: a limit protects you from a loop that never ends, but it can also stop a task halfway, so treat it as a safety net and check the result subtype rather than assuming success.",
+            "Limits are a second, separate mechanism. The Agent SDK lets you cap the loop with max_turns (it counts each turn with tool calls, plus one for the final text-only response) and with a spend limit, max_budget_usd. When one is hit, the SDK ends with a result message whose subtype is error_max_turns or error_max_budget_usd, and there is no result text. The docs describe a budget as a good default for production agents. The trade-off: a limit protects you from a loop that never ends, but it can also stop a task halfway, so treat it as a safety net and check the result subtype rather than assuming success.",
           ],
         },
         {
@@ -134,7 +134,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
         {
           heading: "Choosing what to delegate",
           paragraphs: [
-            "Claude decides when to call a subagent from the task and from each subagent's description, so a precise description is how you steer delegation. If you need a particular subagent, name it in the prompt: that bypasses automatic matching. In the SDK a coordinator can only use subagents if the Agent tool is allowed.",
+            "Claude decides when to call a subagent from the task and from each subagent's description, so a precise description is how you steer delegation. To ask for a particular subagent, mention it by name in the prompt. In the SDK a coordinator can only use subagents if the Agent tool is allowed.",
             "A coordinator should not run every subagent for every query. The docs list when subagents pay off: the task produces verbose output you do not need in the main context, you want tool restrictions, or the work is self-contained and can return a summary. They also list when the main conversation is better: frequent back-and-forth, phases that share a lot of context, a quick targeted change, or when latency matters, because a non-fork subagent starts fresh.",
           ],
         },
@@ -148,7 +148,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
         {
           heading: "Keeping the tree under control",
           paragraphs: [
-            "By default a subagent can spawn subagents of its own, up to three layers below the main agent, and up to 20 subagents can run at once. Each subagent makes its own API requests, which count toward the query's cost. You can lower the depth and concurrency with environment variables and cap spend with maxBudgetUsd (max_budget_usd in Python). At the spend cap the SDK refuses to spawn more subagents, stops running background subagents and ends the query with the error_max_budget_usd result.",
+            "By default a subagent can spawn subagents of its own, up to three layers below the main agent, and by default at least 20 subagents can run at once. Each subagent makes its own API requests, which count toward the query's cost. You can lower the depth and concurrency with environment variables and cap spend with maxBudgetUsd (max_budget_usd in Python). At the spend cap the SDK refuses to spawn more subagents, stops running background subagents, and a turn that reaches the cap ends with the error_max_budget_usd result.",
             "To keep one subagent from spawning, leave Agent out of its tools list or add it to disallowedTools. A subagent at the depth limit simply does its delegated work itself.",
           ],
         },
@@ -243,7 +243,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
           heading: "Defining a subagent",
           paragraphs: [
             "A subagent definition has a description (when to use this agent), a prompt (its system prompt), and optional fields. The main optional ones are tools (an allowlist), disallowedTools (names removed from the set), model (an alias such as sonnet or opus, or inherit), skills, mcpServers and maxTurns.",
-            "If you omit tools, the subagent inherits every tool available to subagents. If you list tools, it gets only those. A tool you leave out is not in the subagent's session at all: Claude works without it, with no permission prompt or error. When a subagent reaches maxTurns, Claude Code marks its output as partial, so the parent can tell the work is unfinished.",
+            "If you omit tools, the subagent inherits every tool available to subagents. If you list tools, it gets only those, and listing a tool does not pre-approve it. When a subagent reaches maxTurns, Claude Code marks its output as partial, so the parent can tell the work is unfinished.",
             "In SDK code the coordinator can only start subagents if Agent is among its allowed tools. The tool appears as Agent in tool_use blocks, but as Task in the init tools list, and versions before Claude Code v2.1.63 used Task in the blocks too. Code that detects delegation should match both names.",
           ],
         },
@@ -332,7 +332,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
             "Remove the tools field from one definition and add a tools list to the other. Ask both to write a note file. Compare what happens.",
           why: "Omitting tools inherits tools, a listed set restricts them.",
           expected:
-            "The subagent without a list can write the file. The restricted one reports it has no tool to do so, with no error or permission prompt.",
+            "The subagent without a list can write the file. The restricted one has no tool to do so and reports that it cannot.",
           hint: "Check the tool list in the init message to see what each setup offers.",
         },
         {
@@ -361,7 +361,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
           heading: "Enforcing with a PreToolUse hook",
           paragraphs: [
             'A PreToolUse hook runs before a tool executes and can block it. In the Agent SDK your callback returns an output object with permissionDecision set to "deny" and a permissionDecisionReason. The reason goes back to the model as the tool result, so it can change its approach. The decision can also be allow, ask or defer, and an updatedInput lets you rewrite the call.',
-            "In Claude Code's shell-command hooks the same effect comes from exit code 2: the hook writes a reason to stderr and exits with 2, and Claude receives the stderr text as feedback. Pick one approach per hook, either exit codes or JSON output. Any other exit code without valid JSON lets the action proceed on most events, so a script that crashes does not block anything.",
+            "In Claude Code's shell-command hooks the same effect comes from exit code 2: the hook writes a reason to stderr and exits with 2, and Claude receives the stderr text as feedback. Pick one approach per hook, either exit codes or JSON output. Any other exit code without valid JSON lets the action proceed on most events, so a script that crashes does not block anything unless the hook sets onFailure to block.",
             "Hooks that match the same event run in parallel. For permission decisions the most restrictive result wins: one deny blocks the call. Because completion order is not fixed, write each hook to act on its own and do not rely on another hook having run first.",
           ],
         },
@@ -484,9 +484,9 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
         {
           heading: "PostToolUse: after the action",
           paragraphs: [
-            "The hook input holds both tool_input (the arguments) and tool_response (the result). The tool has already run, so the hook cannot undo anything. What it can do is shape what happens next. updatedToolOutput replaces the tool's output before it is sent to Claude, for any tool, and the value must match the shape of that tool's output. additionalContext adds a note next to the result.",
+            "The hook input holds both tool_input (the arguments) and tool_response (the result). The tool has already run, so the hook cannot undo anything. What it can do is shape what happens next. updatedToolOutput replaces the tool's output before it is sent to Claude, for built-in and MCP tools, and the value must match the shape of that tool's output. additionalContext adds a note next to the result.",
             'A decision of "block" in PostToolUse does not remove the output. It adds the reason beside the result, and Claude still sees the original. To replace the output, use updatedToolOutput. If a shell hook exits with 2 on this event, Claude sees stderr, even though the tool already ran.',
-            "That makes PostToolUse the right place to normalise data: different timestamp formats, status codes or field names from several backends can be brought into one format, so the model reasons over consistent data. For failures there is a separate event, PostToolUseFailure.",
+            "That makes PostToolUse the right place to normalise data: different timestamp formats, status codes or field names from several backends can be brought into one format, so the model reasons over consistent data. For failures there is a separate event, PostToolUseFailure. One exception: in the main conversation, PostToolUse hooks from managed settings also run after some failed calls.",
           ],
         },
         {
@@ -519,7 +519,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
             "Trusting a prompt for a hard limit.",
             "Writing a matcher that covers one tool when the action can also happen through another.",
             "Cleaning up inconsistent formats with instructions in the system prompt instead of one hook.",
-            "Returning a rewritten input without allow, or with defer, and wondering why the change vanished.",
+            "Returning a rewritten input with defer, and wondering why the change vanished.",
           ],
         },
         {
@@ -608,16 +608,16 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
         {
           heading: "Dynamic decomposition",
           paragraphs: [
-            "When the structure of the work is unknown, a fixed chain is wrong from the start. The best-practices page recommends separating exploration from execution: explore first, then plan, then code. In plan mode Claude reads files and answers questions without changing anything, and the plan comes from what it finds.",
+            "When the structure of the work is unknown, a fixed chain is wrong from the start. Explore first, then plan, then change. Plan mode in Claude Code works this way: Claude reads files and explores, then proposes a plan before it starts the work, and the plan comes from what it finds.",
             "Take adding tests to a codebase you do not know. First map the structure. Then find the parts with the most impact, such as code that many other modules use. Then make a prioritised plan, and revise it when a dependency shows up that nobody expected. Each step decides the next one.",
-            "Planning has a cost. The docs say it is most useful when you are unsure about the approach, when the change touches several files, or when you do not know the code. If you could describe the diff in one sentence, skip the plan and ask for the change directly.",
+            "Planning has a cost, so use it where it pays off. The docs recommend plan mode for complex tasks: an approach you approve before the work starts prevents expensive re-work when the first direction is wrong.",
           ],
         },
         {
           heading: "Large reviews",
           paragraphs: [
             "A review of many files is a decomposition problem. A common design is a pass over each file on its own, followed by a separate pass on how the files interact. A single pass over everything stretches attention thin, and detail at the edges gets lost. Splitting by file also lets independent parts run in parallel.",
-            "The docs show two ways to spread such work: have Claude split a change across subagents, or loop over a task list with one headless call per file. In both, each unit has its own context. The context cost is the reason to delegate: the docs warn that an unscoped investigation can read hundreds of files and fill the context, and they suggest narrow scope or subagents.",
+            "The docs show ways to spread such work: /batch splits a large change into units that each get their own worktree, and claude -p runs once and exits, so a shell loop can make one call per file. In both, each unit has its own context. The docs no longer treat context as the main reason to delegate: running out is rare with current models. Subagents still pay off for parallel work, for keeping long output out of the main conversation and for an independent review, at the cost of extra tokens.",
             "Do not stop at the per-file results. Problems that exist only between files, such as a changed signature and its callers, do not appear in any single file's review, and need their own pass.",
           ],
         },
@@ -704,7 +704,7 @@ export const LEARN_EXTRA_D1: Record<string, TopicExtras> = {
           why: "The decision rule is the exam content: known steps and inspection favour a chain, unknown steps favour a plan that adapts.",
           expected:
             "Your notes give a reason for each choice in terms of how predictable the work was.",
-          hint: "If you could describe the whole job in one sentence, a plan may not be needed at all.",
+          hint: "If the steps are known and the job is routine, a plan may not be needed at all.",
         },
       ],
     },

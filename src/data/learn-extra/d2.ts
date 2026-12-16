@@ -1,6 +1,6 @@
 import type { TopicExtras } from "../../types";
 
-const CHECKED = "2026-10-20";
+const CHECKED = "2026-12-16";
 
 export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
   "2.1": {
@@ -40,7 +40,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
           heading: "Inputs and errors that help the model",
           paragraphs: [
             "Describe every parameter and use enums where the values are a closed set, as in the unit parameter of the weather example. For complex or format-sensitive inputs, input_examples provide schema-validated examples, but the docs say clear descriptions come first.",
-            'If a call is invalid, for example because a required parameter is missing, the docs say it usually means Claude lacked information. During development, add detail to the description. At run time you can return a tool_result with is_error true and a message such as "Missing required location parameter", and Claude will usually retry with the information filled in. The docs say it retries two to three times before it gives up. To remove invalid calls entirely, they point to strict tool use.',
+            'If a call is invalid, for example because a required parameter is missing, the docs say it usually means Claude lacked information. During development, add detail to the description. At run time you can return a tool_result with is_error true and a message such as "Missing required location parameter", and Claude can then call the tool again with the information filled in. It may call it again more than once, so the docs advise limiting how many retries your loop allows. To remove invalid calls entirely, they point to strict tool use.',
           ],
         },
         {
@@ -155,7 +155,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
           heading: "What the SDK does for you",
           paragraphs: [
             "In the Agent SDK, a handler error does not stop the agent loop. An uncaught exception is converted into an error result that carries the raw exception message, and Claude sees that message. If you catch the error yourself and return an error result, Claude sees the message you compose, and you can add what the raw exception lacks: which request failed and what to try instead.",
-            "For invalid calls, the tool-use docs say that missing parameters usually mean Claude did not have enough information. During development, improve the description. At run time you can return an error result, and Claude retries two to three times with corrections before it gives up. Strict tool use removes the problem for schema errors.",
+            "For invalid calls, the tool-use docs say that missing parameters usually mean Claude did not have enough information. During development, improve the description. At run time you can return an error result, and Claude can call the tool again with corrections, so limit how many retries your loop allows. Strict tool use removes the problem for schema errors.",
           ],
         },
         {
@@ -254,7 +254,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
         {
           heading: "Fewer, better-fitted tools",
           paragraphs: [
-            "The tool-use docs say that fewer, more capable tools reduce selection ambiguity, and recommend grouping related operations into one tool with an action parameter. They also recommend namespacing when tools span services. When a toolset grows past roughly 20 tools, or the baseline context use becomes noticeable, they suggest tool search, which keeps definitions out of the context until Claude asks for them. It trades one extra lookup turn for much less baseline context.",
+            "The tool-use docs say that fewer, more capable tools reduce selection ambiguity, and recommend grouping related operations into one tool with an action parameter. They also recommend namespacing when tools span services. When you have 10 or more tools, or the baseline context use becomes noticeable, they suggest tool search, which keeps definitions out of the context until Claude asks for them. It trades one extra lookup turn for much less baseline context.",
             "Each tool definition costs context, and each added tool is one more option the model might misjudge. Treat the toolset as part of the prompt: remove tools that the task does not need.",
           ],
         },
@@ -262,7 +262,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
           heading: "Giving each agent its own tools",
           paragraphs: [
             "In a multi-agent system, tools belong to roles. The subagent docs list the benefit directly: tool restrictions reduce the risk of unintended actions, and a reviewer with only Read and Grep cannot edit files. An agent that holds tools outside its job tends to use them, for example a synthesis agent that starts web searches instead of working with what it was given.",
-            "A tool that you leave out is not in the subagent's session at all. Claude works without it, with no permission prompt and no error. If you omit the tools field, the subagent inherits everything available to subagents, so name the tools whenever the role is narrow. disallowedTools removes specific ones from the inherited set.",
+            "A tool that you leave out of the tools list is not available to the subagent, and listing a tool does not pre-approve it. If you omit the tools field, the subagent inherits everything available to subagents, so name the tools whenever the role is narrow. disallowedTools removes specific ones from the inherited set.",
             "When one role needs a small piece of a broad capability, replace the broad tool by a constrained one. A document loader that checks the address against an allowed list is safer than a free fetch. For a frequent, small need, give the role a narrow scoped tool and route the hard cases through the coordinator, who owns the broad tools.",
           ],
         },
@@ -276,8 +276,8 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
         {
           heading: "Side effects of forcing a tool",
           paragraphs: [
-            "With any or tool the API prefills the assistant message, so the model emits no natural-language explanation before the tool_use block, even if asked. If you want context together with a specific tool, use auto and say in the user message which tool to use. Forcing a tool also skips thinking on every model that accepts it. Changes to tool_choice invalidate cached message blocks, though tool definitions and the system prompt stay cached.",
-            "Not every model supports forced tool use. For the models the docs list (Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1 and Mythos 5.1), any and tool return a 400 error. The docs then point to auto together with strict tool use, to guarantee schema-valid inputs, or to structured outputs when you need a fixed JSON shape. Manual extended thinking has the same restriction. Check the current table before you design around forcing.",
+            "With any or tool the API makes Claude's response start with a tool call, so the model emits no natural-language explanation before the tool_use block, even if asked. If you want context together with a specific tool, use auto and say in the user message which tool to use. Forcing a tool also skips thinking on every model that accepts it. Changes to tool_choice invalidate cached message blocks, though tool definitions and the system prompt stay cached.",
+            "Not every model supports forced tool use. For the models the docs list (Claude Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5, Fable 5.1 and Mythos 5.1), any and tool return a 400 error. The docs then point to auto together with strict tool use, to guarantee schema-valid inputs, or to structured outputs when you need a fixed JSON shape. Manual extended thinking has the same restriction. Check the current table before you design around forcing.",
             "On models that do support it, any combined with strict tool use guarantees both that a tool is called and that its input follows your schema.",
           ],
         },
@@ -326,7 +326,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
           action: "Give the synthesis subagent only Read and Grep and repeat the run.",
           why: "A tool outside the session cannot be misused.",
           expected:
-            "No web calls from the synthesis agent. It reports no error, because the tool is simply absent.",
+            "No web calls from the synthesis agent, because the tool is not in its tool set.",
           hint: "Check the tool list of the init message.",
         },
         {
@@ -497,7 +497,7 @@ export const LEARN_EXTRA_D2: Record<string, TopicExtras> = {
         {
           heading: "Exploring a codebase without flooding the context",
           paragraphs: [
-            "The context window is the scarce resource. The best-practices page lists the infinite exploration as a typical failure: an unscoped request to investigate leads Claude to read hundreds of files and fill the context. Its fix is to scope the investigation narrowly or to use subagents so that the exploration does not consume the main context.",
+            "Context is still worth keeping clean. The docs note that exploring a large codebase fills your context with file reads, and suggest delegating the exploration so only the findings come back. The best-practices page adds that running out of context is rare with current models, but a focused context gives better answers and costs less.",
             "A good exploration builds understanding in steps. Use Grep to find entry points, such as where a function is defined or called. Read only those files, follow their imports, and trace the flow from there. Reading every file up front is the opposite habit and the one the questions treat as the trap.",
             "A pattern for wrapper modules: a function may be used under another name, because a wrapper re-exports it. Find all names a module exports first, then search for each of those names. If you search only for the original name you miss the callers that go through the wrapper.",
             "The docs say subagents run in their own context window and report back summaries. Delegating the reading to a subagent is the way to keep the main conversation free for the actual change (see 1.2 and 2.3).",
