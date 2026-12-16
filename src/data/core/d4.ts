@@ -1220,4 +1220,461 @@ export const D4_QUESTIONS: Question[] = [
       "Implementing follow-up requests that include the original document, the failed extraction, and specific validation errors for model self-correction",
     ),
   },
+  {
+    id: "core-d4-038",
+    domain: "D4",
+    objectives: ["O30"],
+    scenario: "s5",
+    question:
+      "Your CI review flags retry loops around network calls. Developers dismiss most of these comments, because a loop with a delay that grows and a cap on attempts is fine in this codebase, while loops that retry at once without a limit have caused two outages. Over two months the team added five exclusion rules for specific loop shapes, yet each week new variants appear that the review either flags wrongly or lets through. The category still catches about a third of the team's real bugs. What should you change?",
+    options: [
+      "Keep adding an exclusion rule to the review prompt for every new loop variant that developers report, so that the list covers the codebase over time.",
+      "Switch the retry-loop category off, since its comments are mostly dismissed and developers have started to ignore them anyway.",
+      "Add a second model call that re-checks every retry-loop comment before it is posted and drops the ones it considers harmless.",
+      "Replace the rule list with a few paired snippets, a harmless loop and a dangerous one, each with a note on what makes the difference.",
+    ],
+    correct: [3],
+    explanation:
+      "Rules for specific shapes only cover the variants someone has already seen, which is why new ones keep slipping through. Paired examples of an acceptable and a harmful loop, with the reason for each verdict, show the model the distinction itself, so it can judge variants that no rule names. Switching the category off would also lose a third of the real bugs it catches, and a second call faces the same unclear boundary.",
+    optionExplanations: [
+      "A growing rule list matches only shapes that were already reported, so every new variant starts as a false positive or a miss.",
+      "The category catches a third of the real bugs, so switching it off trades false positives for missed outages.",
+      "A second call has no clearer idea of the boundary than the first, and it adds cost and latency to every review.",
+      "Contrasting examples with reasons teach the difference between acceptable and harmful loops, which carries over to new variants.",
+    ],
+    source: examGuideSource(
+      "4.2",
+      "How few-shot examples enable the model to generalize judgment to novel patterns rather than matching only pre-specified cases",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Examples are one of the most reliable ways to steer Claude's output format, tone, and structure.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-039",
+    domain: "D4",
+    objectives: ["O29"],
+    scenario: "s3",
+    question:
+      'Your document analysis subagent extracts the funding source of each study. Last month you added three examples to its prompt, all journal articles with a "Funding" heading, and accuracy on journal articles rose to 97%. Since then, for preprints and agency reports, which name funders in a footnote or on the title page, the field reads "not stated" in 45% of cases, up from 20% before the examples. What is the most effective change?',
+    options: [
+      "Replace one or two of the examples with a preprint and an agency report that name their funders elsewhere, each with the expected value.",
+      "Remove the three examples again and go back to the written instructions, since they made the results worse for preprints and agency reports.",
+      "Add three more journal articles with a Funding heading as examples, so that the model sees the pattern more often and applies it more firmly.",
+      "Add an instruction to search the whole document for funders, and mark the sentence in capital letters so that the model cannot overlook it.",
+    ],
+    correct: [0],
+    explanation:
+      "All three examples show the funder under one heading, so the model has learned that funding appears there and nowhere else. Examples that cover the structures actually found in the input, here a footnote and a title page, show where else the information can sit. Removing the examples would give up the gain on journal articles, and more examples of the same kind strengthen the narrow pattern instead of correcting it.",
+    optionExplanations: [
+      "Examples of the other document structures show where funders appear in them, which addresses the one-sided pattern.",
+      "Removing the examples loses the improvement on journal articles; the problem is their one-sided selection, not examples as such.",
+      "More examples of the same structure make the model rely even more on the heading it has learned to look for.",
+      "A louder instruction only restates written guidance, which before the examples already missed 20% of these fields; it does not show where funders appear.",
+    ],
+    source: examGuideSource(
+      "4.2",
+      "Using few-shot examples to demonstrate correct handling of varied document structures",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Diverse: Cover edge cases and vary enough that Claude doesn't pick up unintended patterns.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-040",
+    domain: "D4",
+    objectives: ["O30"],
+    scenario: "s5",
+    question:
+      "Your CI job flags breaking API changes in pull requests. It catches renamed or removed endpoints, but misses changes that keep the signature and alter behaviour, such as a new default value, and it flags harmless additions like a new optional field. Your team also treats a change to any error code as breaking, unlike many projects. The instructions already define a breaking change. You will add examples, and the prompt may grow by about 1,500 tokens at most. Which two choices make them most effective? (Select 2)",
+    options: [
+      "Write about twenty examples, each with an explanation, one for every kind of change the team has met, so that new changes can be matched to them.",
+      "Include changes that keep the signature but alter behaviour, and harmless additions, since these are the cases the job gets wrong today.",
+      "Take the examples from a well-known open-source project's compatibility guide, so that they follow widely accepted rules for breaking changes.",
+      "Show each example only as the verdict breaking or not breaking, without an explanation, so that the output stays short and easy to parse.",
+      "For each example, explain why it does or does not break callers, compared with a similar-looking change that gets the other verdict.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "The job fails on two kinds of change, so a few examples should target exactly those cases. Explaining why one change breaks callers while a similar-looking one does not shows the judgment behind the verdict, which the model can apply to changes no example covers. Twenty examples would exceed the token limit and invite matching, and examples from another project would teach rules that differ from the team's own.",
+    optionExplanations: [
+      "Twenty explained examples would not fit into about 1,500 tokens, and the guide recommends a few targeted examples rather than one per case.",
+      "These are the cases the job misjudges, so examples of them address the errors that the definition alone did not prevent.",
+      "Another project's rules may not treat error codes as breaking, so these examples would contradict the team's own definition.",
+      "Bare verdicts show the result but not the reasoning, so the model has less to go on when it meets a new kind of change.",
+      "Contrasting each case with a similar one and giving the reason lets the model carry the distinction over to unfamiliar changes.",
+    ],
+    source: examGuideSource(
+      "4.2",
+      "Creating 2-4 targeted few-shot examples for ambiguous scenarios that show reasoning for why one action was chosen over plausible alternatives",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote: "Relevant: Mirror your actual use case closely.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-041",
+    domain: "D4",
+    objectives: ["O29"],
+    scenario: "s6",
+    question:
+      'Your pipeline extracts material quantities from site managers\' daily reports into an amount field (nullable number), a unit field and raw_text with the original wording. The cost system downstream must only receive exact amounts. Measured entries like "12 m³ concrete" are extracted correctly. For informal ones such as "a few pallets of bricks" or "most of the sand delivery", 25% of records contain an invented amount like 3 or 0.8, although the prompt says to leave amount empty unless a figure is written. What is the most effective improvement?',
+    options: [
+      "Make amount a required field, so that the model has to decide on a value for every entry and cannot leave the field out by mistake.",
+      "Move the rule about empty amounts to the top of the prompt and phrase it more forcefully, for example as NEVER estimate an amount.",
+      'Add an "approximate" option to the unit field, so that the model can mark informal quantities as estimates instead of exact values.',
+      "Add a few informal entries from real reports to the prompt as examples, each with amount left null and the wording kept in raw_text.",
+    ],
+    correct: [3],
+    explanation:
+      "The schema already allows null and the rule is stated, yet the model still turns vague wordings into numbers. Examples of exactly these informal entries, each showing the expected output, are an effective way to reduce this kind of fabrication in extraction. A required field would increase the pressure to invent a value, and the approximate marker still sends an invented number to a system that may only receive exact amounts.",
+    optionExplanations: [
+      "A required field pushes the model to supply a value, which makes invented amounts more likely, not less.",
+      "The rule is already in the prompt and is not followed for these entries; restating it louder does not show what the correct output looks like.",
+      "The marker labels the guess but still produces an invented number, which the stem rules out for the cost system.",
+      "Examples of the informal cases show the expected null output and reduce fabrication where the written rule alone did not.",
+    ],
+    source: examGuideSource("4.2", "handling informal measurements"),
+  },
+  {
+    id: "core-d4-042",
+    domain: "D4",
+    objectives: ["O31"],
+    scenario: "s5",
+    question:
+      'Your CI review includes a security section that says "Flag any code that could be a security risk." Only 20% of security comments are accepted: most point at internal admin scripts or warn that a value "might" be unsafe without showing where it comes from. Among the accepted ones are a search parameter pasted into SQL, an uploaded file name used to build a storage path, and a form field passed to a shell call. Bug comments are accepted 85% of the time. What change would raise the precision of the security comments most?',
+    options: [
+      "Have the model mark each security comment as certain or uncertain, and drop every comment it marks as uncertain before posting.",
+      "Restrict security comments to cases where data a user can control reaches a database, file system or shell call without being checked.",
+      "Pause the security category until a better prompt is ready, and keep the bug comments running in the meantime.",
+      "Add three few-shot examples that show the required layout of a security comment: location, risk, severity and suggested fix.",
+    ],
+    correct: [1],
+    explanation:
+      "The instruction does not say what counts as a security issue, so the model flags anything that sounds risky. The accepted comments share one pattern, user-controlled data reaching a sensitive operation unchecked, and turning that into the reporting criterion defines which findings to report and which to skip. Self-assessed certainty does not fix an unclear definition, and pausing the category restores trust but does not make the security comments more precise.",
+    optionExplanations: [
+      "Filtering by the model's own certainty keeps the vague definition; the model can be certain about a speculative remark.",
+      "A specific criterion drawn from the accepted comments tells the model precisely which cases are worth reporting.",
+      "Pausing a high-false-positive category can restore trust, but the question is how to raise precision, and pausing does not change the prompt.",
+      "Examples of the layout make comments consistent in form, but they do not tell the model which cases to report.",
+    ],
+    source: examGuideSource(
+      "4.1",
+      "Writing specific review criteria that define which issues to report (bugs, security) versus skip (minor style, local patterns) rather than relying on confidence-based filtering",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Claude responds well to clear, explicit instructions. Being specific about the output you want can help enhance results.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-043",
+    domain: "D4",
+    objectives: ["O31"],
+    scenario: "s3",
+    question:
+      'Your web search subagent\'s prompt says "Return only sources that are highly relevant and trustworthy." For a report on battery recycling rates it returned 38 sources, and the reviewers kept 11. The rest were vendor blog posts, news items repeating the same press release, and studies on battery production rather than recycling. The report needs recent figures that can be traced to original data, and many of the best figures come from government statistics offices. Which two prompt changes would improve precision most? (Select 2)',
+    options: [
+      "State what qualifies: sources from the last five years that publish recycling figures from their own data or cite official statistics directly.",
+      "Limit the subagent to the twelve sources it ranks as most relevant, so that the synthesis agent receives a short and manageable list.",
+      "Accept only articles from peer-reviewed journals, since peer review is the most widely recognized sign that a source can be trusted.",
+      "List what to leave out, such as promotional material from companies in the industry, secondhand coverage of one announcement, and adjacent topics.",
+      "Let the subagent return all sources it finds, and have the synthesis agent discard the weak ones while it writes the report.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "Words like relevant and trustworthy leave the subagent to guess the boundary, so it returns too much. Naming what qualifies, recent figures backed by original or official data, and naming the kinds of material the reviewers threw out turns that guess into a clear rule. The peer-review filter is concrete but wrong for this report, because it would drop the statistics offices, and a fixed cap or late filtering does not define what counts.",
+    optionExplanations: [
+      "Concrete inclusion criteria taken from the report's needs tell the subagent exactly which sources to return.",
+      "A fixed cap still ranks by the same vague notion of relevance and may cut good sources while keeping weak ones.",
+      "This is a concrete criterion, but it excludes government statistics, which the stem names as a main source of the needed figures.",
+      "Explicit exclusion criteria for the rejected kinds of material tell the subagent what to skip.",
+      "The filtering would happen at the wrong place: the synthesis agent spends context on weak sources and has no clearer criteria.",
+    ],
+    source: examGuideSource(
+      "4.1",
+      "fail to improve precision compared to specific categorical criteria",
+    ),
+  },
+  {
+    id: "core-d4-044",
+    domain: "D4",
+    objectives: ["O31"],
+    scenario: "s6",
+    question:
+      'Your contract extraction is told to "extract all important obligations". Reviewers reject 40% of the results as recitals, definitions or background. What is the best change?',
+    options: [
+      "Define an obligation as a clause where a named party must do something.",
+      "Ask the model to extract only the obligations it considers most important.",
+      "Add a second call that deletes the less important half of each list.",
+      "Return clause numbers with each result so reviewers can reject faster.",
+    ],
+    correct: [0],
+    explanation:
+      "The word important gives the model no boundary, so it extracts anything that sounds significant, including recitals and definitions. A concrete definition of what counts as an obligation, a duty placed on a named party, separates the wanted clauses from background text. Asking for the most important ones keeps the vague instruction, and a second call or faster rejection treats the symptom rather than the missing criterion.",
+    optionExplanations: [
+      "A categorical definition tells the model exactly which clauses qualify and excludes background text.",
+      "This is another vague instruction; it does not say what makes a clause an obligation.",
+      "A second call has no clearer definition and adds cost; it may also delete real obligations.",
+      "Clause numbers speed up the reviewers' work but do not reduce the wrong extractions.",
+    ],
+    source: examGuideSource("4.1", "The importance of explicit criteria over vague instructions"),
+  },
+  {
+    id: "core-d4-045",
+    domain: "D4",
+    objectives: ["O29"],
+    scenario: "s6",
+    question:
+      "Your lease extraction returns one monthly_rent value per contract. Finance notices that for 3% of leases the extracted rent differs from the amount tenants are later billed; spot checks show one figure in the summary table and another, such as €2,450 instead of €2,400, in the rent clause. Finance wants every such lease flagged, must see both figures, and can check about 5% of all leases by hand. Which two changes meet these requirements? (Select 2)",
+    options: [
+      "Instruct the model to take the amount from the rent clause whenever the table differs, since the clause is the binding part of the lease.",
+      "Extract the rent stated in the summary table and the rent stated in the rent clause into two separate fields of the output.",
+      "Retry the extraction with the mismatch as feedback until the model returns one consistent rent amount for the lease.",
+      "Send every lease to finance for a full manual check of all rent amounts, so that no mismatch can slip through unnoticed.",
+      "Add a yes/no field that marks a lease whose rent figures contradict each other somewhere within the document.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "The conflict is in the source document, so no extraction can resolve it correctly on its own. Capturing both stated amounts keeps what the document says, and a flag for inconsistent source data sends exactly the 3% of affected leases to a person, which fits the review capacity. Preferring the clause hides the conflict, retries push the model to invent consistency, and checking every lease exceeds what finance can handle.",
+    optionExplanations: [
+      "A fixed preference still returns one amount silently, so finance neither sees both amounts nor gets a flag.",
+      "Two fields preserve both stated amounts, which finance needs to decide which one is right.",
+      "Retries cannot remove a conflict that is in the document; they only pressure the model into choosing one amount.",
+      "Checking every lease would need far more than the 5% of leases finance can review by hand.",
+      "A conflict flag marks exactly the affected leases for review instead of hiding the inconsistency.",
+    ],
+    source: examGuideSource(
+      "4.4",
+      'adding "conflict_detected" booleans for inconsistent source data',
+    ),
+  },
+  {
+    id: "core-d4-046",
+    domain: "D4",
+    objectives: ["O27"],
+    scenario: "s3",
+    question:
+      "Your document analysis subagent now returns study data through a tool defined with strict: true. Parse failures, previously 6% of outputs, have dropped to zero, and a teammate proposes removing the validation step after extraction to save latency. That step checks field types, checks that required fields are present, and checks that the reported subgroup sizes add up to the total sample size. How should you respond?",
+    options: [
+      "Remove the whole step, since strict mode guarantees that every output matches the schema and is therefore a valid extraction.",
+      "Keep the whole step unchanged, since strict mode only reduces syntax errors and cannot guarantee that the field types are correct.",
+      "Drop the type and required-field checks, but keep the subgroup sum check, since matching the schema says nothing about whether values agree.",
+      "Replace the step with minimum and maximum limits on each size field in the schema, so that strict mode rejects implausible values.",
+    ],
+    correct: [2],
+    explanation:
+      "Strict tool use guarantees that the input follows the schema, so type and required-field checks no longer find anything. It does not guarantee that the values are right: subgroup sizes can be well-formed integers and still not add up to the total. That semantic check has to stay. Keeping everything is the cautious alternative, but its reasoning is wrong, and schema limits cannot express a relationship between fields.",
+    optionExplanations: [
+      "Schema compliance removes syntax and type errors, but values that contradict each other are still valid according to the schema.",
+      "Strict mode does guarantee schema-conforming types and required fields; only the semantic check still has work to do.",
+      "The schema covers structure, while the sum check catches semantic errors that tool use does not prevent.",
+      "Per-field limits cannot check that several fields add up, so the semantic errors would pass unnoticed.",
+    ],
+    source: examGuideSource(
+      "4.4",
+      "The difference between semantic validation errors (values don't sum, wrong field placement) and schema syntax errors (eliminated by tool use)",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Strict tool use",
+        url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md",
+        quote:
+          "Setting strict: true on a tool definition guarantees Claude's tool inputs match your JSON Schema.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-047",
+    domain: "D4",
+    objectives: ["O30"],
+    scenario: "s5",
+    question:
+      'Three weeks ago you added a free-text detected_pattern field to every CI review finding, so that you could group the findings developers dismiss. The dashboard now shows 1,900 distinct values for 2,300 dismissed findings, such as "unused import", "import not used" and "unused-import (python)", and no group has more than a handful of entries. Developers refuse any extra step when dismissing, and the pipeline may not gain additional scheduled jobs or model calls. What should you change?',
+    options: [
+      "Remove detected_pattern and group the dismissed findings by file path instead, since paths stay stable from one pull request to the next.",
+      "Ask developers to pick a reason from a fixed list whenever they dismiss a finding, instead of relying on the label the model writes.",
+      "Run a weekly Claude job that clusters the free-text values into groups, so that the dashboard can show counts per cluster.",
+      "Let the model choose detected_pattern from a set list of the team's known patterns, with a catch-all value plus a short note for new ones.",
+    ],
+    correct: [3],
+    explanation:
+      "Labelling each finding with the code construct behind it is the right idea, but free text gives almost every finding its own label, so nothing can be counted. A set list makes the values stable and countable, and a catch-all with a short note keeps new patterns visible so the list can grow. A clustering job is ruled out by the stem, and asking developers adds the step they refuse.",
+    optionExplanations: [
+      "File paths group findings by location, not by the code construct that triggers them, which is what the analysis needs.",
+      "A dismissal reason from developers adds exactly the extra step the stem rules out.",
+      "A weekly clustering job is an additional scheduled model call, which the stem does not allow.",
+      "Stable values make dismissals countable by pattern, and the catch-all note shows which patterns are still missing from the list.",
+    ],
+    source: examGuideSource(
+      "4.4",
+      "tracking which code constructs trigger findings (detected_pattern field) to enable systematic analysis of dismissal patterns",
+    ),
+  },
+  {
+    id: "core-d4-048",
+    domain: "D4",
+    scenario: "s5",
+    question:
+      "Your CI review now checks each changed file in its own pass. It missed a bug where one file renamed a JSON field that another changed file still reads. What should you add?",
+    options: [
+      "A pass over all changed files that repeats every local check at once.",
+      "A pass that follows the data handed from one changed file to another.",
+      "A second per-file pass with a stricter prompt about field names.",
+      "A higher max_tokens limit so that each pass can report more findings.",
+    ],
+    correct: [1],
+    explanation:
+      "Per-file passes find local issues consistently, but a bug that only appears when one file's output meets another file's input lies outside every single pass. A separate integration pass over the data flow between files covers exactly that gap. A pass that repeats all local checks over every file at once brings back the attention dilution that splitting the review was meant to remove.",
+    optionExplanations: [
+      "Repeating all local checks over every file in one pass brings back the diluted attention of a single large review.",
+      "A cross-file pass checks how data flows between files, which is where this bug lives.",
+      "Another local pass still sees only one file and cannot notice that the other file reads the old field name.",
+      "The pass did not run out of output; it never saw both files together.",
+    ],
+    source: examGuideSource("4.6", "separate integration passes for cross-file data flow analysis"),
+  },
+  {
+    id: "core-d4-049",
+    domain: "D4",
+    scenario: "s4",
+    question:
+      "Your developer productivity agent writes database migration scripts on request. One Claude session writes each script, and you are adding a review step in a separate Claude instance that should catch subtle bugs before an engineer sees the script. Which two inputs should the reviewing instance receive? (Select 2)",
+    options: [
+      "The generated script together with the current schema definition that the script is meant to change.",
+      "The writer's step-by-step reasoning, so that the reviewer understands why each statement was written the way it was.",
+      "The engineer's original request with its acceptance criteria, so that the review can check the script against them.",
+      "Nothing beyond the script itself, so that no stated requirement can bias the reviewer's judgment of the code.",
+      "Only the statements the writer marked as risky, so that the review stays short and focuses on the critical parts.",
+    ],
+    correct: [0, 2],
+    explanation:
+      "An independent reviewer works best without the writer's reasoning, because that reasoning carries the same assumptions that let the bug through. It still needs what the code must be judged against: the script with the schema it changes, and the request with its acceptance criteria. Removing the requirements too goes a step too far, because the reviewer then cannot tell whether the script does what was asked.",
+    optionExplanations: [
+      "The script and the schema it changes are the material the reviewer has to check.",
+      "The writer's reasoning is exactly the context that makes a reviewer less likely to question the writer's decisions.",
+      "The requirements let the reviewer check that the script does what was asked, not only that it looks correct.",
+      "Independence means no writer's reasoning, not no requirements; without them the reviewer cannot judge the script against its purpose.",
+      "Letting the writer choose what gets reviewed carries over its blind spots, and bugs in unmarked statements would go unchecked.",
+    ],
+    source: examGuideSource(
+      "4.6",
+      "Using a second independent Claude instance to review generated code without the generator's reasoning context",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Best practices",
+        url: "https://code.claude.com/docs/en/best-practices.md",
+        quote:
+          "You're reviewing code you didn't write. Compare the changed files against the spec you're given,",
+      },
+    ],
+  },
+  {
+    id: "core-d4-050",
+    domain: "D4",
+    objectives: ["O22"],
+    scenario: "s3",
+    question:
+      "Before a report goes out, a fact-check subagent compares claims with their sources. Within budget it can check about 15% of the claims in a report. A human audit of 20 reports labelled every claim as supported or overstated; overstated claims made up 9% and were spread unevenly, mostly in sections that merge several sources. A final verification pass already reads each report. How should you choose which claims get fact-checked?",
+    options: [
+      "Have the verification pass state its confidence for each claim, set a cutoff using the 20 audited reports, and send claims below it to fact-checking.",
+      "Send a random 15% of the claims in each report to the fact-check subagent, so that every section has the same chance of being checked.",
+      "Instruct the report writer to include only claims it is highly confident about, so that fewer overstated claims reach the report at all.",
+      "Fact-check every claim in each report with the subagent, and accept the higher cost in exchange for catching every overstatement.",
+    ],
+    correct: [0],
+    explanation:
+      "The fact-check capacity covers only part of the claims, so it should go where errors are likely. A verification pass that reports confidence alongside each claim gives a basis for routing, and the audited reports let you set the cutoff on real outcomes instead of trusting the raw scores. Random sampling ignores that errors cluster, a general instruction to the writer does not define what to leave out, and checking everything breaks the budget.",
+    optionExplanations: [
+      "Confidence per claim, calibrated on the audited reports, sends the limited fact-checking capacity to the claims most likely to be wrong.",
+      "Random selection spends most of the capacity on sections that rarely contain errors, although the audit shows where they cluster.",
+      "A general instruction to be confident does not tell the writer which claims to drop and gives no routing for the check.",
+      "Checking every claim exceeds the budget of about 15% of the claims per report.",
+    ],
+    source: examGuideSource(
+      "4.6",
+      "Running verification passes where the model self-reports confidence alongside each finding to enable calibrated review routing",
+    ),
+  },
+  {
+    id: "core-d4-051",
+    domain: "D4",
+    scenario: "s6",
+    question:
+      "Each night you submit 6,000 product sheets to the Message Batches API for attribute extraction. A loader reads the results file and writes line 1 to the first product in the submitted list, line 2 to the second, and so on. Spot checks find that some products carry another product's weight and colour, and each night different products are affected. The extractions themselves are correct for the sheets they came from. What should you change?",
+    options: [
+      "Sort the product list by SKU before each submission, so that the results file comes back in the same order as the products.",
+      "Give every request a custom_id derived from the product's SKU, and have the loader match each result to its product by that id.",
+      "Have the loader start only after every request in the batch has succeeded, so that it never reads a results file that is incomplete.",
+      "Have the model copy the SKU from the product sheet into its output, and match each result to a product by that value.",
+    ],
+    correct: [1],
+    explanation:
+      "Batch results can come back in any order, so matching them by position assigns some results to the wrong products, and which ones changes from night to night. A custom_id set by your own code ties each result to its request regardless of position. Sorting does not make the order guaranteed, waiting for completion solves a different problem, and a SKU copied by the model can be misread or missing.",
+    optionExplanations: [
+      "The order of the results is not guaranteed, however the requests are sorted.",
+      "The custom_id ties each result to its request regardless of where it appears in the results file.",
+      "The file is not incomplete; even a complete results file lists results in any order.",
+      "This depends on the model reading the SKU correctly, while a custom_id is set reliably by your own code.",
+    ],
+    source: examGuideSource("4.5", "custom_id fields for correlating batch request/response pairs"),
+    docs: [
+      {
+        label: "Claude API docs: Batch processing",
+        url: "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
+        quote:
+          "Batch results can be returned in any order, and might not match the ordering of requests when the batch was created.",
+      },
+    ],
+  },
+  {
+    id: "core-d4-052",
+    domain: "D4",
+    objectives: ["O23"],
+    scenario: "s5",
+    question:
+      "Each night at 10 p.m. your job generates tests for about 400 changed modules. For each module the model writes tests, runs them through your own run_tests tool, and fixes failures, usually in two or three rounds. The tests must be ready every morning at 7 a.m. A cost review of the pipeline lists this job as a candidate for the Message Batches API. What should you do?",
+    options: [
+      "Move it to batches and submit each round of tool results as a new batch, repeating until every module's tests pass.",
+      "Move it to batches and run the test suite before submitting, so that the results are already inside each request.",
+      "Keep the run-and-fix loop on the synchronous API, since it needs tool results mid-task and has a fixed morning deadline.",
+      "Batch only the first round, in which the model writes the tests, and run the later fix rounds on the synchronous API.",
+    ],
+    correct: [2],
+    explanation:
+      "A batch request cannot run your tool and continue with its result, so each round would need a new batch. A batch can take up to 24 hours without a latency guarantee, so not even one batch round is promised to finish within nine hours. Running the tests in advance does not work here, because the tests are written during the request. The loop therefore stays synchronous. Note: the current docs list tool use, including server tools that Anthropic runs itself, among the features that can be batched; your own tools still cannot run inside a batch request.",
+    optionExplanations: [
+      "Each batch round can take up to 24 hours, so not even the first round is guaranteed to finish by 7 a.m.",
+      "Including results in the request works for data that exists beforehand, but these tests do not exist until the model writes them.",
+      "The loop needs your tool's results within the task, and the deadline rules out batch rounds without a latency guarantee.",
+      "The first round would still be a batch, which has no guarantee of finishing before 7 a.m., so the deadline is still at risk.",
+    ],
+    source: examGuideSource("4.5", "Matching API approach to workflow latency requirements"),
+    docs: [
+      {
+        label: "Claude API docs: Batch processing",
+        url: "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
+        quote: "Batches expire if processing does not complete within 24 hours.",
+      },
+    ],
+  },
 ];
