@@ -33,13 +33,12 @@ export const D1_QUESTIONS: Question[] = [
         label: "Claude API docs: How tool use works",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md",
         quote:
-          'In practice this reads as: while stop_reason == "tool_use", execute the tools and continue the conversation.',
+          'In practice this reads as: while stop_reason == "tool_use", run the tools and continue the conversation.',
       },
       {
         label: "Claude API docs: Handle tool calls",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
-        quote:
-          "The response will have a stop_reason of tool_use and one or more tool_use content blocks",
+        quote: "The response has a stop_reason of tool_use and one or more tool_use content blocks",
       },
     ],
   },
@@ -193,7 +192,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          "Claude Opus 4.6 has a strong predilection for subagents and may spawn them in situations where a simpler, direct approach would suffice.",
+          "Claude Opus 4.6 has a strong tendency to use subagents and might spawn them in situations where a simpler, direct approach would suffice.",
       },
       {
         label: "Claude Code docs: Subagents",
@@ -376,12 +375,12 @@ export const D1_QUESTIONS: Question[] = [
         label: "Agent SDK docs: Hooks",
         url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
         quote:
-          "To replace the tool's output before Claude sees it, set updatedToolOutput, which works for any tool in both SDKs.",
+          "To replace the tool's output before Claude sees it, set updatedToolOutput, which works for built-in and MCP tools in both SDKs.",
       },
       {
         label: "Claude Code docs: Hooks reference",
         url: "https://code.claude.com/docs/en/hooks.md",
-        quote: "PostToolUse hooks fire after a tool has already executed successfully.",
+        quote: "PostToolUse Runs immediately after a tool completes successfully.",
       },
     ],
   },
@@ -422,7 +421,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          'Prefer general instructions over prescriptive steps. A prompt like "think thoroughly" often produces better reasoning than a hand-written step-by-step plan.',
+          'Prefer general instructions over prescriptive steps. A prompt such as "think thoroughly" often produces better reasoning than a hand-written step-by-step plan.',
       },
     ],
   },
@@ -567,7 +566,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          "When tracking structured information (like test results or task status), use JSON or other structured formats to help Claude understand schema requirements.",
+          "When tracking structured information (such as test results or task status), use JSON or other structured formats to make schema requirements explicit to Claude.",
       },
     ],
   },
@@ -859,7 +858,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Agent SDK docs: Subagents",
         url: "https://code.claude.com/docs/en/agent-sdk/subagents.md",
         quote:
-          "Array of allowed tool names. If omitted, inherits every tool available to subagents",
+          "Array of tool names available to this agent; listing one doesn't pre-approve it. If omitted, inherits every tool available to subagents",
       },
       {
         label: "Agent SDK docs: Subagents",
@@ -954,7 +953,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Agent SDK docs: Subagents",
         url: "https://code.claude.com/docs/en/agent-sdk/subagents.md",
         quote:
-          "Array of allowed tool names. If omitted, inherits every tool available to subagents",
+          "Array of tool names available to this agent; listing one doesn't pre-approve it. If omitted, inherits every tool available to subagents",
       },
     ],
   },
@@ -1138,7 +1137,7 @@ export const D1_QUESTIONS: Question[] = [
         label: "Agent SDK docs: Subagents",
         url: "https://code.claude.com/docs/en/agent-sdk/subagents.md",
         quote:
-          "Array of allowed tool names. If omitted, inherits every tool available to subagents",
+          "Array of tool names available to this agent; listing one doesn't pre-approve it. If omitted, inherits every tool available to subagents",
       },
     ],
   },

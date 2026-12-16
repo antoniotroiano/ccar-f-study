@@ -34,7 +34,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
         quote:
-          "User instructions | ~/.claude/CLAUDE.md | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Only you (all projects)",
+          "User instructions | ~/.claude/CLAUDE.md, or CLAUDE.md in the directory you set as CLAUDE_CONFIG_DIR | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Only you (all projects)",
       },
       {
         label: "Claude Code docs: Memory",
@@ -124,7 +124,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "A fresh context improves code review since Claude won't be biased toward code it just wrote.",
+          "A fresh reviewer does help, because it hasn't seen your reasoning, which is a different thing from delegating.",
       },
     ],
   },
@@ -164,7 +164,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Skills",
         url: "https://code.claude.com/docs/en/skills.md",
         quote:
-          "It does not restrict which tools are available: every tool remains callable, and your permission settings still govern tools that are not listed.",
+          "Unlisted tools: Claude can still call tools that aren't listed, under your permission settings.",
       },
     ],
   },
@@ -246,7 +246,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "Claude can infer intent, but it can't read your mind. Reference specific files, mention constraints, and point to example patterns.",
+          'A specific prompt helps for the same reason, because it gives Claude information it doesn\'t already have. If you name the file, describe the symptom, and say what "fixed" looks like up front, you usually save yourself a round of corrections later.',
       },
     ],
   },
@@ -281,7 +281,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
         quote:
-          "CLAUDE.md files can import additional files using @path/to/import syntax. Imported files are expanded and loaded into context at launch alongside the CLAUDE.md that references them.",
+          "CLAUDE.md files can import additional files using @path/to/import syntax. Imported files are expanded and loaded into context alongside the CLAUDE.md that references them.",
       },
       {
         label: "Claude Code docs: Memory",
@@ -370,8 +370,7 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "look at how existing widgets are implemented on the home page to understand the patterns.",
+        quote: "follow the pattern in HotDogWidget.php and build a calendar widget",
       },
     ],
   },
@@ -477,13 +476,13 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "For larger features, have Claude interview you first. Start with a minimal prompt and ask Claude to interview you using the AskUserQuestion tool.",
+          "When you don't know exactly what you want yet, you don't have to work it all out before you prompt. Ask Claude to interview you instead",
       },
       {
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "Claude asks about things you might not have considered yet, including technical implementation, UI/UX, edge cases, and tradeoffs.",
+          "Claude comes back with multiple-choice questions about the parts you haven't pinned down",
       },
     ],
   },
@@ -517,13 +516,14 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
-        quote: "To check which CLAUDE.md and rules files loaded at launch, run /context.",
+        quote:
+          "Run /context all and check the list under Memory files to verify the CLAUDE.md and CLAUDE.local.md files that should load at launch.",
       },
       {
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
         quote:
-          "Claude Code loads CLAUDE.md and CLAUDE.local.md from your current working directory and every directory above it.",
+          "Claude Code loads CLAUDE.md and CLAUDE.local.md from your current working directory and the directories above it.",
       },
     ],
   },
@@ -584,18 +584,18 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Skills",
         url: "https://code.claude.com/docs/en/skills.md",
         quote:
-          "Tools Claude can use without asking permission during the turn that invokes this skill. The grant clears when you send your next message.",
+          "Duration: in the main conversation, the grant clears when you send a message after the turn that invokes the skill ends.",
       },
       {
         label: "Claude Code docs: Skills",
         url: "https://code.claude.com/docs/en/skills.md",
         quote:
-          "It does not restrict which tools are available: every tool remains callable, and your permission settings still govern tools that are not listed.",
+          "Unlisted tools: Claude can still call tools that aren't listed, under your permission settings.",
       },
       {
         label: "Claude Code docs: Skills",
         url: "https://code.claude.com/docs/en/skills.md",
-        quote: "Tools removed from Claude's available pool while this skill is active.",
+        quote: "Tools removed from Claude's available pool while this skill is active",
       },
     ],
   },
@@ -630,7 +630,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
         quote:
-          "Claude treats them as context, not enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead.",
+          "Claude treats CLAUDE.md files and auto memory as context. They aren't enforced configuration. To block an action regardless of what Claude decides, use a PreToolUse hook instead.",
       },
       {
         label: "Claude Code docs: Hooks guide",
@@ -738,8 +738,7 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: CLI reference",
         url: "https://code.claude.com/docs/en/cli-reference.md",
-        quote:
-          "Limit the number of agentic turns (print mode only). Exits with an error when the limit is reached.",
+        quote: "Limit the number of agentic turns (print mode only). No limit by default.",
       },
       {
         label: "Claude Code docs: CLI reference",
@@ -869,7 +868,7 @@ export const D3_QUESTIONS: Question[] = [
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
         quote:
-          "Imported files are expanded and loaded into context at launch alongside the CLAUDE.md that references them.",
+          "Imported files are expanded and loaded into context alongside the CLAUDE.md that references them.",
       },
     ],
   },
@@ -903,7 +902,8 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Memory",
         url: "https://code.claude.com/docs/en/memory.md",
-        quote: "Rules without a `paths` field are loaded unconditionally and apply to all files.",
+        quote:
+          "Rules without `paths` frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`.",
       },
     ],
   },
@@ -939,7 +939,7 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Common workflows",
         url: "https://code.claude.com/docs/en/common-workflows.md",
-        quote: "Claude reads files and proposes a plan but makes no edits until you approve.",
+        quote: "Claude reads files and proposes a plan before starting the work.",
       },
     ],
   },
@@ -1007,7 +1007,7 @@ export const D3_QUESTIONS: Question[] = [
       {
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
-        quote: "Give Claude a check it can run: tests, a build, a screenshot to compare.",
+        quote: "Give Claude something it can run that comes back pass or fail.",
       },
     ],
   },

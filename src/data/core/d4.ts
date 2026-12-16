@@ -34,13 +34,13 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          "Claude responds well to clear, explicit instructions. Being specific about your desired output can help enhance results.",
+          "Claude responds well to clear, explicit instructions. Being specific about the output you want can help enhance results.",
       },
       {
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "Tell the reviewer to flag only gaps that affect correctness or the stated requirements, and treat the rest as optional.",
+          "Don't drop the skip style part of that prompt. A reviewer that's asked to find problems will always find something.",
       },
     ],
   },
@@ -81,7 +81,7 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude API docs: Strict tool use",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md",
         quote:
-          "Setting strict: true on a tool definition guarantees Claude's tool inputs match your JSON Schema by constraining the model's token sampling to schema-valid outputs",
+          "Setting strict: true on a tool definition guarantees Claude's tool inputs match your JSON Schema.",
       },
     ],
   },
@@ -232,13 +232,12 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "A fresh context improves code review since Claude won't be biased toward code it just wrote.",
+          "A fresh reviewer does help, because it hasn't seen your reasoning, which is a different thing from delegating.",
       },
       {
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "A reviewer running in a fresh subagent context sees only the diff and the criteria you give it, not the reasoning that produced the change",
+        quote: "reviews the diff in a fresh subagent that hasn't seen your conversation.",
       },
     ],
   },
@@ -308,7 +307,7 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude API docs: Strict tool use",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md",
         quote:
-          "Setting strict: true on a tool definition guarantees Claude's tool inputs match your JSON Schema by constraining the model's token sampling to schema-valid outputs",
+          "Setting strict: true on a tool definition guarantees Claude's tool inputs match your JSON Schema.",
       },
     ],
   },
@@ -343,7 +342,7 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude Code docs: Best practices",
         url: "https://code.claude.com/docs/en/best-practices.md",
         quote:
-          "Tell the reviewer to flag only gaps that affect correctness or the stated requirements, and treat the rest as optional.",
+          "Don't drop the skip style part of that prompt. A reviewer that's asked to find problems will always find something.",
       },
     ],
   },
@@ -459,7 +458,7 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude API docs: Batch processing",
         url: "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
         quote:
-          "Batch results can be returned in any order, and may not match the ordering of requests when the batch was created.",
+          "Batch results can be returned in any order, and might not match the ordering of requests when the batch was created.",
       },
       {
         label: "Claude API docs: Context windows",
@@ -555,7 +554,7 @@ export const D4_QUESTIONS: Question[] = [
       {
         label: "Claude API docs: Batch processing",
         url: "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
-        quote: "All usage is charged at 50% of the standard API prices.",
+        quote: "All usage is charged at 50 percent of the standard API prices.",
       },
     ],
   },
@@ -782,7 +781,7 @@ export const D4_QUESTIONS: Question[] = [
         label: "Claude API docs: Define tools",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
         quote:
-          "In some cases, you may want Claude to use a specific tool to answer the user's question, even if Claude would otherwise answer directly without calling a tool.",
+          "In some cases, you might want Claude to use a specific tool to answer the user's question, even if Claude would otherwise answer directly without calling a tool.",
       },
     ],
   },

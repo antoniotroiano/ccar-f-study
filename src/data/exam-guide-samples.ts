@@ -1,13 +1,13 @@
-/* Official sample questions: the 12 questions of section 9 of the Exam Guide v1.0, word for word,
+/* Official sample questions: the 12 questions of section 9 of the Exam Guide (unchanged from v1.0 to v1.1), word for word,
    with the explanations the guide gives for them (shortened into one sentence per option).
    The domain and scenario of each question were assigned by us from the guide's task statements.
    source.quote is a verbatim excerpt of the explanation in section 9. */
 import type { Catalog, SourceEntry } from "../types";
-import { EXAM_GUIDE_URL } from "./core/catalog";
+import { EXAM_GUIDE_EFFECTIVE, EXAM_GUIDE_URL, EXAM_GUIDE_VERSION } from "./core/catalog";
 
 function guideSource(number: number, quote: string): SourceEntry {
   return {
-    label: `Exam Guide v1.0, Section 9, Sample question ${number}`,
+    label: `Exam Guide ${EXAM_GUIDE_VERSION}, Section 9, Sample question ${number}`,
     url: EXAM_GUIDE_URL,
     quote,
   };
@@ -17,11 +17,10 @@ export const EXAM_GUIDE_SAMPLES: Catalog = {
   id: "exam-guide-samples",
   title: "Exam Guide sample questions",
   fixedRound: true,
-  description:
-    "The 12 official sample questions from section 9 of the Exam Guide v1.0, with the guide's own explanations.",
+  description: `The 12 official sample questions from section 9 of the Exam Guide ${EXAM_GUIDE_VERSION}, with the guide's own explanations.`,
   createdAt: "2026-10-20",
   sourcesCheckedAt: "2026-10-20",
-  basedOn: "Claude Certified Architect – Foundations Exam Guide v1.0 (July 2026), section 9",
+  basedOn: `Claude Certified Architect – Foundations Exam Guide ${EXAM_GUIDE_VERSION} (${EXAM_GUIDE_EFFECTIVE}), section 9`,
   scenarios: [
     {
       id: "s1",

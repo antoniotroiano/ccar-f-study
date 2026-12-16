@@ -1,4 +1,4 @@
-/* The 30 task statements of the Exam Guide v1.0 (section 6, "Detailed Objectives by Domain").
+/* The 30 task statements of the Exam Guide v1.1 (section 6, "Detailed Objectives by Domain").
    Questions name theirs in source.label ("... Task Statement 1.1"). Titles are shortened. */
 import type { TaskStatements } from "../focus";
 

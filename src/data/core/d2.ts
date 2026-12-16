@@ -79,7 +79,7 @@ export const D2_QUESTIONS: Question[] = [
         label: "Claude API docs: Handle tool calls",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
         quote:
-          'Write instructive error messages. Instead of generic errors like "failed", include what went wrong and what Claude should try next',
+          'Write instructive error messages. Instead of generic errors such as "failed", include what went wrong and what Claude should try next',
       },
     ],
   },
@@ -267,7 +267,7 @@ export const D2_QUESTIONS: Question[] = [
         label: "Claude API docs: Handle tool calls",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
         quote:
-          'Instead of generic errors like "failed", include what went wrong and what Claude should try next (for example, "Rate limit exceeded. Retry after 60 seconds.").',
+          'Instead of generic errors such as "failed", include what went wrong and what Claude should try next (for example, "Rate limit exceeded. Retry after 60 seconds.").',
       },
     ],
   },
@@ -343,7 +343,7 @@ export const D2_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          "If your prompts were designed to reduce undertriggering on tools or skills, these models may now overtrigger. The fix is to dial back any aggressive language.",
+          "If your prompts were designed to reduce undertriggering on tools or skills, these models might now overtrigger. The fix is to soften any aggressive language.",
       },
     ],
   },
@@ -501,7 +501,7 @@ export const D2_QUESTIONS: Question[] = [
         label: "Claude API docs: Handle tool calls",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
         quote:
-          'Instead of generic errors like "failed", include what went wrong and what Claude should try next',
+          'Instead of generic errors such as "failed", include what went wrong and what Claude should try next',
       },
     ],
   },
@@ -598,7 +598,7 @@ export const D2_QUESTIONS: Question[] = [
         label: "Claude API docs: Define tools",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
         quote:
-          "In some cases, you may want Claude to use a specific tool to answer the user's question, even if Claude would otherwise answer directly without calling a tool.",
+          "In some cases, you might want Claude to use a specific tool to answer the user's question, even if Claude would otherwise answer directly without calling a tool.",
       },
     ],
   },

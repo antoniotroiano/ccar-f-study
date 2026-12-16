@@ -3,21 +3,27 @@
    statement of the official Exam Guide; source.quote is a verbatim excerpt of it (PDF ligatures and line breaks normalized). */
 import type { Catalog, SourceEntry } from "../../types";
 
+// The guide this app is written against. v1.1 kept the blueprint of v1.0 word for word (only registration and support changed).
+export const EXAM_GUIDE_VERSION = "v1.1";
+export const EXAM_GUIDE_EFFECTIVE = "November 2026";
 export const EXAM_GUIDE_URL =
-  "https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542750%2FClaude+Certified+Architect+%E2%80%93+Foundations+Exam+Guide.pdf";
+  "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf";
 
 export function examGuideSource(taskStatement: string, quote: string): SourceEntry {
-  return { label: `Exam Guide v1.0, Task Statement ${taskStatement}`, url: EXAM_GUIDE_URL, quote };
+  return {
+    label: `Exam Guide ${EXAM_GUIDE_VERSION}, Task Statement ${taskStatement}`,
+    url: EXAM_GUIDE_URL,
+    quote,
+  };
 }
 
 export const CORE_CATALOG_INFO: Omit<Catalog, "questions"> = {
   id: "core-ccar-f",
   title: "CCAR-F Core Catalog",
-  description:
-    "Exam-style questions based on the official Exam Guide v1.0. Drafted by AI, source quotes checked by script, second AI review against the docs, not checked by a person.",
+  description: `Exam-style questions based on the official Exam Guide ${EXAM_GUIDE_VERSION}. Drafted by AI, source quotes checked by script, second AI review against the docs, not checked by a person.`,
   createdAt: "2026-10-20",
   sourcesCheckedAt: "2026-10-20",
-  basedOn: "Claude Certified Architect – Foundations Exam Guide v1.0 (July 2026)",
+  basedOn: `Claude Certified Architect – Foundations Exam Guide ${EXAM_GUIDE_VERSION} (${EXAM_GUIDE_EFFECTIVE})`,
   scenarios: [
     {
       id: "s1",

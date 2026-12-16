@@ -52,7 +52,7 @@ export type MotionSetting = (typeof MOTION_SETTINGS)[number];
 export const DOMAINS = ["D1", "D2", "D3", "D4", "D5"] as const;
 export type Domain = (typeof DOMAINS)[number];
 
-// Names as in the Exam Guide v1.0, section 4
+// Names as in the Exam Guide v1.1, section 4
 export const DOMAIN_NAMES: Record<Domain, string> = {
   D1: "Agentic Architecture & Orchestration",
   D2: "Tool Design & MCP Integration",
@@ -83,7 +83,7 @@ export type ExamMode = (typeof EXAM_MODES)[number];
 export const EXAM = {
   QUESTIONS: 60,
   MINUTES: 120,
-  // Exam Guide v1.0 (July 2026), section 4 "Exam Content Outline"
+  // Exam Guide v1.1 (November 2026), section 4 "Exam Content Outline" (same weights as v1.0)
   DOMAIN_WEIGHTS: { D1: 27, D2: 18, D3: 20, D4: 20, D5: 15 } satisfies Record<Domain, number>,
   PASS_PERCENT: 72, // approximation of 720 of 1000 points, the real conversion is unknown
   READY_EXAM_COUNT: 2, // this many latest exams must reach the pass threshold for a green indicator

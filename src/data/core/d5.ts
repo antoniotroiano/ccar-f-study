@@ -59,7 +59,7 @@ export const D5_QUESTIONS: Question[] = [
         label: "Claude API docs: Handle tool calls",
         url: "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md",
         quote:
-          'Instead of generic errors like "failed", include what went wrong and what Claude should try next',
+          'Instead of generic errors such as "failed", include what went wrong and what Claude should try next',
       },
       {
         label: "Claude Code docs: Agent SDK custom tools",
@@ -350,7 +350,7 @@ export const D5_QUESTIONS: Question[] = [
         label: "Claude API docs: Prompting best practices",
         url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
         quote:
-          "Use structured formats for state data: When tracking structured information (like test results or task status), use JSON or other structured formats",
+          "Use structured formats for state data: When tracking structured information (such as test results or task status), use JSON or other structured formats",
       },
     ],
   },
