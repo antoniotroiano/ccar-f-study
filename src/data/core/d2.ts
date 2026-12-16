@@ -376,12 +376,6 @@ export const D2_QUESTIONS: Question[] = [
         url: "https://code.claude.com/docs/en/sub-agents.md",
         quote: "Enforce constraints by limiting which tools a subagent can use",
       },
-      {
-        label: "Claude Code docs: Subagents",
-        url: "https://code.claude.com/docs/en/sub-agents.md",
-        quote:
-          "A subagent that allows Bash access but validates commands to permit only read-only SQL queries.",
-      },
     ],
   },
   {
@@ -453,16 +447,9 @@ export const D2_QUESTIONS: Question[] = [
     ),
     docs: [
       {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          'You ask Claude to "investigate" something without scoping it. Claude reads hundreds of files, filling the context.',
-      },
-      {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "Scope investigations narrowly or use subagents so the exploration doesn't consume your main context.",
+        label: "Claude Code docs: Common workflows",
+        url: "https://code.claude.com/docs/en/common-workflows.md",
+        quote: "Exploring a large codebase fills your context with file reads.",
       },
     ],
   },

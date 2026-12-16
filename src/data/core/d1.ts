@@ -256,10 +256,9 @@ export const D1_QUESTIONS: Question[] = [
     ),
     docs: [
       {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "Letting Claude jump straight to coding can produce code that solves the wrong problem. Use plan mode to separate exploration from execution.",
+        label: "Claude Code docs: Permission modes",
+        url: "https://code.claude.com/docs/en/permission-modes.md",
+        quote: "Plan mode tells Claude to research and propose changes before starting the work.",
       },
     ],
   },

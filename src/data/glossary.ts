@@ -21,6 +21,7 @@ const SDK_SESSIONS = "code.claude.com_agent-sdk_sessions.md";
 const SDK_STRUCTURED = "code.claude.com_agent-sdk_structured-outputs.md";
 const SDK_SUBAGENTS = "code.claude.com_agent-sdk_subagents.md";
 const BEST_PRACTICES = "code.claude.com_best-practices.md";
+const COMMON_WORKFLOWS = "code.claude.com_common-workflows.md";
 const GITHUB_ACTIONS = "code.claude.com_github-actions.md";
 const HEADLESS = "code.claude.com_headless.md";
 const MCP = "code.claude.com_mcp.md";
@@ -117,9 +118,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     taskId: "1.4",
     term: "Stop hook",
     definition:
-      "Hook that runs your check as a script when the turn would end and blocks it from ending until the check passes.",
+      "Hook that runs your script when Claude tries to end its turn and sends Claude back to work while the script exits with code 2, up to a block limit.",
     remember:
-      "Hooks are deterministic and guarantee the action; CLAUDE.md instructions are only advisory.",
+      "Claude Code enforces a command hook; CLAUDE.md is a guideline Claude may decide does not apply.",
     source: BEST_PRACTICES,
   },
   {
@@ -245,7 +246,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     definition:
       "Request parameter with four options: auto (default with tools), any (must use some tool), tool (must use the named tool) and none.",
     remember:
-      "With any or tool the API prefills the reply, so Claude writes no text before the tool_use block.",
+      "With any or tool the API makes the response start with a tool call, so Claude writes no text before the tool_use block.",
     source: DEFINE_TOOLS,
   },
   {
@@ -413,13 +414,10 @@ export const GLOSSARY: GlossaryTerm[] = [
     domain: "D3",
     taskId: "3.4",
     term: "plan mode",
-    definition:
-      "Mode in which Claude reads files and answers questions without making changes, separating exploration from execution.",
-    remember:
-      "Skip it when you could describe the diff in one sentence; use it for unclear or multi-file changes.",
-    example:
-      "Press Shift+Tab until the status bar shows it, or start with claude --permission-mode plan.",
-    source: BEST_PRACTICES,
+    definition: "Mode in which Claude reads files and proposes a plan before starting the work.",
+    remember: "Use it for changes you want to review first.",
+    example: "Start with claude --permission-mode plan; the status bar then shows plan mode on.",
+    source: COMMON_WORKFLOWS,
   },
   {
     id: "gl-d3-010",
@@ -462,7 +460,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "gl-d4-001",
     domain: "D4",
     taskId: "4.1",
-    term: "golden rule",
+    term: "key test",
     definition:
       "Clarity test for a prompt: show it to a colleague with minimal context and ask them to follow it. If they would be confused, Claude will be too.",
     remember:
@@ -558,11 +556,11 @@ export const GLOSSARY: GlossaryTerm[] = [
     id: "gl-d4-010",
     domain: "D4",
     taskId: "4.6",
-    term: "adversarial review step",
+    term: "review against your spec",
     definition:
-      "Check before calling work done: a subagent reviews the diff in a fresh context against the criteria you give it and reports gaps.",
+      "Check before calling work done: a subagent reviews the diff in a fresh context against your spec and reports gaps.",
     remember:
-      "The reviewer sees the diff, not the reasoning behind it; ask it to flag only gaps that affect correctness.",
+      "The reviewer has not seen your conversation; ask it to report gaps that affect correctness and skip style.",
     source: BEST_PRACTICES,
   },
   {
@@ -659,8 +657,9 @@ export const GLOSSARY: GlossaryTerm[] = [
     taskId: "5.4",
     term: "Explore",
     definition:
-      "Built-in fast, read-only subagent for file discovery and code search that keeps exploration results out of the main conversation.",
-    remember: "Write and Edit are denied, and it starts without your CLAUDE.md files.",
+      "Built-in fast subagent for searching and analyzing codebases that keeps exploration results out of the main conversation.",
+    remember:
+      "Edit, Write and NotebookEdit are excluded, and it starts without your CLAUDE.md files.",
     example: "Claude gives it a thoroughness level: quick, medium or very thorough.",
     source: SUBAGENTS,
   },
@@ -680,8 +679,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     domain: "D5",
     taskId: "5.2",
     term: "AskUserQuestion",
-    definition:
-      "Built-in tool Claude uses to ask the user clarifying questions, for example about requirements before it finalizes a plan.",
+    definition: "Built-in tool Claude uses to ask the user clarifying questions.",
     remember:
       "An allow rule never auto-approves it: it always falls through to the canUseTool callback.",
     source: SDK_PERMISSIONS,

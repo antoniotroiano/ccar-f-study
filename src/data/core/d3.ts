@@ -20,7 +20,7 @@ export const D3_QUESTIONS: Question[] = [
     explanation:
       "The clue is that only the tech lead gets the standards, although both developers use the same repository and version. Claude Code loads CLAUDE.md files at several levels: user, project and directory. The user-level file ~/.claude/CLAUDE.md exists only on one machine and is never shared through version control. Moving the standards into a CLAUDE.md at the project root and committing it makes them available to every developer who clones the repository.",
     optionExplanations: [
-      "/memory shows the memory files that apply here; it cannot load a file that only exists on another machine. (Current docs: /memory lists and opens memory files, /context shows what actually loaded.)",
+      "/memory shows the memory files that apply here; it cannot load a file that only exists on another machine. (Current docs: /memory lists and opens memory files, /context all lists the memory files that actually loaded.)",
       "User-level instructions are not shared through version control; a committed project-level CLAUDE.md reaches every team member.",
       "A rule file committed in the repository would apply to both developers in the same way, so it cannot explain why only one of them sees the standards.",
       "There is no team configuration in the repository to override; the standards exist only on the tech lead's machine.",
@@ -62,7 +62,7 @@ export const D3_QUESTIONS: Question[] = [
       "Path-scoped rules in .claude/rules/ load only when the edited file matches a glob pattern in the paths frontmatter, which is why the Terraform conventions no longer cost context elsewhere. The pattern terraform/* matches only files directly inside terraform/. Changing it to terraform/**/*, as in the guide's example, also matches nested directories such as modules/network and envs/prod, while the rule still stays out of non-Terraform work. The Claude Code docs' pattern table shows the same difference: src/**/* matches all files under src/, while a single * stays in one directory.",
     optionExplanations: [
       "The root CLAUDE.md is always loaded, which brings back the irrelevant context you wanted to remove for non-Terraform work.",
-      "Under standard glob semantics a single * matches only files directly in terraform/, while ** also matches nested directories; the guide's example uses terraform/**/*.",
+      "In a pattern with a directory such as terraform/*, the single * matches only files directly in terraform/, while ** also matches nested directories; the guide's example uses terraform/**/*.",
       "This fixes only one directory; terraform/envs/prod and every future module would still miss the conventions.",
       "/memory lets you check which memory files are loaded, but it does not change which files a glob pattern matches.",
     ],
@@ -188,7 +188,7 @@ export const D3_QUESTIONS: Question[] = [
       "Planning the decision first and then executing the agreed plan avoids rework without slowing down the implementation.",
       "Listing the jobs helps, but this skips the decision between the two approaches, which is what caused the rework last time.",
       "Implementing both approaches doubles the work and still decides by trial instead of by analysis of the codebase.",
-      "Asking for a decision first helps, but in direct execution Claude may start changing files before the approach has been explored and agreed; plan mode guarantees that separation.",
+      "Asking for a decision first helps, but in direct execution Claude may start changing files before the approach has been explored and agreed; plan mode has Claude research and propose a plan first, and edits through its file tools usually wait for your approval.",
     ],
     source: examGuideSource(
       "3.4",
@@ -196,16 +196,14 @@ export const D3_QUESTIONS: Question[] = [
     ),
     docs: [
       {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "Letting Claude jump straight to coding can produce code that solves the wrong problem. Use plan mode to separate exploration from execution.",
+        label: "Claude Code docs: Permission modes",
+        url: "https://code.claude.com/docs/en/permission-modes.md",
+        quote: "Plan mode tells Claude to research and propose changes before starting the work.",
       },
       {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "Planning is most useful when you're uncertain about the approach, when the change modifies multiple files, or when you're unfamiliar with the code being modified.",
+        label: "Claude Code docs: Common workflows",
+        url: "https://code.claude.com/docs/en/common-workflows.md",
+        quote: "For changes you want to review first, switch to plan mode.",
       },
     ],
   },
@@ -434,19 +432,6 @@ export const D3_QUESTIONS: Question[] = [
       "3.4",
       "Selecting direct execution for well-understood changes with clear scope",
     ),
-    docs: [
-      {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          "For tasks where the scope is clear and the fix is small (like fixing a typo, adding a log line, or renaming a variable) ask Claude to do it directly.",
-      },
-      {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote: "If you could describe the diff in one sentence, skip the plan.",
-      },
-    ],
   },
   {
     id: "core-d3-012",
@@ -501,11 +486,11 @@ export const D3_QUESTIONS: Question[] = [
     ],
     correct: [2],
     explanation:
-      "The behavior depends on where the session starts, which suggests that different instruction files are active in the two cases. Checking with /memory in both places lists the instruction files that apply in each case, so the team can see whether a file is missing or a package file conflicts with the root conventions before changing anything. Copying, rewording or a new habit would change the setup without knowing the cause. Note: in the current Claude Code docs, /memory lists and opens memory files, and /context shows exactly which CLAUDE.md and rules files were loaded; the guide uses /memory for this check.",
+      "The behavior depends on where the session starts, which suggests that different instruction files are active in the two cases. Checking with /memory in both places lists the instruction files that apply in each case, so the team can see whether a file is missing or a package file conflicts with the root conventions before changing anything. Copying, rewording or a new habit would change the setup without knowing the cause. Note: in the current Claude Code docs, /memory lists and opens memory files, and /context all lists the CLAUDE.md and rules files that loaded under Memory files; the guide uses /memory for this check.",
     optionExplanations: [
       "Copies spread one person's conventions into files another person maintains, create duplicates that drift apart, and leave the cause unknown.",
       "Stronger wording does not help if the file containing the conventions is not loaded in the first place.",
-      "/memory lists the instruction files that apply in each place, which is what is needed to find the difference; /context then confirms which of them actually loaded.",
+      "/memory lists the instruction files that apply in each place, which is what is needed to find the difference; /context all then confirms which of them actually loaded.",
       "A new habit works around the symptom and fails as soon as someone starts in a package directory again.",
     ],
     source: examGuideSource(
@@ -727,7 +712,7 @@ export const D3_QUESTIONS: Question[] = [
     optionExplanations: [
       "Scoped permissions plus turn and budget limits keep the job unattended, bounded and inside src/.",
       "A timeout stops the process abruptly, possibly mid-edit, and edits outside src/ are still allowed until then.",
-      "Plan mode does not make changes at all, so the lint warnings would never be fixed.",
+      "In a non-interactive run plan mode keeps blocking edits, so the lint warnings would never be fixed.",
       "A turn limit bounds the run, but skipped permissions still allow edits outside src/, and spend is not capped directly.",
     ],
     source: examGuideSource(

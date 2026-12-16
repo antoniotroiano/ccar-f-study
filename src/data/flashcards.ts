@@ -97,7 +97,7 @@ export const FLASHCARDS: Flashcard[] = [
     domain: "D2",
     taskId: "2.3",
     front: "What do you lose in the reply with tool_choice any or tool?",
-    back: "The API prefills the assistant message, so there is no natural-language text before the tool_use blocks, even if you ask for it.",
+    back: "The API makes the response start with a tool call, so there is no natural-language text before the tool_use blocks, even if you ask for it.",
     source: DEFINE_TOOLS,
   },
   {

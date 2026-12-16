@@ -127,12 +127,6 @@ export const D5_QUESTIONS: Question[] = [
         quote:
           "As token count grows, accuracy and recall degrade, a phenomenon known as context rot.",
       },
-      {
-        label: "Claude Code docs: Best practices",
-        url: "https://code.claude.com/docs/en/best-practices.md",
-        quote:
-          'Customize compaction behavior in CLAUDE.md with instructions like "When compacting, always preserve the full list of modified files and any test commands" to ensure critical context survives summarization',
-      },
     ],
   },
   {
