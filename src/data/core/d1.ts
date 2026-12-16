@@ -2116,4 +2116,540 @@ export const D1_QUESTIONS: Question[] = [
       },
     ],
   },
+  {
+    id: "core-d1-063",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      "Your support agent escalates mid-process when a case needs a supervisor, and supervisors see only the handoff note, never the conversation. Last month, 6% of escalated refund cases ended with the customer refunded twice, and in 40% of cases supervisors spent their first minutes re-interviewing the customer. Supervisors aim to close a case within three minutes. Which two additions to the handoff note address these problems? (Select 2)",
+    options: [
+      "The actions already completed, with amounts and transaction IDs, for example a partial refund of $40 on order 7731.",
+      "The full conversation transcript pasted below the note, so that the supervisor has every detail of the exchange at hand.",
+      "A prefilled refund form for the full order amount, so that the supervisor can pay the customer with a single click.",
+      "The agent's diagnosis of what went wrong in this case, together with the tool results that support that diagnosis.",
+      "A request that the customer repeat their account details to the supervisor, so that identity is confirmed once more.",
+    ],
+    correct: [0, 3],
+    explanation:
+      "A human who cannot see the transcript needs a structured summary that stands on its own. The duplicate refunds show that the note lacks what has already been done, with amounts and IDs; the re-interviews show that it lacks the root cause the agent worked out. A pasted transcript contains both, but the supervisor has to dig them out, which breaks the three-minute target and is exactly what a compiled summary avoids.",
+    optionExplanations: [
+      "Completed actions with amounts and IDs tell the supervisor that part of the refund has already been paid, which prevents the second refund.",
+      "The facts are in there somewhere, but the supervisor has to read the whole exchange to find them, which does not fit a three-minute case.",
+      "A form for the full amount invites exactly the second payment that the double refunds show, since part may already be paid.",
+      "The diagnosis, backed by tool results, answers the question supervisors currently ask the customer again.",
+      "Repeating identity checks moves work to the customer and fixes neither the double refunds nor the missing diagnosis.",
+    ],
+    source: examGuideSource(
+      "1.4",
+      "Compiling structured handoff summaries (customer ID, root cause, refund amount, recommended action) when escalating to human agents who lack access to the conversation transcript",
+    ),
+  },
+  {
+    id: "core-d1-064",
+    domain: "D1",
+    objectives: [],
+    scenario: "s6",
+    question:
+      "Your extraction pipeline sends contract text to a certified external translation service, then extracts clauses. Two ordering rules live in the prompt: call redact_personal_data before every translate_text call, which compliance requires without exception, and extract the header before the line items, which usually helps but cannot be met by the 15% of contracts that are amendments with no header at all. Audits found 3 of 4,000 translations sent with unredacted names. A teammate wants code gates for both rules. What should you do?",
+    options: [
+      "Gate both rules in code, so that translate_text waits for redaction and line-item extraction waits until a header has been extracted.",
+      "Keep both rules in the prompt and add examples of redaction before translation, so that the three failures in 4,000 disappear.",
+      "Scan each translation for personal names after the call and alert compliance on a hit, and keep the header rule in the prompt.",
+      "Block translate_text in code until redaction has run on that text, and keep the header rule as guidance in the prompt.",
+    ],
+    correct: [3],
+    explanation:
+      "Code gates belong where compliance must be deterministic: prompt instructions have a non-zero failure rate, and three unredacted translations are already a breach. The header rule is different, since it is a preference that 15% of contracts cannot meet; a hard gate would block every amendment without a header. Enforce the redaction rule in code and leave the header rule as guidance the model can skip when a contract has no header.",
+    optionExplanations: [
+      "The redaction gate is right, but a hard header gate would block the 15% of contracts that have no header at all.",
+      "More examples lower the failure rate but cannot bring it to zero, which the compliance rule requires.",
+      "Checking after the call is too late: the unredacted text has already reached the external service.",
+      "The gate guarantees redaction before any text leaves, while the header rule stays flexible for contracts without a header.",
+    ],
+    source: examGuideSource(
+      "1.4",
+      "When deterministic compliance is required (e.g., identity verification before financial operations), prompt instructions alone have a non-zero failure rate",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote: "Block dangerous operations before they execute",
+      },
+    ],
+  },
+  {
+    id: "core-d1-065",
+    domain: "D1",
+    objectives: [],
+    scenario: "s6",
+    question:
+      'Your extraction agent must get "valid" from validate_record before write_record sends a record to the ERP, which consumes new records within seconds. A code check blocks write_record unless validate_record was called earlier for the same document. Still, 0.6% of ERP records fail the schema. In those traces, validation returned two errors, the agent corrected the JSON itself, and then wrote it. Most errors are simple fixes the team wants corrected automatically, and the ERP vendor\'s write API cannot be changed. What should you do?',
+    options: [
+      "Allow write_record only for the exact payload that validate_record has passed, so that any later correction must be validated again.",
+      "Tell the agent in the prompt to call validate_record again after every correction and before it calls write_record.",
+      "Check every record after write_record has succeeded, and ask the ERP team to delete the records that fail the schema.",
+      "Forbid the agent from correcting records, and send every record that fails validation to a human reviewer instead.",
+    ],
+    correct: [0],
+    explanation:
+      "A programmatic prerequisite only helps if it checks the condition that matters. The current gate checks that validation happened for the document, but the traces show that the payload changed after validation, so the record that was written was never validated. Binding the gate to the exact payload closes that gap and keeps automatic corrections. A prompt rule is probabilistic, a check after writing comes too late for a system that consumes records within seconds, and banning corrections gives up what the team wants.",
+    optionExplanations: [
+      "The gate now covers what is actually written, so a corrected record cannot reach the ERP without passing validation.",
+      "The agent will usually comply, but a prompt cannot guarantee the second validation, so some invalid records still get through.",
+      "The ERP has already consumed the record by then, so deleting it afterwards does not undo the damage.",
+      "This keeps invalid records out, but it gives up the automatic fixes the team wants and sends simple cases to people.",
+    ],
+    source: examGuideSource(
+      "1.4",
+      "Implementing programmatic prerequisites that block downstream tool calls until prerequisite steps have completed",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote:
+          "Each matching hook's callback function receives input about what's happening: the tool name, its arguments, the session ID, and other event-specific details.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-066",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      "Customers often raise three or four issues in one message. Your agent now splits such messages into items and investigates each item in parallel in its own subagent. Replies arrive in 9 seconds instead of 20, but customers are now asked for their email verification code up to four times per message, and get_customer hits its rate limit at peak hours. Replies must stay under 12 seconds. What should you change?",
+    options: [
+      "Investigate the items one after another in the main agent, so that the customer is verified only once for the whole message.",
+      "Cache get_customer responses in the MCP server for five minutes, so that repeated lookups no longer count against the rate limit.",
+      "Verify the customer once before splitting the message, and pass the verified customer record to each item's subagent.",
+      "Ask for the code only in the first subagent, and let the other subagents continue once they see that a code was provided.",
+    ],
+    correct: [2],
+    explanation:
+      "Parallel investigation of separate items is right, but the items share one customer, so that shared context should be established once and handed to every investigation. Today each subagent starts from nothing and repeats the verification, which annoys customers and multiplies get_customer calls. Going back to sequential work removes the repeats but returns to about 20 seconds, which breaks the 12-second limit. Caching helps the rate limit but not the repeated code requests.",
+    optionExplanations: [
+      "Verification happens once, but the sequential run takes about as long as before, well above the 12-second limit.",
+      "Fewer lookups reach the backend, but each subagent still asks the customer for a code, so the main complaint stays.",
+      "One verification feeds every item, so the code is requested once and the items still run in parallel.",
+      "Subagents do not see each other's conversations, so the others cannot know that a code was provided.",
+    ],
+    source: examGuideSource(
+      "1.4",
+      "Decomposing multi-concern customer requests into distinct items, then investigating each in parallel using shared context before synthesizing a unified resolution",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Subagents",
+        url: "https://code.claude.com/docs/en/agent-sdk/subagents.md",
+        quote:
+          "The only content you pass from parent to subagent is the Agent tool's prompt string",
+      },
+    ],
+  },
+  {
+    id: "core-d1-067",
+    domain: "D1",
+    objectives: [],
+    scenario: "s5",
+    question:
+      "Your CI agent comments on pull requests; humans decide every merge. Each of its five prompt rules is skipped in about 1 of 400 runs. Which two belong in a hook? (Select 2)",
+    options: [
+      "Start every comment with a one-line summary of the issue.",
+      "Never quote a line holding a credential in a comment.",
+      "Never suggest deleting a failing test; suggest a fix instead.",
+      "Never push commits to the default branch; only post comments.",
+      "Explain the reasoning behind each finding in the comment.",
+    ],
+    correct: [1, 3],
+    explanation:
+      "Hooks fit rules whose occasional failure is not acceptable, because a prompt rule skipped in 1 of 400 runs will eventually fail. A quoted credential is exposed the moment the comment is posted, and a push to the default branch skips the human decision every merge needs. A suggestion to delete a test sounds strict, but it is only a comment that a human can ignore. A summary line costs little when missed, and whether reasoning is good is a judgment a hook cannot check.",
+    optionExplanations: [
+      "A missing summary line makes one comment less tidy; prompt guidance is enough for that.",
+      "A leaked credential cannot be taken back, so the rule needs a guarantee, not a high compliance rate.",
+      "It sounds strict, but humans decide every merge, so a bad suggestion does no harm before a person reads it.",
+      "A push to the default branch bypasses the human merge decision, so it must be blocked every time, not only usually.",
+      "Judging whether the reasoning is sound needs judgment, which a rule-based hook cannot provide; it stays in the prompt.",
+    ],
+    source: examGuideSource(
+      "1.5",
+      "Choosing hooks over prompt-based enforcement when business rules require guaranteed compliance",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: Hooks guide",
+        url: "https://code.claude.com/docs/en/hooks-guide.md",
+        quote:
+          "deterministic control: certain actions always happen rather than relying on the LLM to choose to run them.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-068",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      "Policy says your support agent may refund at most $300 per customer within 30 days; anything more needs a supervisor. A PreToolUse hook on process_refund enforces the $300 limit. An audit found 23 customers who received between $380 and $900 within one week, each through two or three refunds of $120 to $290, often for orders bundled in one complaint. What is the most appropriate change?",
+    options: [
+      "Lower the hook's per-call limit to $150, so that two refunds in a row can no longer add up to more than $300.",
+      "Tell the agent in its system prompt never to split one complaint into several refunds, with examples of bundled orders.",
+      "Add a PostToolUse hook that totals each customer's refunds and alerts a supervisor once the 30-day sum passes $300.",
+      "Have the hook add the requested amount to the customer's refunds of the past 30 days and block totals above $300.",
+    ],
+    correct: [3],
+    explanation:
+      "An interception hook guarantees compliance only if it checks the rule as it is written. The policy limits the total per customer over 30 days, but the hook checks single calls, so several smaller refunds pass. Looking up the customer's recent refunds inside the hook and blocking when the total would exceed $300 enforces the actual rule before money moves. A lower per-call limit can still be split and blocks legitimate refunds, and an alert after the refund comes too late.",
+    optionExplanations: [
+      "Three refunds of $140 still pass, and legitimate single refunds between $150 and $300 are now blocked.",
+      "The instruction lowers splitting, but prompt compliance is probabilistic and the rule needs a guarantee.",
+      "The hook runs after the refund was executed, so it reports the breach instead of preventing it.",
+      "The hook checks the 30-day total before each call, which is the rule the policy actually states.",
+    ],
+    source: examGuideSource(
+      "1.5",
+      "Hook patterns that intercept outgoing tool calls to enforce compliance rules (e.g., blocking refunds above a threshold)",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote:
+          "After performing any operations (logging, API calls, validation), your callback returns an output object that tells the agent what to do: allow the operation, block it, modify the input, or inject context into the conversation.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-069",
+    domain: "D1",
+    objectives: [],
+    scenario: "s1",
+    question:
+      'A PreToolUse hook blocks issue_goodwill_credit above $150 and routes the case to a supervisor; no credit above the limit has gone through since. Complaints rose, though: in 4% of these cases the agent had already told the customer something like "I\'ll credit you $240 right away" before the call was blocked. Finance needs the guarantee kept, and supervisors should get these cases without the customer feeling misled. What should you change?',
+    options: [
+      "Keep the hook and state the $150 limit and the supervisor route in the system prompt, so that the agent sets expectations first.",
+      "Replace the hook with a clear rule in the system prompt, so that the agent stops promising credits it is not allowed to give.",
+      "Make the hook's denial reason explain the limit, so that the agent can apologise and describe the supervisor route afterwards.",
+      "Scan each agent message for amounts above $150 before it is sent, and replace those sentences with a neutral holding message.",
+    ],
+    correct: [0],
+    explanation:
+      "Hooks give deterministic guarantees, while prompt instructions shape behaviour with high but not perfect compliance. Here both are needed: the hook keeps the financial rule absolute, and the problem is what the agent says before the call, which only the prompt can influence. Telling the agent the limit and the route lets it set expectations, and a rare miss is still caught by the hook. A clearer denial reason helps only after the promise has been made.",
+    optionExplanations: [
+      "The hook still guarantees the limit, and the prompt lets the agent avoid promising what it cannot do.",
+      "Without the hook, the limit depends on prompt compliance, which breaks finance's requirement.",
+      "The explanation arrives after the agent has already promised the credit, so the customer still feels misled.",
+      "Rewriting messages by pattern matching is fragile and treats the wording instead of letting the agent know the limit.",
+    ],
+    source: examGuideSource(
+      "1.5",
+      "The distinction between using hooks for deterministic guarantees versus relying on prompt instructions for probabilistic compliance",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote: "permissionDecisionReason tells the model why.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-070",
+    domain: "D1",
+    objectives: [],
+    scenario: "s6",
+    question:
+      "Your extraction agent calls three MCP tools before it builds each invoice record: an OCR service, the ERP supplier lookup and a currency service. None of the three services can be changed this quarter. You plan to add a PostToolUse hook to the agent. Which two of these observed problems can that hook fix? (Select 2)",
+    options: [
+      "The final invoice record sometimes lacks the required currency field, so the downstream import rejects the whole record.",
+      "The agent sometimes sends dates to the currency service as DD.MM.YYYY, which the service silently reads as MM.DD.YYYY.",
+      "The currency service quotes some rates per 100 units and others per unit, and the agent applies them inconsistently.",
+      "The OCR service misreads smudged digits in about 2% of scanned invoices, so those totals are already wrong in its result.",
+      "The ERP lookup returns about 120 supplier fields of which the agent needs four, and long batches run out of context.",
+    ],
+    correct: [2, 4],
+    explanation:
+      "A PostToolUse hook transforms tool results before the model processes them. It can convert all rates to one unit, and it can cut a bloated result down to the fields the agent needs. The date problem with the currency service looks like a format issue too, but it lies in the outgoing call: by the time the result arrives, it is a plausible rate for the wrong day. A missing field in the agent's own output and digits that are wrong at the source are not format problems in a tool result.",
+    optionExplanations: [
+      "The gap is in the agent's output, not in a tool result; a schema for the final record addresses it.",
+      "The wrong format is in the call the agent sends, and the result looks valid, so it has to be handled before the call, not after.",
+      "The hook can convert every rate to one unit before the agent reads it, so the rates can no longer be applied inconsistently.",
+      "The hook only sees a wrong number and cannot know the true value; this needs validation or human review.",
+      "The hook can replace the result with the four needed fields before it fills the agent's context.",
+    ],
+    source: examGuideSource(
+      "1.5",
+      "Hook patterns (e.g., PostToolUse) that intercept tool results for transformation before the model processes them",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Hooks",
+        url: "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+        quote:
+          "To replace the tool's output before Claude sees it, set updatedToolOutput, which works for built-in and MCP tools in both SDKs.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-071",
+    domain: "D1",
+    objectives: ["O10"],
+    scenario: "s5",
+    question:
+      'Your CI review runs one pass per changed file, then a cross-file pass. On a recent 22-file pull request, the per-file passes posted 17 comments such as "validate_order() is called but never defined" about functions defined in other changed files, and developers have started ignoring the bot. The cross-file pass caught the one real mismatch. Real cross-file bugs must still be found, and false positives must drop. What should you change?',
+    options: [
+      "Give every per-file pass the full text of all changed files, so that it can see where each called function is defined.",
+      "Have the per-file passes leave references into other files unjudged and list them for the cross-file pass to check.",
+      "Drop every finding about undefined or missing functions from the per-file output, so that this kind of comment disappears.",
+      "Raise the confidence threshold for per-file comments, so that only findings the pass is very sure about get posted.",
+    ],
+    correct: [1],
+    explanation:
+      "Splitting a review works because each pass has a narrow job: per-file passes judge local issues, the integration pass judges how files fit together. The false positives come from per-file passes judging cross-file references they cannot see. Handing those references to the integration pass removes the noise and keeps them checked. Loading every file into each pass brings back the attention dilution the split was meant to avoid. Dropping the findings or filtering by confidence also hides truly undefined functions, and the passes were confident about these false ones.",
+    optionExplanations: [
+      "Each pass now reads all 22 files, which brings back the dilution the per-file split was built to avoid.",
+      "Each pass stays local, and the references it cannot judge go to the pass that sees all files.",
+      "This also hides calls to functions that really do not exist, so real bugs would go unreported.",
+      "The passes cannot see the other files, so they can be confident and wrong; a threshold also suppresses real findings.",
+    ],
+    source: examGuideSource(
+      "1.6",
+      "Splitting large code reviews into per-file local analysis passes plus a separate cross-file integration pass to avoid attention dilution",
+    ),
+  },
+  {
+    id: "core-d1-072",
+    domain: "D1",
+    objectives: ["O10"],
+    scenario: "s3",
+    question:
+      'Your research system serves two kinds of requests. A weekly competitor digest must always contain the same six sections in the same order, so that readers can compare weeks; ad-hoc questions such as "why did a rival cut its prices?" vary widely. Both run through a coordinator that plans its own subtasks. Digest sections now differ from week to week, while ad-hoc answers are rated well. Which two decisions should shape the redesign? (Select 2)',
+    options: [
+      "Build the digest in fixed steps, one per section, then a final step that puts the six sections in order.",
+      "Move ad-hoc questions to a fixed sequence as well, so that both kinds of request share one predictable and auditable structure.",
+      "Keep the adaptive coordinator for ad-hoc questions, and leave their planning as it works today.",
+      "List the six sections in the coordinator's prompt for digests, so that it plans one subtask per section every week.",
+      "Keep the coordinator for the digest and add a final check that reruns the whole digest whenever a section is missing.",
+    ],
+    correct: [0, 2],
+    explanation:
+      "The pattern should follow the workflow. The digest is predictable, with known sections and a fixed order, so a fixed chain produces the same structure every week. Ad-hoc questions are open-ended, and their good ratings show that adaptive planning suits them. Listing the sections in the coordinator's prompt makes the right structure more likely but still leaves it to the plan, and rerunning on a missing section adds cost without fixing the order.",
+    optionExplanations: [
+      "Known sections in a fixed order are a predictable task, so a fixed chain gives the same digest structure every week.",
+      "Open-ended questions need steps chosen from what is found; a fixed sequence would cut those investigations short.",
+      "Ad-hoc answers are rated well, and their next steps depend on intermediate findings, which is where adaptive planning fits.",
+      "The coordinator still plans each week, so the sections and order remain likely rather than guaranteed.",
+      "Reruns cost a full digest each time and do nothing to keep the sections in the same order.",
+    ],
+    source: examGuideSource(
+      "1.6",
+      "Selecting task decomposition patterns appropriate to the workflow: prompt chaining for predictable multi-aspect reviews, dynamic decomposition for open-ended investigation tasks",
+    ),
+    docs: [
+      {
+        label: "Claude API docs: Prompting best practices",
+        url: "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+        quote:
+          "Explicit prompt chaining (breaking a task into sequential API calls) is still useful when you need to inspect intermediate outputs or enforce a specific pipeline structure.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-073",
+    domain: "D1",
+    objectives: ["O02"],
+    scenario: "s2",
+    question:
+      "After a long billing investigation yesterday (the billing code is unchanged) and a quick typo fix today, claude --continue opens the typo session. How should you return reliably?",
+    options: [
+      "Avoid quick side sessions in that folder, so --continue finds the investigation.",
+      "Start fresh and paste in yesterday's findings as a summary.",
+      "Name such sessions and resume them by name with claude --resume.",
+      "Run /clear in the typo session, so --continue falls back to the investigation.",
+    ],
+    correct: [2],
+    explanation:
+      "--continue always returns to the most recent session in the folder, so any later session takes its place. Naming a long investigation and resuming it by name brings back exactly that conversation, whatever ran in between. Avoiding side sessions is a fragile workaround, and starting fresh throws away context that is still valid, since nothing in the billing code changed. /clear starts yet another session, which then becomes the most recent one.",
+    optionExplanations: [
+      "It works only as long as nobody opens another session there, which is easy to break.",
+      "Nothing in the billing code changed, so the old context is still valid and a summary loses detail for no reason.",
+      "A named session can be resumed directly, no matter how many sessions ran since.",
+      "/clear starts a new session, so --continue would open that empty session instead.",
+    ],
+    source: examGuideSource(
+      "1.7",
+      "Using --resume with session names to continue named investigation sessions across work sessions",
+    ),
+    docs: [
+      {
+        label: "Claude Code docs: CLI reference",
+        url: "https://code.claude.com/docs/en/cli-reference.md",
+        quote: "You can resume a named session with claude --resume <name>.",
+      },
+      {
+        label: "Claude Code docs: Common workflows",
+        url: "https://code.claude.com/docs/en/common-workflows.md",
+        quote: "This resumes the most recent session in the current directory",
+      },
+    ],
+  },
+  {
+    id: "core-d1-074",
+    domain: "D1",
+    objectives: ["O02"],
+    scenario: "s1",
+    question:
+      "Your support agent, built on the Agent SDK, lets customers come back to an open case within seven days. Every follow-up message starts a query() with continue: true, and all cases run from the same working directory. Whenever another customer has written in between, the follow-up gets answers that mention that customer's order. A follow-up must continue that case's own conversation, including what the agent already looked up. What should you change?",
+    options: [
+      "Store each case's session ID when the case starts, and resume exactly that ID when the customer writes again.",
+      "Start each follow-up as a new session and give it the case notes, so that no conversation can mix with another.",
+      "Send follow-ups through a single queue, so that only one customer's query() runs at a time and continue stays correct.",
+      "Fork the most recent session for each follow-up, so that customers never write into a shared conversation.",
+    ],
+    correct: [0],
+    explanation:
+      "continue: true picks up the most recent session in the working directory, which is whichever customer wrote last, not the customer who is writing now. Resuming a specific conversation means tracking its ID and resuming that ID; the guide describes the same idea for Claude Code as resuming a named session. A queue does not help, because the most recent session is still another customer's. A new session with notes is safe but no longer continues the case's own conversation.",
+    optionExplanations: [
+      "Each case keeps its own ID, so a follow-up always returns to that case's conversation and tool results.",
+      "No conversations mix, but the follow-up no longer continues the case's own conversation, as required.",
+      "Even one at a time, the most recent session belongs to whoever wrote last, often another customer.",
+      "The fork copies the most recent session, which can be another customer's conversation.",
+    ],
+    source: examGuideSource(
+      "1.7",
+      "Named session resumption using --resume <session-name> to continue a specific prior conversation",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote:
+          "Resume takes a specific session ID. You track the ID. Required when you have multiple sessions (for example, one per user in a multi-user app)",
+      },
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote: "Continue finds the most recent session in the current directory.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-075",
+    domain: "D1",
+    objectives: ["O02"],
+    scenario: "s5",
+    question:
+      "Your nightly CI job continues a long code-health review of the monorepo by resuming the previous night's session by its ID. On the new ephemeral runners, the resume fails because the session cannot be found. On the old persistent runner it worked, but reviews often cited functions that the day's 40 to 80 merged commits had changed or removed; those commits touch most modules the review covers. What should the nightly job do instead?",
+    options: [
+      "Cache the session files between runs on the ephemeral runners, so that the resume works again as it did on the old runner.",
+      "Have each run write its findings to a report, and pass that report to the next night's run, which starts without old history.",
+      "Resume as before and pass the list of merged commits, so that Claude re-checks only the files that these commits touched.",
+      "Use --continue instead of the session ID, so that the job always picks up the most recent review session on the runner.",
+    ],
+    correct: [1],
+    explanation:
+      "Resuming pays off when the earlier context is still mostly valid. Here the daily commits touch most modules, so the old tool results are largely stale, which is what produced citations of changed functions. A structured summary carries the findings forward without the stale results and does not depend on session files surviving on a runner. Caching the files restores the old behaviour, stale citations included, and a targeted re-check still means re-reading most of the code.",
+    optionExplanations: [
+      "The resume would work again, but the stale tool results that caused wrong citations would come back with it.",
+      "The findings carry over without stale tool results, and nothing depends on session files staying on a runner.",
+      "Targeted re-checks suit a few changes; here most modules changed, and the session is not even found on the new runners.",
+      "On an ephemeral runner there is no earlier session to continue, and on a persistent one the results would still be stale.",
+    ],
+    source: examGuideSource(
+      "1.7",
+      "Why starting a new session with a structured summary is more reliable than resuming with stale tool results",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote: "Session files are local to the machine that created them.",
+      },
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote:
+          "Capture the results you need (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt.",
+      },
+    ],
+  },
+  {
+    id: "core-d1-076",
+    domain: "D1",
+    objectives: ["O02"],
+    scenario: "s2",
+    question:
+      "After an hour of analysis in Claude Code, you fork the session twice to try two refactorings of the order module: one splits it into services, the other keeps one module with new interfaces. Both forks work in the same checkout. The services fork's tests now fail on interface changes it never made, and its diff mixes edits from both approaches. Both explorations should still start from the shared analysis. What should you change?",
+    options: [
+      "Drop the forks and try both refactorings one after another in the original session, reverting the files in between.",
+      "Start two new sessions in separate checkouts and repeat the hour of analysis in each of them before refactoring.",
+      "Fork once more from the original session, so that each approach starts again from a clean copy of the analysis.",
+      "Run each fork in its own git worktree, so both keep the shared analysis but their edits stay apart.",
+    ],
+    correct: [3],
+    explanation:
+      "Forking gives each approach its own copy of the conversation from the shared analysis, but the files on disk are still shared, so both forks edit the same checkout. A separate worktree per fork keeps the conversations branched and the edits apart. Note: the guide describes fork_session for divergent approaches; the current docs add that a fork branches the conversation, not the filesystem. Another fork in the same checkout repeats the problem, and new sessions lose the shared baseline.",
+    optionExplanations: [
+      "One session carries assumptions from the first attempt into the second, and the comparison becomes sequential.",
+      "The edits stay apart, but the hour of analysis is repeated twice and the two runs no longer share one baseline.",
+      "A new fork copies the conversation again, but it still edits the same files as the others.",
+      "Each fork keeps the shared analysis in its conversation, and its own worktree keeps its edits separate.",
+    ],
+    source: examGuideSource(
+      "1.7",
+      "fork_session for creating independent branches from a shared analysis baseline to explore divergent approaches",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote:
+          "Forking branches the conversation history, not the filesystem. If a forked agent edits files, those changes are real and visible to any session working in the same directory.",
+      },
+      {
+        label: "Claude Code docs: Common workflows",
+        url: "https://code.claude.com/docs/en/common-workflows.md",
+        quote: "Each git worktree is a separate checkout on its own branch",
+      },
+    ],
+  },
+  {
+    id: "core-d1-077",
+    domain: "D1",
+    objectives: ["O02"],
+    scenario: "s4",
+    question:
+      "Your developer agent, built on the Agent SDK, spent yesterday tracing a memory leak in the ingestion service. Overnight, a refactoring moved most of the service's code into new modules, so today's run will start a new session from a summary instead of resuming. Which two items belong in that summary? (Select 2)",
+    options: [
+      "The line numbers of every suspicious allocation found yesterday, so that the new session can go straight to each spot.",
+      "The findings confirmed so far, described by function and behaviour, so they can be found in the moved code.",
+      "Yesterday's full conversation pasted into the prompt, so that the new session sees every step of the earlier reasoning.",
+      "A short note that the code was refactored, without further detail, so that the new session explores the service anew.",
+      "The hypotheses still unchecked and the causes already ruled out, so that the work goes on without repeating checks.",
+    ],
+    correct: [1, 4],
+    explanation:
+      "A fresh session works from a structured summary because yesterday's tool results no longer match the code. The summary should carry what stays true after a move: confirmed findings described by function and behaviour, and the state of the investigation, meaning what is open and what is ruled out. Line numbers look precise but point into code that has moved, pasting the whole conversation fills the context with a day of outdated exploration instead of a summary, and a bare note throws away a day of findings.",
+    optionExplanations: [
+      "The refactoring moved the code, so yesterday's line numbers now point to the wrong places.",
+      "Findings tied to functions and behaviour survive a move and can be located again in the new modules.",
+      "This is not a summary: it costs a large part of the context and brings back the outdated tool results a fresh start is meant to avoid.",
+      "The new session would start almost from zero and repeat a day of work it could have built on.",
+      "Open hypotheses and ruled-out causes tell the new session where to continue and what not to repeat.",
+    ],
+    source: examGuideSource(
+      "1.7",
+      "Choosing between session resumption (when prior context is mostly valid) and starting fresh with injected summaries (when prior tool results are stale)",
+    ),
+    docs: [
+      {
+        label: "Agent SDK docs: Sessions",
+        url: "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+        quote:
+          "Capture the results you need (analysis output, decisions, file diffs) as application state and pass them into a fresh session's prompt.",
+      },
+    ],
+  },
 ];
