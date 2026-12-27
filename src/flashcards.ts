@@ -4,6 +4,10 @@ import type { Flashcard } from "./types";
 
 export type FlashcardFilter = "all" | Flashcard["domain"];
 export type CardResult = "again" | "gotIt";
+// Cards in one deck, like the round of the glossary; "all" keeps every card of the chosen domain
+export type CardRoundSize = 5 | 10 | "all";
+export const CARD_ROUND_SIZES: readonly CardRoundSize[] = [5, 10, "all"];
+export const DEFAULT_CARD_ROUND_SIZE: CardRoundSize = 10;
 
 export interface Deck {
   queue: string[]; // card ids still to learn, the current card first
@@ -66,13 +70,21 @@ export function taskCardCounts(
   return { tasks, untagged };
 }
 
+// Number of cards a deck of this size takes when the chosen domain has this many
+export function roundLength(available: number, size: CardRoundSize): number {
+  const count = Math.max(available, 0);
+  return size === "all" ? count : Math.min(size, count);
+}
+
 export function startDeck(
   cards: readonly Flashcard[],
   filter: FlashcardFilter,
+  size: CardRoundSize = "all",
   random: () => number = Math.random,
 ): Deck {
   const ids = cardsForFilter(cards, filter).map((card) => card.id);
-  return { queue: shuffle(ids, random), total: ids.length, retried: [] };
+  const queue = shuffle(ids, random).slice(0, roundLength(ids.length, size));
+  return { queue, total: queue.length, retried: [] };
 }
 
 // Only the current card (the first one) can be answered

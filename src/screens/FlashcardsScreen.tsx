@@ -6,9 +6,11 @@ import { CardsStart } from "../components/CardsStart";
 import { useApp } from "../context";
 import { FLASHCARDS } from "../data/flashcards";
 import {
+  DEFAULT_CARD_ROUND_SIZE,
   answerCard,
   needsLeaveQuestion,
   startDeck,
+  type CardRoundSize,
   type Deck,
   type FlashcardFilter,
 } from "../flashcards";
@@ -21,10 +23,11 @@ export function FlashcardsScreen() {
   const [filter, setFilter] = useState<FlashcardFilter | null>(null);
   const [lastFilter, setLastFilter] = useState<FlashcardFilter | null>(null);
   const [deck, setDeck] = useState<Deck | null>(null);
+  const [size, setSize] = useState<CardRoundSize>(DEFAULT_CARD_ROUND_SIZE);
 
   function start(next: FlashcardFilter) {
     setFilter(next);
-    setDeck(startDeck(FLASHCARDS, next));
+    setDeck(startDeck(FLASHCARDS, next, size));
   }
 
   function closeDeck() {
@@ -77,7 +80,7 @@ export function FlashcardsScreen() {
           onPractice={() => navigate(practiceRoute(state.catalogs))}
         />
       ) : (
-        <CardsStart lastFilter={lastFilter} onStart={start} />
+        <CardsStart lastFilter={lastFilter} size={size} onSizeChange={setSize} onStart={start} />
       )}
     </section>
   );

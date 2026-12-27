@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { DOMAINS } from "../config";
+import { maskTerm } from "../glossary";
 import { GLOSSARY } from "./glossary";
 import { TASK_STATEMENTS } from "./task-statements";
 
-const MIN_TERMS_PER_DOMAIN = 5;
+const MIN_TERMS_PER_DOMAIN = 20;
+const MIN_TERMS_PER_TASK = 4;
+const MIN_TERMS = 115;
+const MAX_TERMS = 130;
+const SENTENCE_MARKS = /[\s.,;:!?"'()]+/g;
+const DOCS_CACHE_FILE =
+  /^(code|platform)\.claude\.com_[\w.-]+\.md$|^modelcontextprotocol\.io_[\w.-]+\.md$/;
 
 describe("glossary data", () => {
   it("has unique ids that follow the pattern and the domain", () => {
@@ -20,7 +27,7 @@ describe("glossary data", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("uses valid domains and gives each at least five terms", () => {
+  it("uses valid domains and gives each at least twenty terms", () => {
     for (const domain of DOMAINS) {
       expect(GLOSSARY.filter((item) => item.domain === domain).length).toBeGreaterThanOrEqual(
         MIN_TERMS_PER_DOMAIN,
@@ -46,8 +53,26 @@ describe("glossary data", () => {
     }
   });
 
-  it("has 50 to 90 terms in the first version", () => {
-    expect(GLOSSARY.length).toBeGreaterThanOrEqual(50);
-    expect(GLOSSARY.length).toBeLessThanOrEqual(90);
+  it("gives every task statement at least four terms", () => {
+    for (const taskId of Object.keys(TASK_STATEMENTS)) {
+      const count = GLOSSARY.filter((item) => item.taskId === taskId).length;
+      expect(count, taskId).toBeGreaterThanOrEqual(MIN_TERMS_PER_TASK);
+    }
+  });
+
+  it("names a file of the docs cache as the source", () => {
+    for (const item of GLOSSARY) expect(item.source, item.id).toMatch(DOCS_CACHE_FILE);
+  });
+
+  it("does not show the term in its masked definition", () => {
+    for (const item of GLOSSARY) {
+      const words = ` ${maskTerm(item.definition, item.term).replace(SENTENCE_MARKS, " ")} `;
+      expect(words.toLowerCase(), item.id).not.toContain(` ${item.term.toLowerCase()} `);
+    }
+  });
+
+  it("has 115 to 130 terms", () => {
+    expect(GLOSSARY.length).toBeGreaterThanOrEqual(MIN_TERMS);
+    expect(GLOSSARY.length).toBeLessThanOrEqual(MAX_TERMS);
   });
 });

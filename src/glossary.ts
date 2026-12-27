@@ -130,11 +130,12 @@ export function gradeTerm(
 }
 
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
-const ALTERNATIVE_SEPARATOR = /\s*(?:\/|\bvs\.?|↔)\s*/;
+// A slash separates alternatives only with spaces around it, so "/clear" or ".claude/rules/" stay one name
+const ALTERNATIVE_SEPARATOR = /\s+\/\s+|\s*(?:\bvs\.?|↔)\s*/;
 const MIN_MASKED_LENGTH = 3;
 
 // The names under which a term appears in a text: the term itself, the parts before and inside a bracket, and the
-// alternatives around "/" or "vs"
+// alternatives around " / " or "vs"
 function maskNames(term: string): string[] {
   const names = new Set<string>([term]);
   const bracket = term.match(/^(.*?)\s*\((.*)\)\s*$/);

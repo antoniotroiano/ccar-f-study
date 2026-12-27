@@ -8,6 +8,7 @@ import {
   filterCounts,
   needsLeaveQuestion,
   retriedSummary,
+  roundLength,
   startDeck,
   taskCardCounts,
 } from "./flashcards";
@@ -26,31 +27,76 @@ const identity = () => 0.999; // shuffle keeps the order
 
 describe("startDeck", () => {
   it("takes only the cards of the chosen domain", () => {
-    const deck = startDeck(CARDS, "D1", identity);
+    const deck = startDeck(CARDS, "D1", "all", identity);
     expect(deck.queue.sort()).toEqual(["a", "b"]);
     expect(deck.total).toBe(2);
   });
 
   it("takes every card for all", () => {
-    expect(startDeck(CARDS, "all", identity).queue).toEqual(["a", "b", "c", "d"]);
+    expect(startDeck(CARDS, "all", "all", identity).queue).toEqual(["a", "b", "c", "d"]);
   });
 
   it("gives an empty deck for a domain without cards", () => {
-    expect(startDeck(CARDS, "D5", identity)).toEqual({ queue: [], total: 0, retried: [] });
+    expect(startDeck(CARDS, "D5", "all", identity)).toEqual({ queue: [], total: 0, retried: [] });
   });
 
   it("gives an empty deck for no cards at all", () => {
-    expect(startDeck([], "all", identity)).toEqual({ queue: [], total: 0, retried: [] });
+    expect(startDeck([], "all", "all", identity)).toEqual({ queue: [], total: 0, retried: [] });
   });
 
   it("mixes with the given random function", () => {
-    expect(startDeck(CARDS, "all", () => 0).queue).toEqual(["b", "c", "d", "a"]);
+    expect(startDeck(CARDS, "all", "all", () => 0).queue).toEqual(["b", "c", "d", "a"]);
   });
 
   it("does not change the list it gets", () => {
     const cards = [...CARDS];
-    startDeck(cards, "all", () => 0);
+    startDeck(cards, "all", "all", () => 0);
     expect(cards).toEqual(CARDS);
+  });
+  it("keeps every card of the domain without a size", () => {
+    expect(startDeck(CARDS, "all").total).toBe(4);
+  });
+
+  it("takes only as many cards as the round size", () => {
+    const deck = startDeck(CARDS, "all", 5, identity);
+    expect(deck.queue).toEqual(["a", "b", "c", "d"]);
+    const many = Array.from({ length: 12 }, (_, index) => card(`k${index}`, "D2"));
+    const short = startDeck(many, "D2", 10, identity);
+    expect(short.queue).toEqual(many.slice(0, 10).map((item) => item.id));
+    expect(short.total).toBe(10);
+  });
+
+  it("cuts after mixing, so a short deck is not always the first cards", () => {
+    const many = Array.from({ length: 12 }, (_, index) => card(`k${index}`, "D2"));
+    const deck = startDeck(many, "D2", 5, () => 0);
+    expect(deck.queue).toHaveLength(5);
+    expect(deck.queue).not.toEqual(["k0", "k1", "k2", "k3", "k4"]);
+  });
+
+  it("takes only cards of the chosen domain for a short deck", () => {
+    const deck = startDeck(CARDS, "D1", 5, identity);
+    expect(deck.queue.sort()).toEqual(["a", "b"]);
+    expect(deck.total).toBe(2);
+  });
+});
+
+describe("roundLength", () => {
+  it("takes the round size when there are more cards", () => {
+    expect(roundLength(21, 10)).toBe(10);
+    expect(roundLength(92, 5)).toBe(5);
+  });
+
+  it("takes every card for all", () => {
+    expect(roundLength(92, "all")).toBe(92);
+  });
+
+  it("takes fewer cards when the domain has fewer than the size", () => {
+    expect(roundLength(3, 10)).toBe(3);
+  });
+
+  it("gives zero for no cards and never a negative count", () => {
+    expect(roundLength(0, 5)).toBe(0);
+    expect(roundLength(-2, "all")).toBe(0);
   });
 });
 

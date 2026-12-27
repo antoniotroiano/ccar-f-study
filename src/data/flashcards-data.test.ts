@@ -3,7 +3,10 @@ import { DOMAINS } from "../config";
 import { FLASHCARDS } from "./flashcards";
 import { TASK_STATEMENTS } from "./task-statements";
 
-const MIN_CARDS_PER_DOMAIN = 5;
+const MIN_CARDS_PER_DOMAIN = 15;
+const MIN_CARDS_PER_TASK = 3;
+const MIN_CARDS = 85;
+const MAX_CARDS = 100;
 
 describe("flashcard data", () => {
   it("has unique ids that follow the pattern and the domain", () => {
@@ -15,7 +18,7 @@ describe("flashcard data", () => {
     }
   });
 
-  it("uses valid domains and gives each at least five cards", () => {
+  it("uses valid domains and gives each at least fifteen cards", () => {
     for (const domain of DOMAINS) {
       expect(FLASHCARDS.filter((card) => card.domain === domain).length).toBeGreaterThanOrEqual(
         MIN_CARDS_PER_DOMAIN,
@@ -32,14 +35,22 @@ describe("flashcard data", () => {
     }
   });
 
-  it("names only task statements that exist", () => {
+  it("names a task statement that exists on every card", () => {
     for (const card of FLASHCARDS) {
-      if (card.taskId) expect(TASK_STATEMENTS, card.id).toHaveProperty(card.taskId);
+      expect(card.taskId, card.id).toBeDefined();
+      expect(TASK_STATEMENTS, card.id).toHaveProperty(card.taskId ?? "");
     }
   });
 
-  it("has 30 to 40 cards", () => {
-    expect(FLASHCARDS.length).toBeGreaterThanOrEqual(30);
-    expect(FLASHCARDS.length).toBeLessThanOrEqual(40);
+  it("gives every task statement at least three cards", () => {
+    for (const taskId of Object.keys(TASK_STATEMENTS)) {
+      const count = FLASHCARDS.filter((card) => card.taskId === taskId).length;
+      expect(count, taskId).toBeGreaterThanOrEqual(MIN_CARDS_PER_TASK);
+    }
+  });
+
+  it("has 85 to 100 cards", () => {
+    expect(FLASHCARDS.length).toBeGreaterThanOrEqual(MIN_CARDS);
+    expect(FLASHCARDS.length).toBeLessThanOrEqual(MAX_CARDS);
   });
 });

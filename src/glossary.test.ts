@@ -260,6 +260,31 @@ describe("maskTerm", () => {
     );
   });
 
+  it("keeps a slash without spaces inside the name", () => {
+    expect(maskTerm("Run /clear to clear the context.", "/clear")).toBe(
+      `Run ${MASK_TEXT} to clear the context.`,
+    );
+    expect(maskTerm("Files in .claude/rules/ hold rules.", ".claude/rules/")).toBe(
+      `Files in ${MASK_TEXT} hold rules.`,
+    );
+    expect(maskTerm("A pass/fail check; pass or fail.", "pass/fail check")).toBe(
+      `A ${MASK_TEXT}; pass or fail.`,
+    );
+  });
+
+  it("hides terms with leading dashes, a dollar sign or a plus", () => {
+    expect(maskTerm("Pass --json-schema here.", "--json-schema")).toBe(`Pass ${MASK_TEXT} here.`);
+    expect(maskTerm("Use $ARGUMENTS or $0.", "$ARGUMENTS")).toBe(`Use ${MASK_TEXT} or $0.`);
+    expect(maskTerm("Press shift+tab twice.", "Shift+Tab")).toBe(`Press ${MASK_TEXT} twice.`);
+  });
+
+  it("hides a term with a wildcard and a hyphenated term", () => {
+    expect(maskTerm("Allow mcp__github__* now.", "mcp__github__*")).toBe(`Allow ${MASK_TEXT} now.`);
+    expect(maskTerm("The allowed-tools field, not allowedTools.", "allowed-tools")).toBe(
+      `The ${MASK_TEXT} field, not allowedTools.`,
+    );
+  });
+
   it("does not hide a word that only contains the term", () => {
     expect(maskTerm("A hooking mechanism.", "hook")).toBe("A hooking mechanism.");
   });

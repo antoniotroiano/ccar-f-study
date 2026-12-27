@@ -6,6 +6,40 @@ While the version starts with `0.`, the app is in its early phase: `minor` for n
 questions. `1.0.0` is for the first version you consider stable, ideally after other people have tried it. After that:
 `major` for changes that break saved data, `minor` for new features, `patch` for fixes and new questions.
 
+## 0.8.0 (2026-12-17)
+
+**New**
+
+- **Cards: 32 → 92.** Every task statement now has at least 3 fact cards (D1 21, D2 15, D3 18, D4 19, D5 19). Before,
+  16 of the 30 task statements had none. The domain choice on the Cards page counts the new cards on its own.
+- **Deck length on the Cards page:** like a glossary round, a deck now takes 5 or 10 mixed cards of the chosen
+  domain, or all of them ("All 92", "All 21"). 10 is chosen first, and the choice stays while the page is open;
+  nothing is saved.
+- **Glossary: 61 → 121 terms.** Every task statement now has at least 4 terms (D1 28, D2 20, D3 24, D4 24, D5 25),
+  for example `onFailure`, `Shift+Tab`, `/goal`, `processing_status`, `requiresUserInteraction` and `resource_link`.
+- **Second AI review of the new cards and terms:** a second AI check compared every new card and term with its source
+  in the docs. It mostly found missing limits (such as "by default", "in interactive sessions" or an exception for one
+  permission mode), a wrong order and terms whose definition gave the answer away. All of them were fixed. As before,
+  this is not a check by a person, and every card and term names the file of the docs it comes from.
+
+**Changed**
+
+- **Docs as of 2026-12-16:** cards and terms that the refreshed docs contradict were corrected, among them the
+  checkpoint term (only files Claude edited with its own file tools in the main conversation), `.mcp.json` (the
+  approval prompt only in interactive sessions), `AskUserQuestion` (denied in `dontAsk` mode), and the card on `strict`
+  with `tool_choice: any` (the guaranteed tool call holds only on models that support forced tool use). Five cards that repeated a glossary term
+  now ask about another fact, and three cards without a task statement got one.
+- **Glossary practice hides the term more exactly:** in "definition to term", a slash inside a term such as `/clear`
+  or `.claude/rules/` no longer splits it, so ordinary words like "clear" or "rules" stay visible. Only `A / B` with
+  spaces still counts as two names.
+
+**Good to know after the update**
+
+- **No progress is lost.** No card or term id changed and no storage key is new. Cards keep nothing; the glossary
+  boxes of the 61 known terms stay.
+- **Glossary figures drop, because the 60 new terms start without a box.** "Terms seen" and "safe" on the Glossary and
+  Stats pages and the glossary badge count against 121 terms now.
+
 ## 0.7.0 (2026-12-16)
 
 **New**

@@ -259,10 +259,11 @@ export function HelpScreen() {
           <>
             <p>
               The {cards} entry (in the Practice tab on a phone, in the Practice menu on wider
-              screens) opens cards for plain facts, such as lists and names. Choose All or a domain,
-              tap Start, read the question, tap Show answer, then Again or Got it. Again brings the
-              card back later in the same session. At the end you see how many cards needed another
-              look. The keys are in the Keyboard section.
+              screens) opens cards for plain facts, such as lists and names. Choose All or a domain
+              and 5, 10 or all of its cards (mixed, 10 at first), tap Start, read the question, tap
+              Show answer, then Again or Got it. Again brings the card back later in the same
+              session. At the end you see how many cards needed another look. The keys are in the
+              Keyboard section.
             </p>
             <p className="hint">
               Nothing is saved: closing the screen starts over. The cards were written by AI from

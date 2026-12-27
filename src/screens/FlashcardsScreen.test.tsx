@@ -114,6 +114,25 @@ describe("flashcards screen: start", () => {
     expect(localStorage.length).toBe(0);
   });
 
+  it("offers 5, 10 or all cards with 10 chosen first", () => {
+    renderApp();
+    const sizes = within(screen.getByRole("group", { name: "Cards in the deck" }));
+    expect(sizes.getByRole("button", { name: "10" })).toHaveAttribute("aria-pressed", "true");
+    expect(sizes.getByRole("button", { name: "5" })).toHaveAttribute("aria-pressed", "false");
+    expect(sizes.getByRole("button", { name: "All 3" })).toBeInTheDocument();
+    clickButton(/^D1/);
+    expect(sizes.getByRole("button", { name: "All 2" })).toBeInTheDocument();
+  });
+
+  it("keeps the chosen number of cards after a deck", () => {
+    renderApp();
+    clickButton("5");
+    clickButton("Start 3 cards");
+    clickBackLink("Domains");
+    const sizes = within(screen.getByRole("group", { name: "Cards in the deck" }));
+    expect(sizes.getByRole("button", { name: "5" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("opens from the start page and leads back without a question", () => {
     window.history.replaceState(null, "", "/");
     renderApp();

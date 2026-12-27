@@ -4,11 +4,47 @@ import { useEffect, useRef, useState } from "react";
 import { DOMAINS, DOMAIN_NAMES, EXAM } from "../config";
 import { FLASHCARDS } from "../data/flashcards";
 import { TASK_STATEMENTS } from "../data/task-statements";
-import { cardCountLabel, filterCounts, taskCardCounts, type FlashcardFilter } from "../flashcards";
+import {
+  CARD_ROUND_SIZES,
+  cardCountLabel,
+  filterCounts,
+  roundLength,
+  taskCardCounts,
+  type CardRoundSize,
+  type FlashcardFilter,
+} from "../flashcards";
 
 interface CardsStartProps {
   lastFilter: FlashcardFilter | null; // the deck the learner just left; it is chosen again and gets the focus
+  size: CardRoundSize;
+  onSizeChange: (size: CardRoundSize) => void;
   onStart: (filter: FlashcardFilter) => void;
+}
+
+interface CardsSizeProps {
+  size: CardRoundSize;
+  available: number; // cards of the chosen domain, shown on "All" so it can't be mistaken for the domain tab
+  onChange: (size: CardRoundSize) => void;
+}
+
+function CardsSize({ size, available, onChange }: CardsSizeProps) {
+  return (
+    <fieldset className="cards-size">
+      <legend>Cards in the deck</legend>
+      <div className="glossary-seg">
+        {CARD_ROUND_SIZES.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={size === option}
+            onClick={() => onChange(option)}
+          >
+            {option === "all" ? `All ${available}` : option}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 function CardsInside({ domain }: { domain: (typeof DOMAINS)[number] }) {
@@ -37,11 +73,12 @@ function CardsInside({ domain }: { domain: (typeof DOMAINS)[number] }) {
   );
 }
 
-export function CardsStart({ lastFilter, onStart }: CardsStartProps) {
+export function CardsStart({ lastFilter, size, onSizeChange, onStart }: CardsStartProps) {
   const [choice, setChoice] = useState<FlashcardFilter>(lastFilter ?? "all");
   const root = useRef<HTMLDivElement>(null);
   const counts = filterCounts(FLASHCARDS);
   const isAll = choice === "all";
+  const length = roundLength(counts[choice], size);
 
   useEffect(() => {
     if (lastFilter) root.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
@@ -98,13 +135,14 @@ export function CardsStart({ lastFilter, onStart }: CardsStartProps) {
           </span>
         </p>
       </div>
+      <CardsSize size={size} available={counts[choice]} onChange={onSizeChange} />
       <button
         className="button cards-start-button"
         type="button"
-        disabled={counts[choice] === 0}
+        disabled={length === 0}
         onClick={() => onStart(choice)}
       >
-        {counts[choice] === 0 ? "No cards yet" : `Start ${cardCountLabel(counts[choice])}`}
+        {length === 0 ? "No cards yet" : `Start ${cardCountLabel(length)}`}
       </button>
       {isAll ? null : <CardsInside domain={choice} />}
     </div>
